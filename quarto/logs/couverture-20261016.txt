@@ -1,0 +1,29 @@
+# /root/banc-max-20261016-163229/couverture.txt as copied into /opt/GSM/tests/tout-en-un-20261016-164539.qmd (lines 272-298):
+# the ROM / host path table of the bench's coverage step (/opt/GSM/tests/modules/99-couverture.sh), run of 2026-10-16 16:39:45, mode dsp
+chemin ROM / hote du traitement du signal (mode dsp) :
+  TRAITEMENT                                   CHEMIN        rom  hote  ATTENDU (note)
+  FB : detection                               ROM            62     0  ROM (d_fb_det)
+  SB/SCH : decodage, BSIC                      ROM            26     0  ROM (a_sch) sinon SB en conserve — conserve = hacks CAN_* (pont.c)
+  descendant : BCCH/CCCH/SDCCH/SACCH           ROM            62     0  ROM (a_cd lu par le firmware) — SACCH/8 souvent FIRE KO (rapport 2026-10-03)
+  descendant : IMMEDIATE ASSIGNMENT            ROM             7     0  ROM : reference identique a last_rach (RACH de la ROM a son fn) sinon retouche hote (qosmo calypso_trx.c) — [2026-10-15] motifs des deux chemins (avant : seul l hote etait compte)
+  descendant : FACCH/F                         ROM            22     0  ROM (a_fd)
+  descendant : TCH/F parole                    ROM            46     0  ROM (a_dd, Viterbi, lu tel quel par le firmware) — B_BFI juste (qosmo a19dde59), trames B_BFI masquees par layer1.highram_patched ; trames c200 identiques a la reference (2023/2025, 2026-10-03)
+  descendant : A5                              ROM            80     0  ROM + coprocesseur A5 modelise (calypso_a5.c) — le pont ne dechiffre pas (PONT_DSP_DECHIFFRE=0)
+  montant : RACH                               ROM             7     0  ROM : access-burst du script TSP (calypso_tx_rom, PONT_UL_RAW=1) emis tel quel — [2026-10-15] compteurs AIR du pont (bursts remis au TRX) ; le rach= du chemin hote tombe dans le puits
+  montant : SDCCH/SACCH codage canal           ROM           587     0  ROM : bursts finaux (calypso_tx_rom, PONT_UL_RAW=1) emis tels quels — [2026-10-15] compteurs AIR ; xCCH hote/rom_ko = ombre 0x3f8a, jamais emise
+  montant : A5                                 ROM         11563     0  ROM : bursts NB marques chiffres par le coprocesseur A5 (calypso_a5.c -> tx_tsp_publier bit 7) — [2026-10-15] hote = A5 du TCH (A5 ul hote_tch=, lignes TCH ci-dessous) ; sous PONT_UL_RAW=1 aucun xCCH chiffre par l hote
+  montant : FACCH/F                            ROM           152     0  ROM avec PONT_UL_RAW_TCH=1 + CALYPSO_C54X_BCTC_NORM=1 (sinon hote : montant.c a_fu -> pont TchScheduler) — F = stealing flag leve (bits 60/87) ; bursts ROM ecartes : TCH ul ... jete F=
+  montant : SACCH en TCH                       ROM           442     0  ROM avec PONT_UL_RAW_TCH=1 (sinon hote : pont gsm.xcch_encode) — S = fn%26 12/25 ; bursts ROM ecartes : TCH ul ... jete S=
+  montant : TCH/F parole                       ROM         10564     0  ROM avec PONT_UL_RAW_TCH=1 + CALYPSO_C54X_BCTC_NORM=1 + CALYPSO_NORM_TC=0 (sinon hote : montant.c TI -> FR -> pont tch_fr_encode) — P = ni SACCH ni stealing flag ; [2026-10-15] marqueur de trame de parole PROM0 0x90a0 (BC apres NORM) : sans BCTC_NORM la ROM n emet pas la parole
+  vocodage : port voix ROM (VSP)               ROM            41     0  ROM : codec FR de la ROM, PCM par le port serie SP0 (IT 20, ISR 0xc14a) -- calypso_vsp.c, CALYPSO_VSP=1 + BANC_VOCODEUR=rom (mobile en l1phy) — [2026-10-15] une ligne [vsp] par 1000 trames avec des IT voix servies ; la ligne GAPK ci-dessous doit alors rester a 0
+  vocodage                                     NON OBSERVE     0     0  hote : GAPK du mobile (trames TI de la ROM) — [2026-10-15] une ligne par session TCH parole (chaine de capture GAPK) ; 0 sans appel
+  GPRS descendant : PDTCH CS-1                 NON OBSERVE     0     0  ROM (tache ALLC, a_cd lu par le firmware -> l1gprs_fw, L1CTL 0x23) - aucun decodeur PDTCH cote hote — [2026-10-15] journal du modem du barreau data (data-modem.log) ; NON OBSERVE sans le test data. L IMM ASS du CCCH peut etre retouche par qosmo (MONTANT_REQREF)
+  GPRS montant : PDTCH CS-1                    NON OBSERVE     0     0  ROM : bursts NB de la ROM pendant que le pont croit le PDCH actif (calypso_tx_rom, PONT_UL_RAW=1) — TS6/TS7 = PDCH de la BTS 0 ; compteur borne par dedicated.pdch() (efface au DCCH_RELEASED)
+  dernier compteur pont : xCCH ul rom=113 hote=0 rom_ko=0 
+  dernier compteur pont : AIR rom rach=7 xcch=587 pdch=0 tch=11158 
+  dernier compteur pont : AIR hote tch=0 puits=11830 
+  dernier compteur pont : TCH ul rom F=152 S=442 P=10564 jete F=0 S=0 P=0 hote F=0 S=0 P=0 
+  dernier compteur pont : A5 ul rom=11563 hote_tch=0 
+chemin : 14 ROM, 0 hote, 0 mixte, 3 non observe
+```
+

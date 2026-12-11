@@ -1,0 +1,16 @@
+<script>
+/* Fin du deck : une vidéo marquée data-autoadvance passe à la slide suivante quand elle se termine.
+   Seules les deux vidéos d'installation à froid sont marquées (virt_calypso -> qemu-calypso -> Thank you). */
+(function () {
+  function init() {
+    if (!window.Reveal || !Reveal.on) { return setTimeout(init, 100); }
+    document.querySelectorAll('video[data-autoadvance]').forEach(function (v) {
+      v.addEventListener('ended', function () {
+        var cur = Reveal.getCurrentSlide();
+        if (cur && cur.contains(v)) Reveal.next();
+      });
+    });
+  }
+  init();
+})();
+</script>

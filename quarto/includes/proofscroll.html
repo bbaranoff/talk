@@ -1,0 +1,36 @@
+<script>
+/* Thank you : les preuves défilent derrière le texte (générique). Piloté en JS, pas en CSS :
+   démarre quand la slide devient visible, repart du haut à chaque passage, boucle sans saut
+   (chaque extrait est inclus une fois, le script double la piste : on revient en haut après une moitié). */
+(function () {
+  var SPEED = 40;               // pixels par seconde
+  var timer = null;
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function start(track) {
+    stop();
+    if (!track.dataset.doubled) {   /* each excerpt is included once in talk.qmd: the copy makes the loop seamless */
+      track.dataset.doubled = 1;
+      Array.prototype.slice.call(track.children).forEach(function (c) { track.appendChild(c.cloneNode(true)); });
+    }
+    var y = 0, STEP_MS = 30;       // pas fixe par itération : ne dépend d'aucune horloge
+    track.style.transform = 'translateY(0px)';
+    timer = setInterval(function () {
+      var half = track.scrollHeight / 2;
+      if (half <= 0) return;
+      y = (y + SPEED * STEP_MS / 1000) % half;
+      track.style.transform = 'translateY(' + (-y).toFixed(1) + 'px)';
+    }, STEP_MS);
+  }
+  function update(slide) {
+    var track = slide && slide.querySelector ? slide.querySelector('.proof-track') : null;
+    if (track) start(track); else stop();
+  }
+  function init() {
+    if (!window.Reveal || !Reveal.on) { return setTimeout(init, 100); }
+    Reveal.on('ready', function (e) { update(e.currentSlide); });
+    Reveal.on('slidechanged', function (e) { update(e.currentSlide); });
+    if (Reveal.isReady && Reveal.isReady()) update(Reveal.getCurrentSlide());
+  }
+  init();
+})();
+</script>

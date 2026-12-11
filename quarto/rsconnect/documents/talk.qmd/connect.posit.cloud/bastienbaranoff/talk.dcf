@@ -1,0 +1,14 @@
+name: talk
+title: talk
+username: bastienbaranoff
+account: bastienbaranoff
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a1c215-6ca4-52f3-1b4b-0da000ea46af
+bundleId:
+url: https://connect.posit.cloud/bastienbaranoff/content/01a1c215-6ca4-52f3-1b4b-0da000ea46af
+version: 1
+quarto_version: 1.5.57
+quarto_engines: markdown
+asMultiple: FALSE
+asStatic: FALSE

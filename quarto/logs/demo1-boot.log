@@ -1,0 +1,55 @@
+[1;32mroot@virt_calypso:~/virt_calypso#[0m ~/qemu/build/qemu-system-arm --version | head -1
+QEMU emulator version 11.1.50
+
+[1;32mroot@virt_calypso:~/virt_calypso#[0m ~/qemu/build/qemu-system-arm -M help | grep calypso
+calypso-high         Calypso SoC (highram) with INTH, timers, UART, SPI/ABB, TRX
+calypso-min          Calypso SoC minimal machine
+
+[1;32mroot@virt_calypso:~/virt_calypso#[0m sha256sum compal_e88/hello_world.highram.elf
+6385a696e13a26c68aad931b085be936cac84d86c69a72b6c217f6f86320f61f  compal_e88/hello_world.highram.elf
+
+[1;32mroot@virt_calypso:~/virt_calypso#[0m timeout --foreground 30 ~/qemu/build/qemu-system-arm -M calypso-high -cpu arm946 -kernel compal_e88/hello_world.highram.elf -display none -serial stdio -monitor none
+[calypso-trx] === Calypso TRX bridge init (with ARFCN sync) ===
+[calypso-trx] DSP API RAM initialized (64 KiB at 0xffd00000)
+[calypso-trx]   Boot status: 0x0001 at byte offset 0x0000
+[calypso-trx] Sync init: ARFCN=1 BSIC=0x3c(7,4) RSSI=-62 dBm
+[calypso-trx]   FB detect delay: 5 frames
+[calypso-trx]   SB decode delay: 2 frames
+[calypso-trx]   NDB offsets: d_fb_det=w10 a_cd=w12-15 a_sch26=w18-22
+[calypso-trx] TRX UDP listening on port 4729 (send to 4829)
+[calypso-trx] TDMA started (4.615ms frame timer)
+[calypso-trx] === TRX bridge ready ===
+[calypso-trx]   DSP API:  0xffd00000 (64 KiB)
+[calypso-trx]   TPU:      0xfffe0000
+[calypso-trx]   TSP:      0xfffe0800
+[calypso-trx]   ULPD:     0xfffe2800
+[calypso-trx]   TDMA:     4.615ms → IRQ 4
+[calypso-trx]   DSP done: → IRQ 15
+[calypso-trx]   Sync:     ARFCN=1 BSIC=60
+[calypso-trx]   TRX UDP:  port 4729
+QEMU CALYPSO LOADER ALIVE
+
+
+OsmocomBB Hello World (revision osmocon_v0.0.0-1784-g9516a0e-modified)
+======================================================================
+Device ID code: 0x0000
+Device Version code: 0x0000
+ARM ID code: 0x0000
+cDSP ID code: 0x0000
+Die ID code: 0000000000000000
+======================================================================
+REG_DPLL=0x0000
+CNTL_ARM_CLK=0x0000
+CNTL_CLK=0x0000
+CNTL_RST=0x0000
+CNTL_ARM_DIV=0x0000
+======================================================================
+REG_DPLL=0x0000
+CNTL_ARM_CLK=0x0000
+CNTL_CLK=0x0000
+CNTL_RST=0x0000
+CNTL_ARM_DIV=0x0000
+======================================================================
+entering interrupt loop
+qemu-system-arm: terminating on signal 15 from pid 25 (timeout)
+

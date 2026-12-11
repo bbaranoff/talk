@@ -1,0 +1,14 @@
+```{.log}
+18:46:51 2026 DMNCC <000b> mnccms.c:880 Make voice call to 600
+18:46:51 2026 DCC <0006> gsm48_cc.c:242 new state NULL -> MM_CONNECTION_PEND
+18:46:52 2026 DCC <0006> gsm48_cc.c:242 new state MM_CONNECTION_PEND -> INITIATED
+18:46:54 2026 DCC <0006> gsm48_cc.c:681 received CALL PROCEEDING
+18:46:54 2026 DCC <0006> gsm48_cc.c:242 new state INITIATED -> MO_CALL_PROC
+18:46:54 2026 DMNCC <000b> mnccms.c:721 Call is proceeding
+18:46:54 2026 DCC <0006> gsm48_cc.c:786 received CONNECT
+18:46:54 2026 DCC <0006> gsm48_cc.c:834 sending CONNECT ACKNOWLEDGE
+18:46:54 2026 DCC <0006> gsm48_cc.c:242 new state MO_CALL_PROC -> ACTIVE
+18:46:54 2026 DMNCC <000b> mnccms.c:735 Call is answered
+18:47:23 2026 DCC <0006> gsm48_cc.c:242 new state ACTIVE -> DISCONNECT_IND
+18:47:24 2026 DCC <0006> gsm48_cc.c:242 new state DISCONNECT_IND -> NULL
+```

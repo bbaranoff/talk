@@ -1,0 +1,59 @@
+$ sha256sum PROM0.bin
+75ce5375a07eac85ee42ba00af7ca82089d15b5df517710a756e6c26497021d7  PROM0.bin
+$ objdump --version | head -1
+GNU objdump (GNU Binutils) 2.21.1
+$ objdump -D -b binary -m tms320c54x --adjust-vma=0x7000 PROM0.bin | grep -E 'port[rw].*pa(1024[0-9]|1025[0-9]|1026[0-4])\b'
+b142:	75f8 	portw  *(0x4356),pa10240
+b145:	75f8 	portw  *(0xa3b),pa10243
+b148:	75f8 	portw  *(0xa3c),pa10244
+b14b:	75f8 	portw  *(0xa3d),pa10245
+b14e:	75f8 	portw  *(0xa3e),pa10246
+b151:	75f8 	portw  *(0x3fc6),pa10247
+b154:	75f8 	portw  *(0x3fc7),pa10248
+b159:	75f8 	portw  *(0x4356),pa10240
+b167:	75f8 	portw  *(0x4356),pa10240
+b16c:	74f8 	portr  pa10242,*(0x4356)
+b199:	75f8 	portw  *(0x4356),pa10240
+b1a0:	74f8 	portr  pa10241,*(0x11)
+b1ab:	7491 	portr  pa10249,*ar1+
+b1ad:	7491 	portr  pa10250,*ar1+
+b1af:	7491 	portr  pa10251,*ar1+
+b1b1:	7491 	portr  pa10252,*ar1+
+b1b3:	7491 	portr  pa10253,*ar1+
+b1b5:	7491 	portr  pa10254,*ar1+
+b1b7:	7491 	portr  pa10255,*ar1+
+b1b9:	7491 	portr  pa10256,*ar1+
+b1bb:	7491 	portr  pa10257,*ar1+
+b1bd:	7491 	portr  pa10258,*ar1+
+b1bf:	7491 	portr  pa10259,*ar1+
+b1c1:	7491 	portr  pa10260,*ar1+
+b1c3:	7491 	portr  pa10261,*ar1+
+b1c5:	7491 	portr  pa10262,*ar1+
+b1c7:	7491 	portr  pa10263,*ar1+
+b1c9:	7491 	portr  pa10264,*ar1+
+b1d1:	75f8 	portw  *(0x11),pa10240
+$ objdump -D -b binary -m tms320c54x --adjust-vma=0x7000 PROM0.bin | grep -E '^ *(b16c|b16f|b1a7|8183|8185|8187|856c|8575|8577|8578|85cb|85cd|85d1|85d3|85d4|85d5):'
+8183:	7712 	stm    #16275,ar2
+8185:	f274 	calld  0x856b
+8187:	7713 	stm    #10752,ar3
+856c:	770e 	stm    #24,t
+8575:	1592 	ld     *ar2+,ts,b
+8577:	f484 	neg    a
+8578:	9e9b 	saccd  a,*ar3+,blt
+85cb:	7713 	stm    #16266,ar3
+85cd:	771a 	stm    #7,brc
+85d1:	7714 	stm    #16283,ar4
+85d3:	1083 	ld     *ar3,a
+85d4:	1c94 	xor    *ar4+,a
+85d5:	8093 	stl    a,*ar3+
+b16c:	74f8 	portr  pa10242,*(0x4356)
+b16f:	61f8 	bitf   *(0x4356),#1
+b1a7:	7711 	stm    #16275,ar1
+$ objdump -D -b binary -m tms320c54x PDROM.bin | grep -E 'port[rw].*pa(1024[0-9]|1025[0-9]|1026[0-4])\b'   # offsets in the file
+$ objdump -D -b binary -m tms320c54x PROM1.bin | grep -E 'port[rw].*pa(1024[0-9]|1025[0-9]|1026[0-4])\b'   # offsets in the file
+$ objdump -D -b binary -m tms320c54x PROM2.bin | grep -E 'port[rw].*pa(1024[0-9]|1025[0-9]|1026[0-4])\b'   # offsets in the file
+2f:	75f8 	portw  *(0x4356),pa10240
+$ objdump -D -b binary -m tms320c54x PROM3.bin | grep -E 'port[rw].*pa(1024[0-9]|1025[0-9]|1026[0-4])\b'   # offsets in the file
+$ gdb-multiarch -batch -ex 'p &((T_NDB_MCU_DSP *)0xffd001a8)->a_kc' layer1.highram.elf   # firmware cb97f3f
+$1 = (API (*)[4]) 0xffd00476
+a_kc: ARM 0xffd00476 = DSP data 0xa3b..0xa3e

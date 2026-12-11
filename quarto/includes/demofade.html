@@ -1,0 +1,26 @@
+<script>
+/* Demo slides (.demo): the title "Demo: ..." alone first, then (DEMO_TITLE_MS) the video fades in, full screen,
+   and starts from 0. Leaving the slide pauses it. tools/deck-video.py does the same in deck.mp4. */
+(function () {
+  var TITLE_MS = 1500, timer = null;
+  function show(s) {
+    clearTimeout(timer);
+    document.querySelectorAll('section.demo').forEach(function (d) {
+      if (d === s) return;
+      d.classList.remove('demo-on');
+      d.querySelectorAll('video').forEach(function (v) { v.pause(); });
+    });
+    if (!s || !s.classList.contains('demo') || window.DEMO_FADE_OFF) return;
+    var v = s.querySelector('video.demo-video');
+    s.classList.remove('demo-on'); if (v) { v.pause(); v.currentTime = 0; }
+    timer = setTimeout(function () { s.classList.add('demo-on'); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }, TITLE_MS);
+  }
+  function init() {
+    if (!window.Reveal || !Reveal.on) { return setTimeout(init, 100); }
+    Reveal.on('ready', function (e) { show(e.currentSlide); });
+    Reveal.on('slidechanged', function (e) { show(e.currentSlide); });
+    if (Reveal.isReady && Reveal.isReady()) show(Reveal.getCurrentSlide());
+  }
+  init();
+})();
+</script>

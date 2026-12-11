@@ -1,0 +1,3 @@
+[submodule "quarto/demos"]
+	path = quarto/demos
+	url = https://github.com/bbaranoff/demos

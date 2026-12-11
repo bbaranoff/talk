@@ -1,0 +1,164 @@
+<!-- hl.html: what the voice points at, the eye finds.
+  Logs:   ::: {.hl lines="2-4,7" mark="TOA=   24|19:09"}  <log or include>  :::
+          lines: 1-based lines of the block kept bright, the others greyed (omit: all bright);
+          mark: substrings to highlight, separated by |, in the bright lines.
+  Images: ::: {.hl-img boxes="x,y,w,h;x,y,w,h"}  <image>  :::   (percent of the image itself)
+          an amber frame over each zone, placed on the image as displayed (object-fit included).
+  Every pre.log (in .hl or not) gets the colours of the bench's terminal: the mobile's own colours per
+  subsystem (<0001> RR blue, <0005> MM green...), the rules of qosmo-couleurs.py for the other logs
+  ([tag] colours, errors red, OK / => SB green, waits amber, fn= bold, 0x... cyan), shell prompts green,
+  ### headings yellow, objdump lines (address, opcode, mnemonic), ANSI escapes kept in a log. -->
+<style>
+.reveal .hl pre code .hl-ln.dim { opacity: 0.55; }
+.reveal .hl pre code mark { background: #ffbc40; color: #001300; font-weight: 700; padding: 0 2px; border-radius: 2px; }
+.reveal pre.log code mark span { color: inherit !important; }
+.reveal .hl-img { position: relative; flex: none; }
+.reveal .hl-img > img, .reveal .hl-img p > img { max-width: none; }
+.reveal .hl-img .hl-box { position: absolute; border: 4px solid #ffbc40; border-radius: 8px; box-shadow: 0 0 18px rgba(255, 188, 64, 0.55); pointer-events: none; z-index: 3; }
+</style>
+<script>
+(function () {
+  function ranges(spec) {
+    var keep = {};
+    String(spec || "").split(",").forEach(function (r) {
+      var m = r.trim().match(/^(\d+)(?:-(\d+))?$/); if (!m) return;
+      for (var i = +m[1]; i <= +(m[2] || m[1]); i++) keep[i] = true;
+    });
+    return keep;
+  }
+  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function attr(el, k) { return el.getAttribute("data-" + k) || el.getAttribute(k) || ""; }
+  // ---- the bench's terminal colours (qosmo-couleurs.py, the mobile's log, the demo scenes)
+  var X = function (n) {          // xterm-256 -> css
+    var b = ["#000000","#cd0000","#00cd00","#cdcd00","#0000ee","#cd00cd","#00cdcd","#e5e5e5","#7f7f7f","#ff0000","#00ff00","#ffff00","#5c5cff","#ff00ff","#00ffff","#ffffff"];
+    if (n < 16) return b[n];
+    if (n >= 232) { var g = 8 + (n - 232) * 10; return "rgb(" + g + "," + g + "," + g + ")"; }
+    n -= 16; var v = [0, 95, 135, 175, 215, 255];
+    return "rgb(" + v[Math.floor(n / 36)] + "," + v[Math.floor(n / 6) % 6] + "," + v[n % 6] + ")";
+  };
+  var ANSI = { 31: "#ff5f5f", 32: "#5fd75f", 33: "#ffd75f", 34: "#7f9fff", 35: "#ff87ff", 36: "#5fd7d7", 37: "#ffffff", 90: "#8a8a8a" };
+  var MOBILE = { "0001": [34, 1], "0002": [32, 0], "0005": [32, 1], "0006": [33, 1], "000e": [31, 1], "0013": [35, 1], "0024": ["31x", 0] };
+  var TAGS = { trx: 75, sim: 176, dcch: 80, c54x: 179, mbx: 114, mailbox: 114, sb: 215, a_sch: 215, sbwin: 215, jalon: 208, fb: 215,
+               pont: 75, bsp: 179, "calypso-debug": 242, run: 250, "gdb-telnet": 250, api: 114, a5: 176, rhea: 179, verif: 114, demo: 221,
+               "run dsp": 250, chrono: 179, a_dd: 114, vsp: 176, "calypso-trx": 75, montant: 176, "ul-dedie": 176 };
+  var GEN = new RegExp([
+    "(ERREUR|ECHEC|erreur|error|Error|ERROR|\\bFAILED\\b|\\bFAIL\\b|\\bKO\\b|perdu[es]?|\\blost\\b|NOT (?:finished|received)|crc_ko|Dropping|timeout|TIMEOUT|result=255|no cell|anyway|INACTIVE|not found|cannot|tick skipped)",
+    "(\\bOK\\b|\\bPASS\\b|CRC_OK|\\bfinished\\b|PLAUSIBLE|accept|ACCEPT|\\bACTIVE\\b|Synchronize_TDMA|=> SB|camp)",
+    "(FIXME|NON OBSERVE|\\bwaits?\\b|waiting|\\bPENDING\\b|\\blate\\b|LOST|skipped|PAUSE|RESUME)",
+    "(fn=)(\\d+)",
+    "\\b(0x[0-9A-Fa-f]{2,})\\b"].join("|"), "g");
+  function T(t, c, b) { return { t: t, c: c || "", b: !!b }; }
+  function gen(t, base, out) {     // the generic rules over one stretch of text
+    var i = 0, m; GEN.lastIndex = 0;
+    while ((m = GEN.exec(t))) {
+      if (m.index > i) out.push(T(t.slice(i, m.index), base));
+      if (m[1]) out.push(T(m[1], X(203), 1));
+      else if (m[2]) out.push(T(m[2], X(114), 1));
+      else if (m[3]) out.push(T(m[3], X(215)));
+      else if (m[4]) { out.push(T(m[4], base)); out.push(T(m[5], base, 1)); }
+      else out.push(T(m[6], X(81)));
+      i = GEN.lastIndex;
+    }
+    if (i < t.length) out.push(T(t.slice(i), base));
+    return out;
+  }
+  function ansi(l) {               // a log line that kept its escapes
+    var out = [], c = "", b = false, re = /\x1b\[([0-9;]*)m/g, i = 0, m;
+    while ((m = re.exec(l))) {
+      if (m.index > i) out.push(T(l.slice(i, m.index), c, b));
+      var p = m[1].split(";").map(Number);
+      for (var k = 0; k < p.length; k++) {
+        if (!p[k]) { c = ""; b = false; } else if (p[k] === 1) b = true;
+        else if (p[k] === 38 && p[k + 1] === 5) { c = X(p[k + 2]); k += 2; }
+        else if (ANSI[p[k]]) c = ANSI[p[k]];
+      }
+      i = re.lastIndex;
+    }
+    if (i < l.length) out.push(T(l.slice(i), c, b));
+    return out;
+  }
+  function colour(l) {             // one line -> [{t, c, b}]
+    var m;
+    if (l.indexOf("\x1b[") >= 0) return ansi(l);
+    if ((m = l.match(/^<([0-9a-f]{4})>/))) {
+      var s = MOBILE[m[1]]; if (!s) return gen(l, "", []);
+      return [T(l, s[0] === "31x" ? X(31) : ANSI[s[0]], s[1])];
+    }
+    if ((m = l.match(/^(\$ |root@[\w-]+:[^#]*# )(.*)$/))) return gen(m[2], "", [T(m[1], ANSI[32], 1)]);
+    if (/^### /.test(l)) return [T(l, ANSI[33], 1)];
+    if (/^\s*#/.test(l)) return [T(l, X(245))];
+    if ((m = l.match(/^(\s*[0-9a-f]{3,5}:\s+)([0-9a-f]{4}(?: [0-9a-f]{4})?)(\s+)([a-z][a-z0-9.]*)(.*)$/)))
+      return gen(m[5], "", [T(m[1], X(245)), T(m[2], X(242)), T(m[3]), T(m[4], X(221), 1)]);
+    if ((m = l.match(/^([0-9a-f]{7,12})( .*)$/))) return gen(m[2], "", [T(m[1], X(179))]);
+    if ((m = l.match(/^(\s*)\[([A-Za-z0-9_ -]+)\](.*)$/))) {
+      var k = m[2].trim().toLowerCase(), c = TAGS[k] !== undefined ? X(TAGS[k]) : X(250);
+      return gen(m[3], "", [T(m[1]), T("[" + m[2] + "]", c)]);
+    }
+    if ((m = l.match(/^(pont :|dspcon:|qosmocon ?:)(.*)$/))) return gen(m[2], "", [T(m[1], X(75))]);
+    return gen(l, "", []);
+  }
+  function render(l, marks) {      // colours, then the marks over them
+    var toks = colour(l), plain = toks.map(function (x) { return x.t; }).join(""), on = [];
+    marks.forEach(function (mk) { var i = 0, j; while (mk && (j = plain.indexOf(mk, i)) >= 0) { for (var k = j; k < j + mk.length; k++) on[k] = 1; i = j + mk.length; } });
+    var h = "", pos = 0, inMark = false;
+    toks.forEach(function (x) {
+      var a = 0;
+      while (a < x.t.length) {
+        var m = !!on[pos + a], b = a;
+        while (b < x.t.length && !!on[pos + b] === m) b++;
+        if (m !== inMark) { h += m ? "<mark>" : "</mark>"; inMark = m; }
+        var piece = esc(x.t.slice(a, b)), st = (x.c ? "color:" + x.c + ";" : "") + (x.b ? "font-weight:700;" : "");
+        h += st ? '<span style="' + st + '">' + piece + "</span>" : piece;
+        a = b;
+      }
+      pos += x.t.length;
+    });
+    return h + (inMark ? "</mark>" : "");
+  }
+  function logs() {
+    document.querySelectorAll(".reveal pre.log code, .reveal .hl pre code").forEach(function (code) {
+      if (code.dataset.hlDone) return; code.dataset.hlDone = 1;
+      var div = code.closest(".hl"), spec = div ? attr(div, "lines") : "", keep = ranges(spec), all = !spec;
+      var marks = div ? attr(div, "mark").split("|").filter(Boolean) : [];
+      var lines = code.textContent.replace(/\n$/, "").split("\n");
+      code.innerHTML = lines.map(function (l, i) {
+        var on = all || keep[i + 1];
+        return '<span class="hl-ln' + (on ? "" : " dim") + '">' + render(l, on ? marks : []) + "</span>";
+      }).join("\n");
+    });
+  }
+  function place(div) {
+    var img = div.querySelector("img"); if (!img || !img.naturalWidth) return;
+    var host = img.offsetParent === div ? div : div; div.style.position = "relative";
+    var cs = getComputedStyle(img), bw = img.clientWidth, bh = img.clientHeight;
+    var nw = img.naturalWidth, nh = img.naturalHeight, s = 1, dw = bw, dh = bh, ox = 0, oy = 0;
+    if (cs.objectFit === "contain") {
+      s = Math.min(bw / nw, bh / nh); dw = nw * s; dh = nh * s;
+      var pos = cs.objectPosition.split(" ");
+      var fx = /%$/.test(pos[0]) ? parseFloat(pos[0]) / 100 : 0.5, fy = /%$/.test(pos[1] || "") ? parseFloat(pos[1]) / 100 : 0.5;
+      ox = (bw - dw) * fx; oy = (bh - dh) * fy;
+    }
+    var r = img.getBoundingClientRect(), d = div.getBoundingClientRect(), k = img.offsetWidth ? r.width / img.offsetWidth : 1;
+    var x0 = (r.left - d.left) / k + ox, y0 = (r.top - d.top) / k + oy;
+    div.querySelectorAll(".hl-box").forEach(function (b) { b.remove(); });
+    attr(div, "boxes").split(";").filter(Boolean).forEach(function (bx) {
+      var v = bx.split(",").map(Number), b = document.createElement("div");
+      b.className = "hl-box";
+      b.style.left = (x0 + dw * v[0] / 100) + "px"; b.style.top = (y0 + dh * v[1] / 100) + "px";
+      b.style.width = (dw * v[2] / 100) + "px"; b.style.height = (dh * v[3] / 100) + "px";
+      div.appendChild(b);
+    });
+  }
+  function images() {
+    document.querySelectorAll(".reveal .hl-img").forEach(function (div) {
+      var img = div.querySelector("img"); if (!img) return;
+      if (img.complete) place(div); else img.addEventListener("load", function () { place(div); });
+    });
+  }
+  function all() { logs(); images(); }
+  if (window.Reveal && Reveal.on) {
+    Reveal.on("ready", all); Reveal.on("slidechanged", images); Reveal.on("resize", images);
+    if (Reveal.isReady && Reveal.isReady()) all();
+  } else document.addEventListener("DOMContentLoaded", all);
+})();
+</script>

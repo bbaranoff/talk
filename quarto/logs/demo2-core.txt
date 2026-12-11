@@ -1,0 +1,77 @@
+== MSC (VTY 4254) : show subscriber cache
+OsmoMSC# show subscriber cache
+  Subscriber #00: 
+    MSISDN: 10002
+    LAC / cell ID: 1 / 6012
+    RAN type: GERAN-A
+    IMSI: 001010001000002
+    TMSI: 4D58FB83
+    IMEI: 35892500570146
+    IMEISV: 3589250057014670
+    Flags: 
+      IMSI detached:                  false
+      Conf. by radio contact:         true
+      Subscr. data conf. by HLR:      true
+      Location conf. in HLR:          true
+      Subscriber dormant:             false
+      Received cancel location:       false
+      MS not reachable:               false
+      LA allowed:                     true
+    A3A8 last tuple (used 1 times): 
+      seq # : 0
+      RAND  : d8 54 6c e3 2e 24 7b 3c 8c e4 53 94 c4 4a bc 76 
+      SRES  : 39 8d 10 16 
+      Kc    : e6 8f 60 40 74 92 2c 00 
+    Expires: in 57 min 31 sec
+    Paging: not paging for 0 requests
+    SGs-state: SGs-NULL
+    SGs-MME: (none)
+    Use count total: 1
+    Use count: 1 (attached)
+  Subscriber #01: 
+    MSISDN: 10001
+    LAC / cell ID: 1 / 6001
+    RAN type: GERAN-A
+    IMSI: 001010001000001
+    TMSI: 168D82AA
+    IMEI: 35892500210179
+    IMEISV: 3589250021017940
+    Flags: 
+      IMSI detached:                  false
+      Conf. by radio contact:         true
+      Subscr. data conf. by HLR:      true
+      Location conf. in HLR:          true
+      Subscriber dormant:             false
+      Received cancel location:       false
+      MS not reachable:               false
+      LA allowed:                     true
+    A3A8 last tuple (used 4 times): 
+      seq # : 0
+      RAND  : 62 05 f9 93 6c f1 7a a7 47 c3 36 b5 cf 88 7f e8 
+      SRES  : 46 0b db 14 
+      Kc    : 4b 3b ec 5f 06 e6 cc 00 
+    Expires: in 59 min 43 sec
+    Paging: not paging for 0 requests
+    SGs-state: SGs-NULL
+    SGs-MME: (none)
+    Use count total: 1
+    Use count: 1 (attached)
+
+== HLR (VTY 4258) : show subscriber imsi 001010001000001
+OsmoHLR# show subscriber imsi 001010001000001
+    ID: 1
+    IMSI: 001010001000001
+    MSISDN: 10001
+    IMEI: 358925002101794
+    VLR number: VLR-SDR-OP1
+    last LU seen on CS: 2026-11-07T21:06:09+00:00 (2m29s ago)
+    2G auth: COMP128v1
+             KI=00112233445566778899aabbccdd0101
+
+== MSC : lignes de journal mentionnant IMSI-001010001000001 ou MSISDN 10001
+Sat Nov  7 21:06:09 2026 <0009> gsm_04_08.c:1541 msub(IMSI-001010001000001:MSISDN-10001) VLR: update for IMSI=001010001000001 (MSISDN=10001)
+Sat Nov  7 21:06:09 2026 <0009> gsm_04_08.c:1541 msub(IMSI-001010001000001:MSISDN-10001:TMSInew-0x168D82AA) VLR: update for IMSI=001010001000001 (MSISDN=10001)
+Sat Nov  7 21:06:10 2026 <0009> gsm_04_08.c:1541 msub(IMSI-001010001000001:MSISDN-10001:TMSI-0x168D82AA) VLR: update for IMSI=001010001000001 (MSISDN=10001)
+Nov 07 21:06:09 demo2-op1 osmo-msc[6977]: <0009> gsm_04_08.c:1541 msub(IMSI-001010001000001:MSISDN-10001) VLR: update for IMSI=001010001000001 (MSISDN=10001)
+Nov 07 21:06:09 demo2-op1 osmo-msc[6977]: <0009> gsm_04_08.c:1541 msub(IMSI-001010001000001:MSISDN-10001:TMSInew-0x168D82AA) VLR: update for IMSI=001010001000001 (MSISDN=10001)
+Nov 07 21:06:10 demo2-op1 osmo-msc[6977]: <0009> gsm_04_08.c:1541 msub(IMSI-001010001000001:MSISDN-10001:TMSI-0x168D82AA) VLR: update for IMSI=001010001000001 (MSISDN=10001)

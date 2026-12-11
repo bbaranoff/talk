@@ -1,0 +1,364 @@
+EMULATING THE BASEBAND — 40C3, 40 min — the spoken script, slide by slide
+Generated from quarto/talk.qmd by quarto/tools/script.py: do not edit, edit the deck.
+Rule: on every slide with a log, trace, code or terminal, the first sentence says what to look at,
+and the screen highlights the same thing. Proofs and sources: discours.txt.
+
+--- 1.1 — (black slide) ---
+SAY:
+  This is my first talk... I'm a bit shy... here we are.
+  I've had classes of thirty students. And now...
+  (pause, look at the room)
+
+--- 1.2 — (cover) Emulating the baseband ---
+SAY:
+  Emulating the baseband.
+  (pause)
+
+--- 1.3 — State of the art ---
+SAY:
+  Where we start. In 2010, OsmocomBB gave us a free GSM stack on real Calypso phones. But the DSP, the chip that does the radio maths, stayed TI's mask ROM: a black box. OsmocomBB drives it without knowing what happens inside.
+  Later, Osmocom moved the layer 1 to the host: trxcon in 2016, virt_phy in 2017. No radio needed. But no phone firmware, and no DSP either.
+  FreeCalypso dumped the DSP ROM from a real phone, and published TI's blob.
+  What was missing: the phone's own firmware, with the phone's own DSP, on a PC.
+
+--- 1.4 — (statement) Nohl's demo, minus the airwaves ---
+SAY:
+  Many of you know the classic demo: sniff GSM, decode, listen to a call.
+  It needs radios, it needs a spectrum, and in most countries it is illegal to do it on the air.
+  So I asked a simple question: can we do the same demo, with no radio at all?
+  Phone, network, radio link: everything emulated, on one laptop.
+
+--- 1.5 — What is a baseband ---
+SAY:
+  A baseband is the part of the phone that talks to the network. In the Calypso there are two processors.
+  An ARM, which runs the protocol stack. And a DSP, a TI C54x, which does the signal processing, from a mask ROM burned in the chip.
+  Emulating the ARM is the easy half. The DSP is the hard half. This talk is about the hard half.
+
+--- 1.6 — How it got here ---
+SAY:
+  Ten months, from the git history. February: a Calypso machine in QEMU, and OsmocomBB boots on it.
+  Spring: the DSP's shared memory and a radio link. June: the shunt, gr-gsm doing the DSP's job. July: the C54x core, written since April, starts to breathe inside QEMU. End of August: the shunt does a location update, SMS and a call.
+  September: the phone and the DSP split into two programs, qosmo and c54x_exe. On the 20th, TI's own ROM finds the cell; two days later, a location update.
+  October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, and a free ROM.
+
+--- 1.7 — One phone, three DSPs ---
+SAY:
+  Here is the whole talk on one slide. One phone: qosmo, a QEMU machine for the Calypso, running OsmocomBB's layer 1 firmware, unmodified.
+  And three ways to give it a DSP. gr-gsm mode: no DSP, gr-gsm demodulates on the host. TI mode: TI's own mask ROM, on my C54x interpreter. Free mode: a ROM I wrote from the GSM specs, on the same interpreter.
+  We go through them in that order: it is also the order in which they were built. Today all three install from one PPA, on Ubuntu 24.04.
+
+--- 2.1 — Chapter 1: virt_calypso ---
+SAY:
+  Chapter one. The beginning. A QEMU machine that pretends to be a Calypso.
+
+--- 2.2 — A Calypso in QEMU ---
+SAY:
+  The first step was modest. A QEMU machine for the Calypso. The ARM is emulated; the DSP is only simulated, it answers what the ARM expects to hear.
+  The goal: boot the firmware and get a console.
+
+--- 2.3 — Demo: boot ---
+SAY:
+  (let the recording play)
+  Watch the last line: entering interrupt loop. The firmware idles, waiting for interrupts: it thinks it's in a real phone.
+  It boots. But a phone that boots is not a phone that calls. For that, we need a radio link, or something that looks like one.
+
+--- 3.1 — Chapter 2: gr-gsm mode, the shunt ---
+SAY:
+  Chapter two. Make the emulated phone talk to a real Osmocom network.
+
+--- 3.2 — The shunt ---
+SAY:
+  The phone is qemu-calypso, with its real layer 1 firmware. The network is Osmocom.
+  The DSP is shunted: gr-gsm demodulates on the host, and the shunt writes the results in the DSP's memory, in the DSP's own format. The firmware can't tell the difference.
+  A shortcut. But it lets the whole chain run.
+
+--- 3.3 — One lock at a time ---
+SAY:
+  July: the first location update in shunt. But it passed about once in 19 tries.
+  The cause: one single slot for the downlink signalling frames. gr-gsm runs faster than the firmware reads, frames overwrote each other. A ring buffer, indexed by frame number: 2.70 seconds, no retry.
+  Then the SMS, both ways. And in August, the voice.
+
+--- 3.4 — Demo: the shunt, and its I/Q ---
+SAY:
+  (let it play, short comments)
+  The bench as it is today, from the PPA, in gr-gsm mode. The phone boots: QEMU, the layer 1 firmware, no DSP. It finds the cell, BSIC 7, and does its location update.
+  Then grgsm_livemon, twice, on the bridge's radio: an rtl_tcp server on localhost, no antenna. Left, the base station, a full carrier. Right, the phone.
+  grgsm_capture records the downlink to a file; grgsm_decode reads it back: the cell, its broadcast channel. The proof.
+  Then the call to 600: Asterisk's announcement, heard through the phone. And on the right, the phone's bursts on the uplink.
+
+--- 3.5 — Proof of I/Q ---
+SAY:
+  Look at line two: BSIC 7, 1206 times.
+  gr-gsm is not my code. It doesn't know it's talking to an emulator. If it decodes the signal, the signal is real GSM.
+  (click)
+  From here, we could replay Nohl's work. But I knew the first question from this room would be: "and the DSP?" The hard half was still missing.
+HIGHLIGHTED:
+  marked in amber: "SCH decoded, BSIC 7: 1206"; log lines 2 bright, the rest greyed
+
+--- 3.6 — (statement) Nohl's demo, minus the airwaves ---
+SAY:
+  (the same slide as at the start: let them recognise it. Say nothing first.)
+  (click: "… moved to infra" appears below)
+  (wait. Then:) And the DSP? First on the host. Then, in its own ROM.
+
+--- 4.1 — Chapter 3: TI mode, the real DSP ---
+SAY:
+  Chapter three. The hard half: TI's own ROM.
+
+--- 4.2 — A C54x interpreter ---
+SAY:
+  Read the second line: dumped from a real Pirelli phone.
+  I wrote an interpreter for the C54x: c54x_exe. It runs that ROM, unmodified, locked frame by frame with the ARM in QEMU.
+  A script fetches the ROM from FreeCalypso. I don't redistribute it.
+HIGHLIGHTED:
+  amber frame on the screenshot: the second header line, the Pirelli DP-L10
+
+--- 4.3 — Six months of walls ---
+SAY:
+  From April, when I started writing the interpreter, to September; it only began to breathe in July. FB is the frequency burst, SB the sync burst: the very first thing a phone does, find the cell. Before that, nothing works.
+  One wall per line. An instruction re-executed after a yield. The FB correlator routed to the wrong handler. The demodulator reading at one address, the samples at another. No end-of-frame interrupt.
+  On the 24th of August, the ROM sets the FB flag itself. Then a new wall: the SB decoder always answered the same word, 0xf8d8. A decoder whose output doesn't depend on its input doesn't decode.
+  On the 20th of September, the first SB.
+  What got me through: the shunt as an oracle. Same scenario, shunt and real DSP: when the outputs differ, the bug is in the DSP part.
+
+--- 4.4 — The DSP finds the cell ---
+SAY:
+  Watch the timestamps: 18:54, canned. 19:09, not. The bridge wrote the result for the ROM; fifteen minutes later, the ROM finds the cell by itself.
+  TOA 24, qbits 4: remember it for chapter 5. One bit is four quarter-bits. Keep that factor: every number in chapter 5 exists twice.
+  Then the system information the next day, and the location update accepted on the 22nd, with a real Osmocom network.
+HIGHLIGHTED:
+  marked in amber: "18:54", "with PONT_CAN_SB", "19:09", "TOA=   24", "qbits=4", "SI4 LAI 001-01-1", "LOCATION UPDATING ACCEPT"; log lines 2-7 bright, the rest greyed
+
+--- 4.5 — Demo: the ARM, under gdb ---
+SAY:
+  (let it play; the phone's start is sped up)
+  Watch the firmware's console at the end: hello a 40c3, in colour, printed by the firmware itself.
+  The bench as installed from the PPA: the network, the phone in QEMU, its DSP on c54x_exe with the TI ROM. harvard.sh drives gdb: it stops the ARM, writes the string into its RAM, calls the firmware's puts(), then lets go. The phone stays camped.
+
+--- 4.6 — Demo: the DSP, on, off, on ---
+SAY:
+  (let it play; the call is in real time, with its sound)
+  Listen: the voice stops when I pause the DSP, and comes back after go.
+  harvard.sh stop pauses c54x_exe at a frame boundary and prints its registers and the ROM at PC: the DSP is in IDLE, waiting for the frame interrupt.
+  The announcement comes out of the TI ROM's vocoder. The ARM waits for the DSP: the whole chain stops.
+
+--- 4.7 — The pause, in the logs ---
+SAY:
+  Look at pc: a6a0 at pause, a6a0 at resume, same frame. c54x_exe stops and restarts at the same place.
+  And the sound of the take, second by second: ten seconds of voice, then zeros while the DSP is off, then the voice comes back.
+  QEMU waits for the DSP: nothing moves while it is paused.
+HIGHLIGHTED:
+  marked in amber: "fn=7168", "pc=a6a0", "0 0 0 0 0 6 0 0 0 0"; log lines 1-3 bright, the rest greyed
+
+--- 4.8 — The phone, in its skin ---
+SAY:
+  Look at the right phone: ARFCN 1, minus 54 dBm. The RSSI firmware sees the cell.
+  The same emulated phone runs OsmocomBB's firmwares: layer1, the one of the bench, rssi, trx. The screen is the one QEMU emulates; the Motorola around it is a photo.
+
+--- 5.1 — Chapter 4: TI mode, who does the work ---
+SAY:
+  Chapter four. It works. But how do I know the TI ROM does the work, and not my code?
+
+--- 5.2 — The verdict ---
+SAY:
+  Look at the last line: VERDICT OK.
+  One command: location update, two calls to the 600, the announcement coming out of the ROM's vocoder, and a 1 kHz tone into the microphone coming back through the echo.
+  It works. It does not say yet who did the work. The next slides do.
+HIGHLIGHTED:
+  marked in amber: "VERDICT: OK"; log lines 5 bright, the rest greyed
+
+--- 5.3 — What the ROM hands back ---
+SAY:
+  Look at the counts: 186 good control blocks, 14 failed CRC; 22 FACCH of 22; 3,800 speech blocks; and the voice port at 8000, the 1 kHz tone.
+  Each line is a counter read where the ROM writes its results, in the memory it shares with the firmware. The ROM checks its own CRC.
+HIGHLIGHTED:
+  marked in amber: "BSIC=7", "ok=186 ko=14", "ok=22 ko=0", "seen=3800 ko=0 bfi=144", "peak UL 8000"; all lines bright
+
+--- 5.4 — Where the processor is ---
+SAY:
+  Look at the addresses: e980, a680, and the rest. All inside TI's ROM.
+  c54x_exe samples the program counter. Boot: 250,787 instructions to the first IDLE. Then about 23,400 per frame, and IDLE until the next frame interrupt. Same as on the chip.
+HIGHLIGHTED:
+  marked in amber: "e980:7%", "insn=250787", "insn=23372", "IDLE"; all lines bright
+
+--- 5.5 — ROM or host, step by step ---
+SAY:
+  Look at the last line: 14 ROM, 0 host.
+  The bench's coverage step reads the run's journals and says, for each step of the signal processing, who did it.
+  Downlink: FB, SB, control channels, FACCH, speech, A5. Uplink: RACH, SDCCH and SACCH, A5, FACCH, speech. The vocoder. All ROM.
+  Three not observed: the two GPRS rows, and the host vocoder, expected absent when the ROM vocodes.
+HIGHLIGHTED:
+  marked in amber: "14 ROM, 0 hote"; all lines bright
+
+--- 5.6 — A5/1: what the ROM does ---
+SAY:
+  Is A5/1 a shortcut of mine? No: the ROM does not compute A5/1.
+  It writes the key and the frame number to I/O ports, and reads sixteen words of key stream back. Downlink, it flips the sign of the soft bits. Uplink, it XORs the burst.
+  On silicon the cipher runs in a hardware block: very likely, no TI datasheet says so. Here the emulator models that block.
+  The disassembly is in reserve after the last slide.
+
+--- 6.1 — Chapter 5: the magic 23 ---
+SAY:
+  Chapter five. One more proof from inside the ROM: a sixteen-year-old FIXME.
+
+--- 6.2 — (statement) 23 ---
+SAY:
+  (say nothing for two seconds)
+  Twenty-three.
+
+--- 6.3 — The FIXME ---
+SAY:
+  Read the comment: where did this magic 23 come from? Twice, since May 2010.
+  Sixteen years without an answer: on a real phone, the DSP is a black box. In my emulator, the box was open. So I went looking.
+HIGHLIGHTED:
+  marked in amber: "where did this magic 23 come from?", "2010"; log lines 2-5 bright, the rest greyed
+
+--- 6.4 — What the DSP returns ---
+SAY:
+  Look at 0x84a4: 10791 is 0x2a27, and 0x27 is 39: the correlation starts at sample 39. Then the retained index becomes the TOA.
+  In the sync burst the known bits start at bit 42. A burst starting at sample 23 puts them at sample 65. From 39, that is 26 steps: TOA 26.
+  A position in the window: the sync-burst window, 191 samples. Not a delay. So what is 23?
+HIGHLIGHTED:
+  marked in amber: "#10791,ar3", "#11236,a"; all lines bright
+
+--- 6.5 — Where the 23 is ---
+SAY:
+  Look at the two ROM numbers, 191 and 151, and the two margins in the firmware, 23 and 3.
+  Margin, burst, margin. 23 plus 145 plus 23: 191, the sync-burst window. 3 plus 145 plus 3: 151, the normal-burst window. Both are immediates in TI's ROM.
+  So 23 is the margin on each side of the sync burst. Very likely: the numbers are read in the public dump and the code; that the firmware's 23 comes from there is a deduction.
+HIGHLIGHTED:
+  marked in amber: "= 191", "= 151", "23 * 4", "3 * 4"; all lines bright
+
+--- 6.6 — TI wrote it down ---
+SAY:
+  Look at SB_MARGIN: 23 times 4. TI wrote it down in 2003, in its own layer 1 header, which reached us through FreeCalypso.
+  And in l1_cmplx.c, the same subtraction as OsmocomBB's, with its reason written above it: the 23 bit guard for next SB receive window.
+  So the FIXME's question had an answer all along, in TI's code. What got lost on the way is the name, and the comment.
+HIGHLIGHTED:
+  marked in amber: "23L * 4L", "3L * 4L", "151 IQ samples", "23 bit guard for next SB receive window", "toa - (SB_MARGIN/4)"; all lines bright
+
+--- 6.7 — Then + 75 ---
+SAY:
+  Look at the comment: we have to add 75 to get an SB TOA of 4.
+  For the firmware, a sync burst at its nominal place gives 23; minus 23, it sits at zero. Once synchronised, the phone only listens to normal bursts, whose margin is 3.
+  So the burst moves from 23 to the centre of the small window, 4.25: 18.75 bits, 75 quarter-bits. That is the plus 75 of sync.c.
+HIGHLIGHTED:
+  marked in amber: "add 75", "+= 75"; all lines bright
+
+--- 6.8 — Twice ---
+SAY:
+  Look at the two lines: toa minus 23, in two places on the frequency-burst path. Since May 2010, both run.
+  Subtracted once, the first sync burst would land at the edge of its window. Twice, near the centre.
+  Intended or not? A question for the author. The fact is in git; the intent is a hypothesis.
+HIGHLIGHTED:
+  marked in amber: "toa -= 23"; all lines bright
+
+--- 6.9 — Silicon agrees ---
+SAY:
+  Look at the two columns: 24 and 4932. 4932 is 5000 minus 92, plus 24: 92 apart, modulo one frame of 5000 quarter-bits. 92 is 4 times 23.
+  One bit is four quarter-bits. On the sync-burst line, the firmware prints the TOA minus 23, times 4.
+  On the frequency-burst line, the TOA minus 46, times 4: 23 subtracted twice.
+  Not my emulator: real Calypso phones, mailing-list logs of 2011 and 2024. Twelve lines out of twelve.
+HIGHLIGHTED:
+  all lines bright
+
+--- 6.10 — Silicon agrees: the first SB ---
+SAY:
+  Look at the delta: minus a quarter of a bit. Predicted 27.25; observed 29, 29, 27, 27, 24, 26. Never 23.
+  The code predicts where the first sync burst lands, and silicon agrees. Six samples: an observation, not a proof.
+HIGHLIGHTED:
+  marked in amber: "-0.25 bit (n=6)"; log lines 3 bright, the rest greyed
+
+--- 6.11 — Demo: the proof, cold ---
+SAY:
+  (let it play, real time)
+  Watch the end: exit status zero.
+  One command, on a blank Ubuntu container. It fetches the ROM dump, builds a 2011 disassembler, clones OsmocomBB, reads the two mailing-list posts. 191 equals 148 plus 2 times 23 minus 3. 12 out of 12.
+
+--- 6.12 — Check it yourself ---
+SAY:
+  One sentence to take home: the magic 23 is the SB window margin. TI hard-wired a 191-sample window, and 191 is 148 plus 2 times 23 minus 3.
+  Why it was chosen in 2010, only the author can say. Don't trust me: run it.
+HIGHLIGHTED:
+  marked in amber: "preuves/tools/toa23/reproduce.sh"; log lines 2 bright, the rest greyed
+
+--- 7.1 — Chapter 6: free mode, a ROM of our own ---
+SAY:
+  Chapter six. Now that we know what TI's ROM does from the outside: can we write our own?
+
+--- 7.2 — A free ROM ---
+SAY:
+  A free ROM for the Calypso DSP. C54x assembly, written from the GSM specifications and libgsm.
+  What the firmware expects, the ports, the layout, the timing, was traced on the TI ROM's inputs and outputs in the emulator. Not read from its code: no TI code is copied or translated.
+  It is assembled by GNU binutils. The c54x-exe package rebuilds it from source and compares the bytes with the published checksum.
+  Everything a phone needs for a voice call, at least on the bench.
+
+--- 7.3 — The contract ---
+SAY:
+  Look at 02FC: 764 bytes, 191 complex samples. The magic window again.
+  This is what the TI ROM writes to the hardware when it receives a burst, traced in the emulator. The free ROM must program the same DMA, the same window, raise the same interrupt. It is a contract: what the firmware and the hardware expect, not how TI does it.
+HIGHLIGHTED:
+  marked in amber: "02FC", "191"; all lines bright
+
+--- 7.4 — Same bench, other ROM ---
+SAY:
+  Look at the last line: 30 pass, 1 fails.
+  The same bench that tests TI's ROM: the ARM and the base station simulated, the same inputs, and the outputs compared with libosmocoding. Sync burst, control blocks, ciphered SDCCH, speech both ways.
+  The vocoder, 5,000 frames each way, equal to libgsm bit for bit. The one failure is honest: EFR speech uplink, not written yet.
+HIGHLIGHTED:
+  marked in amber: "30 PASS, 1 FAIL", "20 decodes justes", "8/8", "tx-tch-efr"; all lines bright
+
+--- 7.5 — The price ---
+SAY:
+  What it costs. The free ROM is four times slower than TI's on the sync burst, and still fits in a quarter of the frame.
+  The real price is under noise. My ROM decides each bit, hard; TI's keeps soft values. At 4.9 dB, 88 blocks of 100 against 98. At 3 dB, 21 against 57. Soft values are the next step.
+
+--- 7.6 — State of the art (now) ---
+SAY:
+  Where we are now. The phone's own firmware and TI's DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways.
+  The magic 23 has a name again.
+  A free ROM passes 30 of 31 on the bench. On the whole phone, a location update and a call: not shown yet.
+  Proving that every block, always, goes through the TI ROM: still open. GPRS: not there. I prefer to tell you before you find it in the repo.
+
+--- 7.7 — (statement) A MAME for mobile phones? ---
+SAY:
+  What I would love: a preservation movement for phones, like MAME for arcade games.
+  Old basebands are disappearing. Their ROMs are history.
+  If you have an old phone and a soldering iron, come and talk to me.
+
+--- 8.1 — Bonus: the uplink, hello 40c3 by voice ---
+SAY:
+  Listen: hello 40c3, my voice, coded by the TI ROM's vocoder, sent up, and decoded by the network, as Asterisk receives it.
+  When it ends, the deck moves on by itself.
+
+--- 9.1 — (Thank you) ---
+SAY:
+  Thank you.
+  The C3, the Chaos Communication Congress, for having me here.
+  This work stands on other people's work.
+  Harald Welte, Vadim Yanitskiy, and the whole Osmocom team: the referee of the whole project. The OsmocomBB layer 1: that's Sylvain Munaut and others, not me. My part is the emulated DSP.
+  FreeCalypso, for the ROM dump. Mychaela Falconia once told me to do things for the good. I kept that.
+  Piotr Krysik, for gr-gsm. Jutta Degener and Carsten Bormann, for libgsm, inside the free ROM. QEMU. And TI, who made the chip.
+  (click)
+  And… Karsten Nohl.
+  (applause, then the host opens the Q&A)
+  (click: Do it yourself stays on screen during the questions)
+
+--- 10.1 — Do it yourself ---
+SAY:
+  (nothing to say: on screen during the Q&A, so people have time to read and copy the commands)
+
+--- 10.2 — A5/1: the key in ---
+SAY:
+  (reserve, only if asked)
+  Look at portw: the key goes out of the DSP, to the ports. The firmware's a_kc lands at 0x0a3b; the ROM writes it to the ports, starts the block, and reads sixteen words back into 0x3f93.
+HIGHLIGHTED:
+  marked in amber: "portw"; all lines bright
+
+--- 10.3 — A5/1: the key stream, applied ---
+SAY:
+  (reserve, only if asked)
+  Look at xor: the key stream, applied to the burst. 0x3f93 goes to the downlink routine, which flips the soft bits; the uplink loop XORs onto the burst.
+HIGHLIGHTED:
+  marked in amber: "saccd", "xor"; all lines bright
+

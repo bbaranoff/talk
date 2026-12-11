@@ -1,0 +1,282 @@
+# magic 23 reproduction — 2026-11-08T18:56Z — Linux 6.8.0-147-generic x86_64
+# workdir: /c54x_exe/tools/toa23/work
+
+## 1. ROM dump -> PROM0.bin
+$ sha256sum dsp-rom-3606-dump.txt
+e35798f50fd0a29aa61cd53e417c010d7f172582c7bc055211daab8af1e05470  dsp-rom-3606-dump.txt
+
+PROM0.bin: 28672 words (0x7000-0xdfff)
+  7cbd: f010 2be4
+  84a4: 7713 2a27
+  b21d: 7713 00bf
+  b2b1: 7713 0097
+  b32d: 7713 0030
+$ sha256sum PROM0.bin
+75ce5375a07eac85ee42ba00af7ca82089d15b5df517710a756e6c26497021d7  PROM0.bin
+
+### 0x7a1c-0x7a5b as data: the 64 correlator coefficients (read by 0x7c49-0x7c58, §2.2)
+### expected: sign bit = SB extended training sequence, GSM 05.02 §5.2.5 (1 -> -512, 0 -> +512)
+  7a1c: fe00 0200 fe00 fe00 fe00 0200 0200 fe00 0200 fe00 fe00 0200 0200 0200 fe00 0200
+  7a2c: 0200 0200 0200 0200 0200 fe00 0200 0200 0200 0200 0200 0200 fe00 fe00 fe00 fe00
+  7a3c: 0200 0200 fe00 0200 fe00 fe00 0200 fe00 0200 fe00 0200 0200 0200 fe00 0200 fe00
+  7a4c: 0200 fe00 fe00 fe00 0200 fe00 fe00 0200 0200 0200 0200 fe00 fe00 0200 fe00 fe00
+  values         [-512, 512]
+  ETS 05.02      1011100101100010000001000000111100101101010001010111011000011011
+  coeff < 0      1011100101100010000001000000111100101101010001010111011000011011
+  64/64 bits match
+
+## 2. objdump tic54x (binutils 2.21.1)
+building objdump for tic54x-coff (a few minutes)
+built build-tic54x/binutils/objdump
+$ build-tic54x/binutils/objdump --version
+GNU objdump (GNU Binutils) 2.21.1
+Copyright 2011 Free Software Foundation, Inc.
+This program is free software; you may redistribute it under the terms of
+the GNU General Public License version 3 or (at your option) any later version.
+This program has absolutely no warranty.
+
+full disassembly: PROM0.dis (28665 lines)
+
+### expected: 7cbd sub #11236,a | 84a4 stm #10791,ar3 | b21d stm #191,ar3 | b2b1 stm #151,ar3 | b32d stm #48,ar3
+    7cbd:	f010 	sub    #11236,a
+    84a4:	7713 	stm    #10791,ar3
+    b21d:	7713 	stm    #191,ar3
+    b2b1:	7713 	stm    #151,ar3
+    b32d:	7713 	stm    #48,ar3
+
+### SB TOA chain (0x7a1c is data, dumped in section 1: its disassembly is meaningless)
+    7c3d:	7712 	stm    #3278,ar2
+    81c8:	f272 	rptbd  0x81db
+    7c49:	7712 	stm    #11498,ar2
+    84a1:	f7b6 	ssbx   st1,frct
+    84ca:	f6b6 	rsbx   st1,frct
+    84dd:	e900 	ld     #0,b
+    7c5f:	7210 	mvdm   0x2f06,ar0
+    7ca6:	f4bc 	rsbx   st0,tc
+    7cbc:	4817 	ldm    ar7,a
+    7e8a:	711f 	mvdk   DP+0x1f,0x3fa4
+    b1e7:	10f8 	ld     *(0x3fa4),a
+
+### FB TOA: 0x793e-0x795a
+    793e:	1194 	ld     *ar4+,b
+    793f:	f762 	sfta   b,2
+    7940:	44f8 	ld     *(0x3fb4),16,a
+    7941:	3fb4 
+    7942:	f061 	sub    #3,16,a
+    7943:	0003 
+    7944:	3c84 	add    *ar4,16,a
+    7945:	f061 	sub    #2,16,a
+    7946:	0002 
+    7947:	f48c 	mpya   a
+    7948:	f500 	add    a,b
+    7949:	f310 	sub    #5,b
+    794a:	0005 
+    794b:	6ff8 	sub    *(0xc3d),b,a
+    794c:	0c3d 
+    794d:	0e20 
+    794e:	fc47 	rc     aleq
+    794f:	44f8 	ld     *(0x3fb3),16,a
+    7950:	3fb3 
+    7951:	f061 	sub    #3,16,a
+    7952:	0003 
+    7953:	770e 	stm    #48,t
+    7954:	0030 
+    7955:	f48c 	mpya   a
+    7956:	08f8 	sub    *(0xc3e),a
+    7957:	0c3e 
+    7958:	f620 	sub    b,a
+    7959:	fc47 	rc     aleq
+    795a:	81f8 	stl    b,*(0x8fa)
+
+### DMA programming routine: 0xa5cd-0xa5f6
+    a5cd:	ea86 	ld     #134,dp
+    a5ce:	76f8 	st     #-3980,*(0x158)
+    a5cf:	0158 
+    a5d0:	f074 
+    a5d1:	76f8 	st     #29250,*(0x159)
+    a5d2:	0159 
+    a5d3:	7242 
+    a5d4:	76f8 	st     #-3981,*(0x15a)
+    a5d5:	015a 
+    a5d6:	f073 
+    a5d7:	4811 	ldm    ar1,a
+    a5d8:	80f8 	stl    a,*(0x15b)
+    a5d9:	015b 
+    a5da:	69f8 	orm    #4,*(0x3fdc)
+    a5db:	3fdc 
+    a5dc:	0004 
+    a5dd:	75f8 	portw  *(0x3fdc),pa63744
+    a5de:	3fdc 
+    a5df:	f900 
+    a5e0:	47f8 	rpt    *(0xc32)
+    a5e1:	0c32 
+    a5e2:	f495 	nop    
+    a5e3:	4812 	ldm    ar2,a
+    a5e4:	f010 	sub    #2048,a
+    a5e5:	0800 
+    a5e6:	6f56 	stl    a,1,DP+0x56
+    a5e7:	0c81 
+    a5e8:	7556 	portw  DP+0x56,pa64548
+    a5e9:	fc24 
+    a5ea:	4813 	ldm    ar3,a
+    a5eb:	f110 	sub    #48,a,b
+    a5ec:	0030 
+    a5ed:	6f56 	stl    a,2,DP+0x56
+    a5ee:	0c82 
+    a5ef:	7556 	portw  DP+0x56,pa64550
+    a5f0:	fc26 
+    a5f1:	7656 	st     #1197,DP+0x56
+    a5f2:	04ad 
+    a5f3:	ff4d 	xc     2,beq
+    a5f4:	7656 	st     #1193,DP+0x56
+    a5f5:	04a9 
+    a5f6:	7556 	portw  DP+0x56,pa64552
+
+## 3. layer1 source and git history, at 168b8c5fe49e84a8a8142e64519085b363b4982a
+$ git clone -q https://gitea.osmocom.org/phone-side/osmocom-bb osmocom-bb
+
+$ git -C osmocom-bb log -1 --format=%H %ad %s --date=short 168b8c5fe49e84a8a8142e64519085b363b4982a
+168b8c5fe49e84a8a8142e64519085b363b4982a 2026-10-08 trxcon/trx_if: negotiate TRXD PDU version 1 (TRXDv1)
+
+### commits that add or remove a 'toa -= 23' line (-G; -S misses cb71b972, which adds one and removes one)
+$ git -C osmocom-bb log --format=%h %ad %an %s --date=short -Gtoa -= 23 168b8c5fe49e84a8a8142e64519085b363b4982a -- src/target/firmware/layer1
+cb71b972 2010-05-20 Harald Welte Make new L1CTL_FBSB_REQ work reliably
+8978ec57 2010-05-19 Harald Welte layer1/l1ctl: Split L1CTL_NEW_CCCH_REQ in FBSB_REQ nad SYNC_REQ
+5f751d3d 2010-04-09 Harald Welte layer1: move FB and SB detection into prim_fbsb.c
+fbe7b94c 2010-02-18 Harald Welte Initial import of OsmocomBB into git repository
+
+$ git -C osmocom-bb log --format=%h %ad %an %s --date=short -Gmagic 23 168b8c5fe49e84a8a8142e64519085b363b4982a -- src/target/firmware/layer1
+cb71b972 2010-05-20 Harald Welte Make new L1CTL_FBSB_REQ work reliably
+8978ec57 2010-05-19 Harald Welte layer1/l1ctl: Split L1CTL_NEW_CCCH_REQ in FBSB_REQ nad SYNC_REQ
+5f751d3d 2010-04-09 Harald Welte layer1: move FB and SB detection into prim_fbsb.c
+48dfd41e 2010-04-07 Harald Welte layer1: add 'struct mon_state' argument to read_{fb,sb}_result()
+
+### cb71b972: expect: toa -= 23 moved from l1a_fb_compl into fbinfo2cellinfo (one + and one -), while the mode-1 toa -= 23 in l1s_fbdet_resp stays
+20:@@ -87,7 +87,7 @@ static void dump_mon_state(struct mon_state *fb)
+29:@@ -98,14 +98,16 @@ static int l1ctl_fbsb_resp(uint8_t res)
+48:@@ -179,25 +181,24 @@ static int l1s_sbdet_resp(__unused uint8_t p1, uint8_t attempt,
+80:@@ -225,25 +226,14 @@ static int l1s_sbdet_resp(__unused uint8_t p1, uint8_t attempt,
+108:@@ -259,18 +249,13 @@ static int l1s_sbdet_resp(__unused uint8_t p1, uint8_t attempt,
+134:@@ -279,6 +264,9 @@ static int l1s_sbdet_cmd(__unused uint8_t p1, __unused uint8_t p2,
+144:@@ -330,6 +318,41 @@ static int read_fb_result(struct mon_state *st, int attempt)
+148:+static void fbinfo2cellinfo(struct l1_cell_info *cinfo,
+154:+	last_fb->toa -= 23;
+186:@@ -354,6 +377,8 @@ static int l1s_fbdet_cmd(__unused uint8_t p1, __unused uint8_t p2,
+195:@@ -363,16 +388,7 @@ static int l1s_fbdet_resp(__unused uint8_t p1, uint8_t attempt,
+213:@@ -385,8 +401,22 @@ static int l1s_fbdet_resp(__unused uint8_t p1, uint8_t attempt,
+236:@@ -398,7 +428,8 @@ static int l1s_fbdet_resp(__unused uint8_t p1, uint8_t attempt,
+246:@@ -408,6 +439,7 @@ static int l1s_fbdet_resp(__unused uint8_t p1, uint8_t attempt,
+254:@@ -423,8 +455,15 @@ static int l1s_fbdet_resp(__unused uint8_t p1, uint8_t attempt,
+267:+				fbinfo2cellinfo(&l1s.serving_cell, last_fb);
+271:@@ -458,8 +497,6 @@ static const struct tdma_sched_item fb_sched_set[] = {
+280:@@ -467,35 +504,10 @@ static void l1a_fb_compl(__unused enum l1_compl c)
+285:-	last_fb->toa -= 23;
+313:+	fbinfo2cellinfo(&l1s.serving_cell, last_fb);
+319:@@ -513,6 +525,9 @@ void l1s_fbsb_req(uint8_t base_fn, struct l1ctl_fbsb_req *req)
+
+### the FIXME lines and their origin (git blame at 168b8c5fe49e84a8a8142e64519085b363b4982a)
+cb71b972b (Harald Welte 2010-05-20 333) 	/* FIXME: where did this magic 23 come from? */
+cb71b972b (Harald Welte 2010-05-20 334) 	last_fb->toa -= 23;
+8978ec571 (Harald Welte 2010-05-19 469) 	/* FIXME: where did this magic 23 come from? */
+8978ec571 (Harald Welte 2010-05-19 470) 	last_fb->toa -= 23;
+
+### constants and call sites at 168b8c5fe49e84a8a8142e64519085b363b4982a (file:line)
+tpu_window.c:38:#define L1_NB_MARGIN_Q		(3 * 4)
+tpu_window.c:39:#define L1_SB_MARGIN_Q		(23 * 4)
+tpu_window.c:40:#define L1_TAIL_DURATION_Q	(3 * 4)
+tpu_window.c:43:#define L1_NB_DURATION_Q	(L1_BURST_LENGTH_Q + 2 * L1_NB_MARGIN_Q - L1_TAIL_DURATION_Q)
+tpu_window.c:44:#define L1_SB_DURATION_Q	(L1_BURST_LENGTH_Q + 2 * L1_SB_MARGIN_Q - L1_TAIL_DURATION_Q)
+tpu_window.c:54:	[L1_RXWIN_SB]	= L1_SB_DURATION_Q,
+tpu_window.c:55:	[L1_RXWIN_NB]	= L1_NB_DURATION_Q,
+prim_fbsb.c:206:	last_fb->toa -= 23;
+prim_fbsb.c:328:static void fbinfo2cellinfo(struct l1_cell_info *cinfo,
+prim_fbsb.c:333:	/* FIXME: where did this magic 23 come from? */
+prim_fbsb.c:334:	last_fb->toa -= 23;
+prim_fbsb.c:469:	/* FIXME: where did this magic 23 come from? */
+prim_fbsb.c:470:	last_fb->toa -= 23;
+prim_fbsb.c:491:				fbinfo2cellinfo(&l1s.serving_cell, last_fb);
+prim_fbsb.c:523:static void l1a_fb_compl(__unused enum l1_compl c)
+prim_fbsb.c:532:	fbinfo2cellinfo(&l1s.serving_cell, last_fb);
+prim_fbsb.c:572:	l1s.completion[L1_COMPL_FB] = &l1a_fb_compl;
+sync.c:119:	 * is within 0...8. We have to add 75 to get an SB TOA of 4. */
+sync.c:120:	tpu_shift += 75;
+
+## 4. hardware logs, parsed from the list archives
+[1] https://lists.osmocom.org/pipermail/baseband-devel/2011-September/002526.html
+[2] https://www.mail-archive.com/baseband-devel@lists.osmocom.org/msg01046.html
+  --- hw1.html
+  Starting FCCH RecognitionFB0 (11:6): TOA= 7200
+  FB1 (21:8): TOA= 9651
+  =>FB @ FNR 20 fn_offset=20 qbits=3420
+  SB1 (46:1): TOA=   29
+  => SB 0x00c12184: BSIC=33 fn=89118(67/16/21) qbits=24
+  =>FB @ FNR 45 fn_offset=89118 qbits=4932
+  TOA AVG is not 16 qbits, correcting (got 20)
+  FB0 (91861:3): TOA= 2544
+  FB1 (91871:8): TOA= 8751
+  =>FB @ FNR 91869 fn_offset=91869 qbits=4820
+  SB1 (183745:1): TOA=   29
+  => SB 0x01e12284: BSIC=33 fn=91882(69/24/31) qbits=24
+  =>FB @ FNR 183744 fn_offset=91882 qbits=4932
+  FB0 (92514:8): TOA= 8784
+  FB1 (92524:8): TOA= 8755
+  =>FB @ FNR 92522 fn_offset=92522 qbits=4836
+  SB1 (185051:1): TOA=   27
+  => SB 0x00852284: BSIC=33 fn=92535(69/ 1/21) qbits=16
+  =>FB @ FNR 185050 fn_offset=92535 qbits=4924
+  TOA AVG is not 16 qbits, correcting (got 19)
+  FB0 (93574:9): TOA=10032
+  FB1 (93585:9): TOA=10003
+  =>FB @ FNR 93583 fn_offset=93583 qbits=4828
+  SB1 (187172:1): TOA=   27
+  => SB 0x01582384: BSIC=33 fn=93596(70/22/11) qbits=16
+  =>FB @ FNR 187171 fn_offset=93596 qbits=4924
+  FB0 (94186:1): TOA=   48
+  FB1 (94197:9): TOA=10007
+  FB1 (94217:11): TOA=12507
+  FB1 (94237:11): TOA=12507
+  FB1 (94248:2): TOA= 1259
+  --- hw2.html
+  =>FB @ FNR 378464 fn_offset=189241 qbits=4920
+  TOA AVG is not 16 qbits, correcting (got 13)
+  Starting FCCH RecognitionFB0 (192454:2): TOA= 1296
+  FB0 (192464:8): TOA= 8784
+  FB1 (192475:9): TOA=10007
+  =>FB @ FNR 192473 fn_offset=192473 qbits=4844
+  SB1 (384952:1): TOA=   24
+  => SB 0x019c4808: BSIC=2 fn=192485(145/ 7/11) qbits=4
+  =>FB @ FNR 384951 fn_offset=192485 qbits=4912
+  TOA AVG is not 16 qbits, correcting (got 17)
+  Starting FCCH RecognitionFB0 (194158:8): TOA= 8784
+  FB0 (194168:8): TOA= 8784
+  FB1 (194178:8): TOA= 8755
+  =>FB @ FNR 194176 fn_offset=194176 qbits=4836
+  SB1 (388359:1): TOA=   26
+  => SB 0x01514908: BSIC=2 fn=194188(146/20/31) qbits=12
+  =>FB @ FNR 388358 fn_offset=194188 qbits=4920
+
+  qbits printed by fbinfo2cellinfo vs ((TOA-46) mod 1250)*4 and ((TOA-23) mod 1250)*4
+  FB1 TOA= 9651 printed=3420  -46:3420 OK   -23:3512
+  SB  TOA=   29 printed=4932  -46:4932 OK   -23:  24
+  FB1 TOA= 8751 printed=4820  -46:4820 OK   -23:4912
+  SB  TOA=   29 printed=4932  -46:4932 OK   -23:  24
+  FB1 TOA= 8755 printed=4836  -46:4836 OK   -23:4928
+  SB  TOA=   27 printed=4924  -46:4924 OK   -23:  16
+  FB1 TOA=10003 printed=4828  -46:4828 OK   -23:4920
+  SB  TOA=   27 printed=4924  -46:4924 OK   -23:  16
+  FB1 TOA=10007 printed=4844  -46:4844 OK   -23:4936
+  SB  TOA=   24 printed=4912  -46:4912 OK   -23:   4
+  FB1 TOA= 8755 printed=4836  -46:4836 OK   -23:4928
+  SB  TOA=   26 printed=4920  -46:4920 OK   -23:  12
+  12/12 lines match the -46 rule
+  FB mode 1 TOAs [9651, 8751, 8755, 10003, 10007, 12507, 12507, 1259, 10007, 8755]: 10/10 == 3 mod 4
+  FB mode 0 TOAs [7200, 2544, 8784, 10032, 48, 1296, 8784, 8784, 8784]: 9/9 multiples of 48
+  first SB after FB sync [29, 29, 27, 27, 24, 26]: mean delta vs 27.25 = -0.25 bit
+
+# full log: /c54x_exe/tools/toa23/work/toa.log
+## summary
+191 = 148 + 2*23 - 3   (ROM 0xb21d: stm #191,ar3)
+151 = 148 + 2*3  - 3   (ROM 0xb2b1: stm #151,ar3)
+qbits rule ((TOA-46) mod 1250)*4: 12/12
+FB mode 1 = 3 mod 4: 10/10 ; FB mode 0 multiple of 48: 9/9
+first SB after FB sync: mean delta -0.25 bit (n=6)

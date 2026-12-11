@@ -1,0 +1,230 @@
+/*-- scss:defaults --*/
+/* 40C3 styleguide (events.ccc.de/congress/2026/infos/styleguide/):
+   dark #001300, neutral #ebedf0, primary #75b44b, additional-01 teal #15ada3, additional-07 amber #ffbc40.
+   Fonts: Jersey 10 (headings), Hack (text, code), embedded in fonts/ (fonts/fonts.css). */
+$c-dark: #001300;
+$c-neutral: #ebedf0;
+$c-primary: #75b44b;
+$c-teal: #15ada3;
+$c-amber: #ffbc40;
+$c-soft: #9fc9a8;                 /* secondary text: the neutral, tinted towards the primary */
+$f-head: "Jersey 10", "Hack", monospace;
+$f-text: "Hack", "DejaVu Sans Mono", monospace;
+
+$body-bg: $c-dark;
+$body-color: $c-neutral;
+$link-color: $c-primary;
+$presentation-font-size-root: 38px;
+$presentation-heading-font: $f-head;
+$presentation-heading-color: $c-primary;
+$presentation-heading-font-weight: 400;
+$font-family-sans-serif: $f-text;
+$font-family-monospace: $f-text;
+$code-block-bg: rgba($c-primary, 0.07);
+$code-block-border-color: $c-teal;
+
+/*-- scss:rules --*/
+
+/* ---------- type scale: one place for every size ---------- */
+$s-body: 38px;       /* bullets, paragraphs */
+$s-dense: 32px;      /* .dense slides: one more line */
+$s-aside: 26px;      /* sources, footnotes, legends */
+$s-log: 21px;        /* log excerpts: 118 characters fit the 1664 px content box */
+$s-h2: 100px;        /* slide titles */
+$s-h1: 176px;        /* chapter titles */
+
+/* ---------- base ---------- */
+.reveal .slides section { text-align: left; padding: 112px 128px 88px 128px; box-sizing: border-box; }
+.reveal .slides section.stack { padding: 0 !important; }   /* vertical container: its children carry the padding */
+.reveal h1, .reveal h2, .reveal h3 { font-family: $f-head; font-weight: 400; letter-spacing: 1px; text-transform: none; }
+.reveal .slides section p, .reveal .slides section li { font-size: $s-body; color: $c-neutral; }
+.reveal strong { color: $c-amber; font-weight: 700; }
+.reveal em { color: $c-primary; }
+.reveal code { color: $c-amber; }
+.reveal a { color: $c-primary; text-decoration: none; border-bottom: 2px solid $c-teal; }
+.reveal .slides section img { max-width: 100% !important; height: auto; }
+.reveal .slides section > h2:empty, .reveal .slides section > h1:empty { display: none !important; }
+
+/* slide titles: Jersey 10, a teal bar under it */
+@mixin slide-title {
+  font-size: $s-h2 !important; line-height: 0.95 !important; color: $c-primary; margin: 0 0 40px 0; text-align: left;
+  &::after { content: ""; display: block; width: 140px; height: 8px; margin-top: 16px; background: $c-teal; }
+}
+.reveal .slides section > h2 { @include slide-title; }
+.reveal .slides section.flat { text-align: left; top: 0 !important; }
+.reveal .slides section.flat > h1 { @include slide-title; }
+
+/* bullets: a small primary square; numbered lists: big Jersey numbers */
+.reveal ul { list-style: none; margin: 0; padding: 0; }
+.reveal ul li { position: relative; padding-left: 48px; margin-bottom: 24px; line-height: 1.35; }
+.reveal ul li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 18px; height: 18px; background: $c-primary; }
+.reveal ul li::marker, .reveal ol > li::marker { content: ""; }
+.reveal ol { list-style: none !important; counter-reset: step; margin: 0; padding: 0; }
+.reveal ol > li { counter-increment: step; position: relative; padding-left: 72px; margin-bottom: 22px; line-height: 1.35; }
+.reveal ol > li::before { content: counter(step); position: absolute; left: 0; top: -0.12em; font-family: $f-head; font-size: 64px; color: $c-primary; line-height: 1; }
+
+/* dense slides: one more line of text */
+.reveal .slides section.dense li, .reveal .slides section.dense p { font-size: $s-dense; }
+.reveal .slides section.dense li { margin-bottom: 16px; }
+
+/* ---------- labels: how far a claim goes ---------- */
+.reveal .tag {
+  display: inline-block; font-size: 0.62em; font-weight: 700; letter-spacing: 1px; line-height: 1;
+  color: $c-dark; background: $c-amber; padding: 5px 10px 4px; border-radius: 4px; vertical-align: 0.18em; margin-left: 6px; white-space: nowrap;
+}
+.reveal .tag.open { background: transparent; color: $c-amber; outline: 2px solid $c-amber; outline-offset: -2px; }
+.reveal .legend { margin-top: 44px; }
+.reveal .legend p { font-size: $s-aside !important; line-height: 2; color: $c-soft !important; }
+
+/* ---------- small text blocks ---------- */
+.reveal .small { margin-top: 40px; }
+.reveal .small p { font-size: $s-aside !important; color: $c-soft !important; margin: 0; line-height: 1.6; }
+.reveal .warn p { font-size: $s-aside !important; color: $c-amber !important; margin: 8px 0 0 0; }
+.reveal .claim p { font-size: 44px !important; font-weight: 700; color: $c-neutral !important; line-height: 1.25; margin-top: 28px; }
+.reveal .refs p { font-size: $s-aside !important; line-height: 1.7; color: $c-soft !important; }
+/* date stamp under a title: when and where the fact comes from */
+.reveal .stamp p { font-size: 24px !important; color: $c-amber !important; margin: -16px 0 28px 0; }
+
+/* a photo beside nothing: fixed height, rounded */
+.reveal img.photo { display: block; height: 440px !important; width: auto !important; margin: 28px 0 0 0; border-radius: 12px; }
+
+/* tables: the log's own colours, no zebra */
+.reveal .slides section table { border-collapse: collapse; margin: 0 0 24px 0; font-size: 28px; }
+.reveal .slides section table th { color: $c-soft; font-weight: 400; text-align: left; border-bottom: 2px solid $c-teal; padding: 6px 48px 8px 0; }
+.reveal .slides section table td { color: $c-neutral; padding: 6px 48px 6px 0; border: 0; }
+.reveal .slides section table tr + tr td { border-top: 1px solid rgba($c-primary, 0.18); }
+
+/* ---------- the three modes: one phone, three DSPs ---------- */
+.reveal .modes { display: flex; align-items: center; gap: 36px; margin-top: 48px; }
+.reveal .modes .col { display: flex; flex-direction: column; gap: 20px; }
+.reveal .modes .box { border: 3px solid $c-primary; border-radius: 12px; padding: 14px 28px; font-size: 32px; font-weight: 700; color: $c-neutral; white-space: nowrap; }
+.reveal .modes .box small { display: block; font-size: 22px; font-weight: 400; color: $c-soft; margin-top: 4px; }
+.reveal .modes .box.ti { border-color: $c-amber; }
+.reveal .modes .box.libre { border-color: $c-teal; }
+.reveal .modes .arrow { font-size: 52px; color: $c-primary; line-height: 1; }
+
+/* ---------- timeline (How it got here): two rows, a line each, the events under it ---------- */
+.reveal .frise { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); margin: 30px -60px 44px 0; }
+.reveal .frise::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: $c-primary; }
+.reveal .frise .ev { position: relative; padding: 32px 22px 0 0; font-size: 33px; line-height: 1.25; color: $c-neutral; --c: #{$c-primary}; }
+.reveal .frise .ev::before { content: ""; position: absolute; left: 0; top: -11px; width: 26px; height: 26px; border-radius: 50%; background: var(--c); }
+.reveal .frise .ev b { display: block; font-size: 44px; color: var(--c); }
+.reveal .frise .ev code { display: block; font-size: 23px; color: $c-soft; background: none; padding: 0; margin: 2px 0 6px 0; }
+.reveal .frise .ev.ti { --c: #{$c-amber}; }
+.reveal .frise .ev.libre { --c: #{$c-teal}; }
+.reveal .frise .ev.ppa { --c: #{$c-neutral}; }
+
+/* ---------- chapter slides: full primary green, giant dark title ---------- */
+.reveal .slides section.section-slide > h1 { font-size: $s-h1 !important; color: $c-dark !important; line-height: 0.9 !important; margin-top: 300px !important; }
+.reveal .section-slide p, .reveal .section-slide li { color: $c-dark; }
+
+/* ---------- cover ---------- */
+.reveal section.cover { display: flex !important; flex-direction: column; justify-content: center; height: 100%; }
+.reveal .slides section .cover-title { display: block; font-family: $f-head; font-size: 230px !important; line-height: 0.9; color: $c-primary; margin-bottom: 40px; }
+.reveal .muted { color: $c-teal; }
+
+/* ---------- statements: centred vertically, big pixel text, follow-up lines in green ---------- */
+.reveal section.statement { display: flex !important; flex-direction: column; justify-content: center; height: 100%; }
+.reveal .slides section.statement h3 { font-size: 132px !important; line-height: 0.95 !important; color: $c-neutral !important; }
+.reveal .slides section.statement p { font-size: 64px !important; font-weight: 700; color: $c-primary; }
+.reveal .slides section.statement .fragment em { font-family: $f-head; font-style: normal; font-size: 88px; color: $c-primary; }
+.reveal .slides section.flat.statement > h1::after { display: none; }
+
+/* ---------- code and logs ---------- */
+.reveal pre { box-shadow: none; width: auto; max-width: 100%; box-sizing: border-box; border: 0 !important; border-left: 8px solid $c-teal !important; border-radius: 0; background: rgba($c-primary, 0.07); }
+.reveal pre code { color: $c-primary; font-size: 34px; background: transparent; }
+.reveal div.sourceCode { border: 0 !important; border-radius: 0; background: transparent; }
+/* log excerpts (logs/*.md, made by tools/excerpts.sh) */
+.reveal pre.log { margin: 0 0 28px 0; padding: 16px 24px; max-height: none !important; overflow: visible !important; }
+.reveal pre.log code { font-size: $s-log; line-height: 1.32; max-height: none !important; overflow: visible !important; }
+.reveal .slides section.dense pre.log code { font-size: 20px; }
+.reveal .slides section.tall-log pre.log code { font-size: 17px; line-height: 1.22; }   /* a 19-line table on one slide */
+/* the arithmetic is the point of the slide */
+.reveal pre.log.eq code { font-size: 44px; line-height: 1.35; }
+/* Do it yourself: the whole command block on one slide */
+.reveal section.smaller div.sourceCode, .reveal section.smaller pre { max-height: none !important; height: auto !important; overflow: visible !important; }
+.reveal section.smaller pre code { font-size: 23px !important; line-height: 1.35 !important; max-height: none !important; overflow: visible !important; }
+
+/* ---------- demo slides: the title alone, centred, then (includes/demofade.html) the video fades in.
+   position: fixed is relative to .slides (it is transformed): the slide's own 1920x1080 box. ---------- */
+.reveal .slides section.demo > h2, .reveal .slides section.demo.flat > h1 {
+  position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; margin: 0 !important; padding: 0 120px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; text-align: center; font-size: 120px !important;
+  &::after { display: none; }
+}
+.reveal .slides section.demo video.demo-video {
+  position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; max-width: none; max-height: none; margin: 0;
+  object-fit: contain; background: #272822; outline: 0; opacity: 0; transition: opacity 0.8s ease; z-index: 5;
+}
+.reveal .slides section.demo.demo-on video.demo-video { opacity: 1; }
+
+/* ---------- Thank you: the proofs scroll behind, like credits ---------- */
+.reveal section.thanks > p, .reveal section.thanks > .thanks-title, .reveal section.thanks > .credits, .reveal section.thanks > .fragment {
+  position: relative; z-index: 2; text-shadow: 0 0 24px $c-dark, 0 0 48px $c-dark, 0 0 72px $c-dark;
+}
+.reveal section.thanks .proof-scroll {
+  position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; opacity: 0.16;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.reveal section.thanks .proof-track { padding: 0 128px; will-change: transform; }
+.reveal section.thanks .proof-track pre.log, .reveal section.thanks .proof-track div.sourceCode { margin: 0 0 36px 0; background: transparent !important; border: 0 !important; }
+.reveal section.thanks .proof-track pre.log code { font-size: 22px; }
+.reveal .slides section.thanks .thanks-title p { font-family: $f-head; font-size: 190px !important; color: $c-primary; line-height: 0.9 !important; margin: 0; }
+.reveal section.thanks .credits ul { margin: 24px 0 8px 0; }
+.reveal .slides section.thanks .credits ul li { font-size: 32px; margin-bottom: 8px; line-height: 1.3; padding-left: 36px; }
+.reveal section.thanks .credits ul li::before { width: 12px; height: 12px; top: 0.45em; }
+.reveal section.thanks .nohl { font-size: 34px; color: $c-amber; }
+
+/* ---------- chrome: progress bar and slide number in the 40C3 colours ---------- */
+.reveal .progress { color: $c-primary; height: 6px; }
+.reveal .slide-number {
+  background: transparent !important; color: $c-amber !important; font-family: $f-text; font-size: 26px; font-weight: 700;
+  top: 20px !important; right: 28px !important; bottom: auto !important; left: auto !important; z-index: 100 !important; display: block !important;
+}
+.reveal .slide-number a { color: $c-amber !important; border: 0; }
+
+/* ---------- chapter slides: the chapter number, huge and outlined, behind the title; a short glitch on entry ---------- */
+.reveal .slides section.section-slide[data-num]::before {
+  content: attr(data-num); position: absolute; right: 96px; top: 24px; z-index: 0; pointer-events: none;
+  font-family: $f-head; font-size: 440px; line-height: 1; color: transparent; -webkit-text-stroke: 4px rgba($c-dark, 0.35);
+}
+.reveal .slides section.section-slide::after {      /* scanlines, like an old terminal */
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(to bottom, rgba($c-dark, 0.07) 0 2px, transparent 2px 6px);
+}
+.reveal .slides section.section-slide > h1 { position: relative; z-index: 2; }
+.reveal .slides section.section-slide.present > h1 { animation: c3-glitch 0.7s steps(1, end) 0.15s 1 both; }
+@keyframes c3-glitch {
+  0%   { transform: translateX(-14px); clip-path: inset(0 0 62% 0); text-shadow: 8px 0 $c-teal, -8px 0 $c-amber; }
+  15%  { transform: translateX(12px);  clip-path: inset(38% 0 18% 0); }
+  30%  { transform: translateX(-6px);  clip-path: inset(12% 0 48% 0); text-shadow: -6px 0 $c-teal, 6px 0 $c-amber; }
+  45%  { transform: translateX(4px);   clip-path: inset(0); }
+  60%  { transform: none; text-shadow: 3px 0 $c-teal, -3px 0 $c-amber; }
+  100% { transform: none; clip-path: inset(0); text-shadow: none; }
+}
+
+/* ---------- the magic 23: one number, the whole slide, a flicker like a failing tube ---------- */
+.reveal .slides section.magic { align-items: center; }
+.reveal .slides section.magic p { margin: 0; text-align: center; }
+.reveal .slides section.magic .giant {
+  display: block; font-family: $f-head; font-size: 640px; line-height: 0.85; font-weight: 400; color: $c-amber;
+  text-shadow: 0 0 40px rgba($c-amber, 0.45), 0 0 120px rgba($c-amber, 0.25);
+}
+.reveal .slides section.magic.present .giant { animation: c3-flicker 2.4s linear 0.2s 1 both; }
+@keyframes c3-flicker {
+  0% { opacity: 0; } 8% { opacity: 1; } 10% { opacity: 0.15; } 14% { opacity: 1; } 40% { opacity: 1; }
+  42% { opacity: 0.4; } 44% { opacity: 1; } 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal .slides section.section-slide.present > h1, .reveal .slides section.magic.present .giant { animation: none; }
+}
+
+// the line under every video, screen and log: file · origin · command · date (6 px, as small as it stays legible
+// on a recording of the screen; it is there to be read on the published deck, not from the room)
+.reveal .slides section p.src {
+  font-family: "Hack", monospace; font-size: 6px !important; line-height: 1.25 !important;
+  color: #6f8f6f; margin: 2px 0 8px 0 !important; text-align: left; letter-spacing: 0;
+}
+.reveal .slides section.demo p.src { position: fixed; left: 12px; bottom: 4px; margin: 0 !important; z-index: 6; }
+.reveal section.thanks p.src { display: none; }
