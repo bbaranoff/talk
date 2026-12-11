@@ -777,12 +777,12 @@ This is what the TI ROM writes to the hardware when it receives a burst, traced 
 
 ::: {.hl mark="30 PASS, 1 FAIL|20 decodes justes|8/8|tx-tch-efr"}
 ```{.log}
-[PASS    ] sb         6 SB           20 SCH vises : 20 decodes justes, 0 CRC KO, 0 CRC ok au contenu faux ; 20 livres
-[PASS    ] nb         24 ALLC        BCCH norm. (ALLC, comme osmocom-bb) (tache 24) : 8/8 blocs decodes justes, 0 FIRE
-[PASS    ] tx-sdcch-a5 12 DUL + A5    SDCCH/4 n0 montant chiffre A5/1 (DUL) : 6/6 blocs identiques a gsm0503_xcch_enco
-[PASS    ] rx-tch-fr  13+14 TCHT/A   TCH/F parole FR descendante : parole 169/169 trames justes dans a_dd_0 (0 fausses
-[PASS    ] tx-tch-fr  13+14 TCHT/A   TCH/F parole FR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges ; bursts pa
-[FAIL    ] tx-tch-efr 13+14 TCHT/A   TCH/F parole EFR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges ; bursts p
+[PASS    ] sb         6 SB           20 SCH vises : 20 decodes justes, 0 CRC KO, 0 CRC ok au contenu faux …
+[PASS    ] nb         24 ALLC        BCCH norm. (ALLC, comme osmocom-bb) (tache 24) : 8/8 blocs decodes justes …
+[PASS    ] tx-sdcch-a5 12 DUL + A5    SDCCH/4 n0 montant chiffre A5/1 (DUL) …
+[PASS    ] rx-tch-fr  13+14 TCHT/A   TCH/F parole FR descendante : parole 169/169 trames justes dans a_dd_0 …
+[PASS    ] tx-tch-fr  13+14 TCHT/A   TCH/F parole FR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
+[FAIL    ] tx-tch-efr 13+14 TCHT/A   TCH/F parole EFR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
 bilan : 30 PASS, 1 FAIL, 0 NON-IMPL
 ```
 :::
@@ -933,7 +933,7 @@ Piotr Krysik, for gr-gsm. Jutta Degener and Carsten Bormann, for libgsm, inside 
 (click)
 And… Karsten Nohl.
 (applause, then the host opens the Q&A)
-(click: Do it yourself stays on screen during the questions)
+(click: Do it yourself, then Want to create my talk?, stay on screen during the questions)
 :::
 
 
@@ -961,6 +961,27 @@ Everything is public. Rebuild it. Break it. Tell me.
 
 ::: {.notes}
 (nothing to say: on screen during the Q&A, so people have time to read and copy the commands)
+:::
+
+
+# Want to create my talk? {.flat .smaller}
+
+```bash
+# the deck, its demos (a submodule: the takes, their logs, their videos), its script
+git clone --recurse-submodules https://github.com/bbaranoff/talk && cd talk/quarto
+quarto render talk.qmd                  # talk.html: this deck (Quarto 1.5)
+python3 -I tools/script.py              # ../script.txt: the talk as spoken, read from the notes
+tools/excerpts.sh                       # logs/*.md: every log on the slides, cut from the takes' logs
+# the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)
+cd demos && sudo ./ti/run.sh arm        # one take: arm, dsp-onoff, dsp-dump (SANS_RESEAU=1)
+sudo ./make-all.sh                      # all of them, then the MP4s, the logs, the slides, the deck video
+sudo ./make-all-blank.sh                # the same in a blank ubuntu:24.04 container: only Docker needed
+```
+
+Every line on these slides comes from a take: change the bench, record again, the deck follows.
+
+::: {.notes}
+(on screen after Do it yourself, during the questions: how this very deck is made, and remade)
 :::
 
 
