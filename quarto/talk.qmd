@@ -45,8 +45,8 @@ format:
 :::
 
 ::: {.notes}
-This is my first talk... I'm a bit shy... here we are.
-I've had classes of thirty students. And now...
+A GSM phone has two processors. The ARM, we know. The DSP, the one that does the radio maths, has been a black box for twenty years.
+Tonight it is not a virtual phone I show you: it is a phone you can watch from the inside, and experiment on.
 (pause, look at the room)
 :::
 
@@ -73,7 +73,7 @@ Emulating the baseband.
 - **FreeCalypso**: the DSP ROM dumped from a real phone, TI's blob published
 
 ::: {.claim}
-Nobody ran the phone's own firmware with the phone's own DSP, on a PC.
+To the best of my knowledge, nobody had run the phone's own firmware with the phone's own DSP, on a PC.
 :::
 
 ::: {.notes}
@@ -365,6 +365,15 @@ The bench as installed from the PPA: the network, the phone in QEMU, its DSP on 
 :::
 
 
+## {.statement}
+
+### Stop the DSP. In the middle of a call.
+
+::: {.notes}
+No GSM needed for this one: the voice goes, the voice comes back.
+:::
+
+
 ## Demo: the DSP, on, off, on {.demo}
 
 ```{=html}
@@ -564,7 +573,7 @@ Twenty-three.
 :::
 <p class="src">logs/toa23-toa.log, git blame of layer1/prim_fbsb.c:333-334, 469-470 · osmocom-bb 168b8c5f, blame cb71b972, 8978ec57 · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · blame 2010-05-19, 2010-05-20</p>
 
-- OsmocomBB's layer 1 subtracts 23 from a number the DSP returns. Since 2010, nobody wrote down why
+- OsmocomBB's layer 1 subtracts 23 from a number the DSP returns. Since 2010, no line of the code says why
 - On a real phone the DSP is a black box. In the emulator, the box is open
 
 ::: {.notes}
