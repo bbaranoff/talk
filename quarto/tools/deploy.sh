@@ -1,0 +1,25 @@
+#!/bin/bash
+# tools/deploy.sh - the deck on https://c54x.org (Apache on 159.173.149.243, behind Cloudflare).
+# Cloudflare keeps a video 4 hours (max-age=14400): a re-recorded take would not show. So the talk.html
+# sent there names each video and image with ?v=<its md5>: a new take is a new URL. The local
+# talk.html is left as Quarto wrote it. Run as the user whose ssh key the server knows (nirvana).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+H=ubuntu@159.173.149.243; D=/var/www/c54x.org
+mapfile -t M < <(grep -o 'demos/[A-Za-z0-9/_.-]*\.\(mp4\|png\)' talk.html | sort -u)
+t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT
+cp talk.html "$t/talk.html"
+for f in "${M[@]}"; do
+    [ -f "$f" ] || { echo "deploy : $f absent" >&2; exit 1; }
+    v="$(md5sum < "$f" | cut -c1-10)"
+    sed -i "s#\\(\"\\|'\\)$f\\(\\?v=[0-9a-f]*\\)\\?\\(\"\\|'\\)#\\1$f?v=$v\\3#g" "$t/talk.html"
+done
+rsync -a --checksum --relative talk_files fonts screens/ "${M[@]}" "$H:$D/"
+rsync -a --checksum "$t/talk.html" "$H:$D/talk.html"
+# checked through Cloudflare, as a viewer gets them
+for f in "${M[@]}"; do
+    v="$(md5sum < "$f" | cut -c1-10)"
+    [ "$(curl -s "https://c54x.org/$f?v=$v" | md5sum | cut -c1-10)" = "$v" ] || { echo "deploy : $f differe en ligne" >&2; exit 1; }
+done
+page="$(curl -s https://c54x.org/)"; [[ "$page" == *"?v="* ]] || { echo "deploy : la page en ligne n'a pas les ?v=" >&2; exit 1; }
+echo "c54x.org : talk.html et ${#M[@]} medias a jour (verifies a travers Cloudflare)"
