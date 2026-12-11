@@ -1,7 +1,7 @@
 $ sha256sum PROM0.bin
 75ce5375a07eac85ee42ba00af7ca82089d15b5df517710a756e6c26497021d7  PROM0.bin
 $ objdump --version | head -1
-GNU objdump (GNU Binutils) 2.21.1
+GNU objdump (GNU Binutils) 2.42
 $ objdump -D -b binary -m tms320c54x --adjust-vma=0x7000 PROM0.bin | grep -E 'port[rw].*pa(1024[0-9]|1025[0-9]|1026[0-4])\b'
 b142:	75f8 	portw  *(0x4356),pa10240
 b145:	75f8 	portw  *(0xa3b),pa10243
@@ -54,6 +54,6 @@ $ objdump -D -b binary -m tms320c54x PROM1.bin | grep -E 'port[rw].*pa(1024[0-9]
 $ objdump -D -b binary -m tms320c54x PROM2.bin | grep -E 'port[rw].*pa(1024[0-9]|1025[0-9]|1026[0-4])\b'   # offsets in the file
 2f:	75f8 	portw  *(0x4356),pa10240
 $ objdump -D -b binary -m tms320c54x PROM3.bin | grep -E 'port[rw].*pa(1024[0-9]|1025[0-9]|1026[0-4])\b'   # offsets in the file
-$ gdb-multiarch -batch -ex 'p &((T_NDB_MCU_DSP *)0xffd001a8)->a_kc' layer1.highram.elf   # firmware cb97f3f
+$ gdb-multiarch -batch -ex 'p &((T_NDB_MCU_DSP *)0xffd001a8)->a_kc' layer1.highram.elf   # firmware 
 $1 = (API (*)[4]) 0xffd00476
 a_kc: ARM 0xffd00476 = DSP data 0xa3b..0xa3e

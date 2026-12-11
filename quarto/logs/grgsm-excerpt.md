@@ -1,8 +1,9 @@
 ```{.log}
-$ grgsm_decode -c snap.cfile -s 1083333 -a 514 -m BCCH_SDCCH4 -t 0 -v
-SCH decoded, BSIC 7: 1206
-SCHBSIC 7 1143 7
-SCHBSIC 7 1153 23
-1328 2114:  49 06 1b 17 71 00 f1 10 00 01 c9 03 05 27 47 40 e5 04 00 29 2b 2b 2b   (SI3)
-1175 69:  31 06 1c 00 f1 10 00 01 47 40 e5 04 00 29 2b 2b 2b 2b 2b 2b 2b 2b 2b   (SI4)
+$ grgsm_decode -c air.cfile -s 1000000 -a 1 -m BCCH -t 0 -v
+SCH decoded, BSIC 7: 146
+SCHBSIC 7 17902 7
+SCHBSIC 7 17912 23
+17954 26702:  55 06 19 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 e5 04 00 2b   (SI1)
+18005 26701:  59 06 1a 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff e5 04 00   (SI2)
+17903 26703:  31 06 1c 00 f1 10 00 01 4e 40 e5 04 00 29 2b 2b 2b 2b 2b 2b 2b 2b 2b   (SI4)
 ```

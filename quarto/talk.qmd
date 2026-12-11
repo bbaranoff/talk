@@ -251,19 +251,19 @@ Then the call to 600: Asterisk's announcement, heard through the phone. And on t
 
 ## Proof of I/Q
 
-- BSIC 7, SI3 and SI4 decoded by gr-gsm from the emulated downlink
+- BSIC 7 and the system information (SI1, SI2, SI4) decoded by gr-gsm from the emulated downlink, captured on the interface's radio
 
-::: {.hl lines="2" mark="SCH decoded, BSIC 7: 1206"}
+::: {.hl lines="2" mark="SCH decoded, BSIC 7"}
 {{< include logs/grgsm-excerpt.md >}}
 :::
-<p class="src">logs/demo2-grgsm.out · gr-gsm 71e9630 on qemu-calypso 5bce089, osmo_egprs 8303f98 · grgsm_decode in demos/demo2/run.sh, lines selected by tools/excerpts.sh · 2026-11-08</p>
+<p class="src">demos/grgsm-iq/logs/grgsm-decode.out · bench from the PPA, osmo-all --no-rom pbx: qosmo 90a9f93, gr-gsm 71e9630, interface cc662b8 · grgsm_capture -f 935.2M -s 1000000 -T 8, grgsm_decode -m BCCH (demos/grgsm-iq/run.sh), lines selected by tools/excerpts.sh · 2026-12-11</p>
 
 ::: {.fragment}
 *Could replay Nohl's work. But the result is about the firmware, not the DSP*
 :::
 
 ::: {.notes}
-Look at line two: BSIC 7, 1206 times.
+Look at line two: BSIC 7, 146 times in an 8-second capture.
 gr-gsm is not my code. It doesn't know it's talking to an emulator. If it decodes the signal, the signal is real GSM.
 (click)
 From here, we could replay Nohl's work. But I knew the first question from this room would be: "and the DSP?" The hard half was still missing.
@@ -302,7 +302,7 @@ Chapter three. The hard half: TI's own ROM.
 ::: {.hl-img boxes="1,40,97,22" what="the second header line, the Pirelli DP-L10"}
 ![](screens/rom-dump-header.png){width="1400" fig-alt="Header of FreeCalypso's dump of the TI Calypso DSP ROM version 3606"}
 :::
-<p class="src">screens/rom-dump-header.png: header of dsp-rom-3606-dump.txt · FreeCalypso dump, fetched by c54x_exe rom/fetch-rom.sh · python3 -I tools/rom-header.py · dump undated, rendered 2026-11-09</p>
+<p class="src">screens/rom-dump-header.png: header of dsp-rom-3606-dump.txt · FreeCalypso dump, fetched by c54x_exe rom/fetch-rom.sh · python3 -I tools/rom-header.py · dump undated, rendered 2026-12-11</p>
 
 ::: {.notes}
 Read the second line: dumped from a real Pirelli phone.
@@ -316,7 +316,7 @@ A script fetches the ROM from FreeCalypso. I don't redistribute it.
 - May: an instruction ran twice after a yield; the stack drained (0x70c3)
 - June: the FB correlator went to the wrong handler; d_fb_det = 0, 84 times out of 84
 - July: the demod read 0x9260/61, the samples sat at 0x9213/15
-- July: no frame interrupt to the DSP; the FB task (0xab77) never dispatched
+- July, a second wall: no frame interrupt to the DSP; the FB task (0xab77) never dispatched
 - 24 August: the ROM sets d_fb_det itself, at 0x79e4. Then the SB decoder answers 0xf8d8, 21 times of 21, whatever the burst
 - 20 September: the ROM decodes its first SB
 
@@ -337,7 +337,7 @@ What got me through: the shunt as an oracle. Same scenario, shunt and real DSP: 
 ::: {.hl lines="2-7" mark="18:54|with PONT_CAN_SB|19:09|TOA=   24|qbits=4|SI4 LAI 001-01-1|LOCATION UPDATING ACCEPT"}
 {{< include logs/milestones.md >}}
 :::
-<p class="src">logs/milestones.md · c54x_exe MAILBOX.md and virt_calypso hw/arm/calypso/calypso_high.c, git c54x_exe 3c35a3e, 13c6c91, a50905b, 66ecaaf; virt_calypso 868ffeb · tools/milestones.sh · 2026-02-07, 2026-09-20 to 2026-09-22</p>
+<p class="src">logs/milestones.md · c54x_exe MAILBOX.md and virt_calypso hw/arm/calypso/calypso_high.c, git c54x_exe 3c35a3e, 13c6c91, a50905b, 66ecaaf; virt_calypso 868ffeb · tools/milestones.sh · events 2026-02-07, 2026-09-20 to 2026-09-22, read 2026-12-11</p>
 
 ::: {.claim}
 Sync burst decoded by the unmodified TI mask ROM — no injection.
@@ -373,7 +373,8 @@ The bench as installed from the PPA: the network, the phone in QEMU, its DSP on 
 
 ::: {.notes}
 (let it play; the call is in real time, with its sound)
-Listen: the voice stops when I pause the DSP, and comes back after go.
+Watch the right side and listen: the announcement, then PAUSED in red, the frame number frozen, silence; after go, RUNNING, and the announcement goes on where it stopped.
+Then the echo test: I speak one to eight into the phone's microphone, and it comes back. Up through the ROM's vocoder, and down again.
 harvard.sh stop pauses c54x_exe at a frame boundary and prints its registers and the ROM at PC: the DSP is in IDLE, waiting for the frame interrupt.
 The announcement comes out of the TI ROM's vocoder. The ARM waits for the DSP: the whole chain stops.
 :::
@@ -381,42 +382,18 @@ The announcement comes out of the TI ROM's vocoder. The ARM waits for the DSP: t
 
 ## The pause, in the logs
 
-::: {.hl lines="1-3" mark="fn=7168|pc=a6a0|0 0 0 0 0 6 0 0 0 0"}
+::: {.hl lines="1-3" mark="fn=6417|pc=a6a0"}
 {{< include logs/dsp-pause.md >}}
 :::
 <p class="src">demos/dsp-onoff/logs/dspcon.log, son.raw · qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001 · demos/ti/run.sh dsp-onoff, lines selected by tools/excerpts.sh · 2026-12-11</p>
 
-- The DSP pauses at frame 7168, PC a6a0, in IDLE, and resumes at the same frame and PC
+- The DSP pauses at frame 6417, PC a6a0, in IDLE, and resumes at the same frame and PC
 - The sound, second by second: the voice, then silence while the DSP is off, then the voice again
 
 ::: {.notes}
 Look at pc: a6a0 at pause, a6a0 at resume, same frame. c54x_exe stops and restarts at the same place.
-And the sound of the take, second by second: ten seconds of voice, then zeros while the DSP is off, then the voice comes back.
+And the sound of the take, second by second: four seconds of announcement, then zeros while the DSP is off, then the announcement comes back where it stopped.
 QEMU waits for the DSP: nothing moves while it is paused.
-:::
-
-
-## The phone, in its skin
-
-```{=html}
-<div style="display:flex;gap:50px;align-items:flex-start;width:1660px">
-  <div style="flex:1;min-width:760px">
-    <ul>
-      <li>The emulated Calypso runs OsmocomBB's firmwares: layer1, rssi, trx</li>
-      <li>Its screen is the LCD QEMU emulates, drawn in a photo of the phone</li>
-    </ul>
-    <p style="font-size:28px;color:#ffbc40;margin-top:40px">Left: layer1, the bench's firmware (it shows only its name; the phone camps with it). Right: the RSSI firmware: ARFCN 1, 935.2 MHz, &minus;54 dBm. The C123 is the window's skin.</p>
-  </div>
-  <div style="flex:none;width:290px"><img src="demos/screens/layer1.png" alt="OsmocomBB layer1 on the emulated Calypso, in the C123 skin" style="height:620px;width:auto;margin:0">
-  <p class="src">demos/screens/layer1.png · OsmocomBB layer1 /opt/GSM/firmware, qosmo 90a9f93, TI ROM 3606 on c54x-exe c12d541 · qosmocon -m romload -i 100 layer1.highram.bin; mobile; osmo-gtk c123 (demos/screens/c123.sh layer1) · 2026-12-11</p></div>
-  <div style="flex:none;width:290px"><img src="demos/screens/rssi.png" alt="OsmocomBB RSSI firmware on the emulated Calypso, in the C123 skin" style="height:620px;width:auto;margin:0">
-  <p class="src">demos/screens/rssi.png · OsmocomBB rssi, bbaranoff/firmware f65f58a, TI ROM 3606 on c54x-exe c12d541 · qosmocon -m romload -i 100 rssi.highram.bin; osmo-gtk c123 (demos/screens/c123.sh rssi) · 2026-12-11</p></div>
-</div>
-```
-
-::: {.notes}
-Look at the right phone: ARFCN 1, minus 54 dBm. The RSSI firmware sees the cell.
-The same emulated phone runs OsmocomBB's firmwares: layer1, the one of the bench, rssi, trx. The screen is the one QEMU emulates; the Motorola around it is a photo.
 :::
 
 
@@ -424,6 +401,28 @@ The same emulated phone runs OsmocomBB's firmwares: layer1, the one of the bench
 
 ::: {.notes}
 Chapter four. It works. But how do I know the TI ROM does the work, and not my code?
+:::
+
+
+## Original firmware
+
+```{=html}
+<div style="display:flex;gap:80px;align-items:flex-start;width:1380px">
+  <div style="flex:1">
+    <ul>
+      <li>Runs: rssi, trx, layer1 (OsmocomBB)</li>
+      <li>SMS and calls</li>
+    </ul>
+    <p style="font-size:28px;color:#ffbc40;margin-top:40px">OsmocomBB's RSSI firmware on the emulated Calypso: BSIC 0/7, &minus;63 dBm, MCC 1, MNC 01, LAC 0001, cell id 1771. The C123 is the window's skin.</p>
+  </div>
+  <div style="flex:none;width:300px"><div class="hl-img" data-boxes="15,23.2,70,5" data-what="the line BSIC0/7 -63 on the phone screen"><img src="demos/screens/rssi.png" alt="OsmocomBB RSSI firmware on the emulated Calypso" style="height:660px;width:auto;margin:0"></div>
+  <p class="src">demos/screens/rssi.png · OsmocomBB rssi, bbaranoff/firmware f65f58a, TI ROM 3606 on c54x-exe c12d541 · qosmocon -m romload -i 100 rssi.highram.bin, key OK; osmo-gtk c123 (demos/screens/c123.sh rssi) · 2026-12-11</p></div>
+</div>
+```
+
+::: {.notes}
+Look at the phone's screen: BSIC 0/7, minus 63. The RSSI firmware sees the cell.
+The emulator runs the OsmocomBB firmwares: rssi, trx, layer1. SMS and calls.
 :::
 
 
@@ -446,38 +445,18 @@ It works. It does not say yet who did the work. The next slides do.
 
 ## What the ROM hands back {.dense}
 
-::: {.hl mark="BSIC=7|ok=186 ko=14|ok=22 ko=0|seen=3800 ko=0 bfi=144|peak UL 8000"}
+::: {.hl mark="BSIC=7|ok=186 ko=14|ok=22 ko=0|seen=3800 ko=0 bfi=144|peak UL 8000|e980:7%|insn=250787"}
 {{< include logs/rom-decodes.md >}}
-:::
-<p class="src">logs/verdict-dsp.log · osmo-minioperator 6e1c646, c54x_exe eae52746 · demos/dsp/run.sh, lines selected by tools/excerpts.sh · 2026-11-08</p>
-
-| what the firmware reads | count |
-|---|---|
-| `a_sch`, the sync burst | decoded, BSIC 7 |
-| `a_cd`, control blocks | 186 good, 14 failed CRC |
-| `a_fd`, FACCH | 22 of 22 |
-| `a_dd`, speech blocks | 3,800, no CRC failure, 144 flagged bad |
-| voice port | uplink peak 8000 = the 1 kHz tone |
-
-::: {.notes}
-Look at the counts: 186 good control blocks, 14 failed CRC; 22 FACCH of 22; 3,800 speech blocks; and the voice port at 8000, the 1 kHz tone.
-Each line is a counter read where the ROM writes its results, in the memory it shares with the firmware. The ROM checks its own CRC.
-:::
-
-
-## Where the processor is
-
-::: {.hl mark="e980:7%|insn=250787|insn=23372|IDLE"}
 {{< include logs/rom-profile.md >}}
 :::
 <p class="src">logs/verdict-dsp.log · osmo-minioperator 6e1c646, c54x_exe eae52746 · demos/dsp/run.sh, lines selected by tools/excerpts.sh · 2026-11-08</p>
 
-- Every hot address is in TI's ROM (PROM0 0x7000–0xdfff, PDROM 0xe000–0xffff)
-- Boot: first IDLE after 250,787 instructions. Then about 23,400 per frame, and IDLE until the next frame
+- The results, read where the ROM writes them: sync burst BSIC 7; 186 control blocks good, 14 failed CRC; FACCH 22 of 22; 3,800 speech blocks; the voice port at 8000, the 1 kHz tone
+- Where the processor is: every hot address inside TI's ROM. Boot: 250,787 instructions to the first IDLE, then about 23,400 per frame
 
 ::: {.notes}
-Look at the addresses: e980, a680, and the rest. All inside TI's ROM.
-c54x_exe samples the program counter. Boot: 250,787 instructions to the first IDLE. Then about 23,400 per frame, and IDLE until the next frame interrupt. Same as on the chip.
+Top: the counters, read in the memory the ROM shares with the firmware. 186 good control blocks, 14 failed CRC; 22 FACCH of 22; 3,800 speech blocks; the voice port at 8000, the 1 kHz tone. The ROM checks its own CRC.
+Bottom: c54x_exe samples the program counter. e980, a680, all inside TI's ROM. 250,787 instructions to the first IDLE, then about 23,400 per frame, and IDLE until the next frame interrupt. Same as on the chip.
 :::
 
 
@@ -539,35 +518,43 @@ Twenty-three.
 ::: {.hl lines="2-5" mark="where did this magic 23 come from?|2010"}
 {{< include logs/toa23-fixme.md >}}
 :::
-<p class="src">logs/toa23-toa.log, git blame of layer1/prim_fbsb.c:333-334, 469-470 · osmocom-bb 168b8c5f, blame cb71b972, 8978ec57 · c54x_exe tools/toa23/reproduce.sh · 2010-05-19, 2010-05-20</p>
+<p class="src">logs/toa23-toa.log, git blame of layer1/prim_fbsb.c:333-334, 469-470 · osmocom-bb 168b8c5f, blame cb71b972, 8978ec57 · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · blame 2010-05-19, 2010-05-20</p>
 
-- OsmocomBB layer1, `prim_fbsb.c`: two FIXMEs, both from 2010. Nobody wrote down what the 23 is
-- Already on screen in September: `TOA= 24 … qbits=4`. That is (24 − 23) × 4
-
-::: {.notes}
-Read the comment: where did this magic 23 come from? Twice, since May 2010.
-Sixteen years without an answer: on a real phone, the DSP is a black box. In my emulator, the box was open. So I went looking.
-:::
-
-
-## What the DSP returns
-
-::: {.hl mark="#10791,ar3|#11236,a"}
-{{< include logs/rom-toa-sb.md >}}
-:::
-<p class="src">logs/rom-toa.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375 · tools/rom-toa.sh (objdump tic54x 2.21.1 of PROM0) · disassembled 2026-11-10</p>
-
-- The ROM looks for the 64 known bits, from sample 39 (`#10791` = 0x2a27: 0x27 = 39), and counts how many steps it slides. That count is the TOA
-- Burst starting at sample k: TOA = k + 3, or 1 to 2 less. A position in the window. Not a delay [PROVEN]{.tag}
+- OsmocomBB's layer 1 subtracts 23 from a number the DSP returns. Since 2010, nobody wrote down why
+- On a real phone the DSP is a black box. In the emulator, the box is open
 
 ::: {.notes}
-Look at 0x84a4: 10791 is 0x2a27, and 0x27 is 39: the correlation starts at sample 39. Then the retained index becomes the TOA.
-In the sync burst the known bits start at bit 42. A burst starting at sample 23 puts them at sample 65. From 39, that is 26 steps: TOA 26.
-A position in the window: the sync-burst window, 191 samples. Not a delay. So what is 23?
+Read the comment: where did this magic 23 come from? Written in 2010, twice.
+Sixteen years without an answer, because on a real phone you cannot look inside the DSP. In my emulator, I can. So I went looking.
 :::
 
 
-## Where the 23 is {.dense}
+## The window
+
+```{=html}
+<pre class="window-diagram">
+  the phone opens its receiver a little early and closes it a little late:
+
+  |&lt;-- margin --&gt;|&lt;------------ the burst ------------&gt;|&lt;-- margin --&gt;|
+       23 bits                  145 bits                     23 bits
+
+  the DSP answers: "I found the burst N bits after the window opened"   = the TOA
+  a burst exactly on time  -&gt;  N = 23     so   TOA - 23 = 0  means "on time"
+</pre>
+```
+
+- TOA, time of arrival: where the burst sits in the listening window. The firmware wants "early or late", so it removes the margin: `toa - 23` [PROVEN]{.tag}
+
+::: {.notes}
+Here is the whole story in one picture.
+A phone never knows exactly when a burst will arrive. So it opens its receiver a little early and closes it a little late: a margin on each side.
+The DSP answers with a position: I found the burst so many bits after the window opened. That is the time of arrival, the TOA.
+If the burst is exactly on time, it starts right after the margin: at 23. So the firmware subtracts 23, and zero means on time.
+The magic 23 is just the margin. Now the proof.
+:::
+
+
+## The proof in the ROM {.dense}
 
 ::: {.stamp}
 ROM 3606 · 0xb21d, 0xb2b1 · tpu_window.c · 2010-02-18 · fbe7b94c
@@ -575,20 +562,20 @@ ROM 3606 · 0xb21d, 0xb2b1 · tpu_window.c · 2010-02-18 · fbe7b94c
 
 ::: {.hl mark="= 191|= 151|23 * 4|3 * 4"}
 ```{.log .eq}
-SB: 23 + 145 + 23 = 191    ROM 0xb21d
-NB:  3 + 145 +  3 = 151    ROM 0xb2b1
+sync burst:    23 + 145 + 23 = 191    window size, hard-wired in TI's ROM at 0xb21d
+normal burst:   3 + 145 +  3 = 151    window size, hard-wired in TI's ROM at 0xb2b1
 ```
 {{< include logs/toa23-tpu.md >}}
 :::
-<p class="src">layer1/tpu_window.c:38-44 · osmocom-bb 168b8c5f, blame fbe7b94c · c54x_exe tools/toa23/reproduce.sh · 2010-02-18</p>
+<p class="src">layer1/tpu_window.c:38-44 · osmocom-bb 168b8c5f, blame fbe7b94c · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · blame 2010-02-18</p>
 
-- 145 = the 148-bit burst minus 3 tail bits. Same formula as `tpu_window.c`: burst + 2·margin − tail
-- 23 is the margin on each side of the sync burst. 3 is the margin of normal bursts [VERY LIKELY]{.tag}
+- TI's ROM listens to a sync burst for 191 samples: 23, the burst, 23. To a normal burst for 151: 3, the burst, 3
+- OsmocomBB's own timer code uses the same margins: 23 and 3 [VERY LIKELY]{.tag}
 
 ::: {.notes}
-Look at the two ROM numbers, 191 and 151, and the two margins in the firmware, 23 and 3.
-Margin, burst, margin. 23 plus 145 plus 23: 191, the sync-burst window. 3 plus 145 plus 3: 151, the normal-burst window. Both are immediates in TI's ROM.
-So 23 is the margin on each side of the sync burst. Very likely: the numbers are read in the public dump and the code; that the firmware's 23 comes from there is a deduction.
+Look at the two sums. 23 plus 145 plus 23 is 191: that is the size of the sync-burst window, a constant inside TI's ROM. 3 plus 145 plus 3 is 151: the window for normal bursts.
+And OsmocomBB's own timing code, tpu_window.c, has the same two margins, 23 and 3.
+Very likely, not proven: the numbers are read in the ROM and in the code; that the firmware's 23 comes from there is a deduction.
 :::
 
 
@@ -602,85 +589,43 @@ So 23 is the margin on each side of the sync burst. Very likely: the numbers are
 {{< include logs/ti-l1time.md >}}
 {{< include logs/ti-l1cmplx.md >}}
 :::
-<p class="src">src/cs/layer1/include/l1_time.h, src/cs/layer1/cfile/l1_cmplx.c · fc-magnetite hg 8cd8fd15a095 (import 9f96053, 2016-09-25) · tools/excerpts.sh · 2003, TI sources</p>
+<p class="src">src/cs/layer1/include/l1_time.h, src/cs/layer1/cfile/l1_cmplx.c · fc-magnetite hg 945cf7f506b2 and 8cd8fd15a095, hg.themyscira.org · tools/excerpts.sh · TI sources 2003, read 2026-12-11</p>
 
-- TI's layer 1, 2003: SB_MARGIN = 23·4 qbits; 92 + 580 + 92 = 764 qbits = 191 bits. And the subtraction, with its reason [VERY LIKELY]{.tag}
-- OsmocomBB's `toa -= 23` is TI's `toa - SB_MARGIN/4`. What got lost on the way: the name, and the comment
+- TI's own layer 1, 2003: the margin has a name, `SB_MARGIN` = 23 bits. And the same subtraction, `toa - SB_MARGIN/4`, with its comment [VERY LIKELY]{.tag}
+- OsmocomBB's `toa -= 23` is TI's line. What got lost on the way: the name and the comment
 
 ::: {.notes}
-Look at SB_MARGIN: 23 times 4. TI wrote it down in 2003, in its own layer 1 header, which reached us through FreeCalypso.
-And in l1_cmplx.c, the same subtraction as OsmocomBB's, with its reason written above it: the 23 bit guard for next SB receive window.
-So the FIXME's question had an answer all along, in TI's code. What got lost on the way is the name, and the comment.
+Look at SB_MARGIN: 23, times 4 because TI counts in quarter-bits. TI wrote it down in 2003, in its own layer 1, which reached us through FreeCalypso.
+And in l1_cmplx.c, the same subtraction as OsmocomBB's, with its reason right above it: the 23 bit guard for the next SB receive window.
+The FIXME's question had an answer all along. What got lost is the name, and the comment.
+
 :::
 
 
-## Then + 75
+## What the firmware does with it
 
 ::: {.stamp}
-2010-02-18 · fbe7b94c · sync.c, synchronize_tdma
+2010-02-18 · fbe7b94c · sync.c · 2010-05-20 · cb71b972 · prim_fbsb.c
 :::
 
-::: {.hl mark="add 75|+= 75"}
+::: {.hl mark="add 75|+= 75|toa -= 23"}
 {{< include logs/toa23-75.md >}}
-:::
-<p class="src">layer1/sync.c:119-120 · osmocom-bb 168b8c5f, blame fbe7b94c · c54x_exe tools/toa23/reproduce.sh · 2010-02-18</p>
-
-- After `toa − 23`, a sync burst at its nominal place sits at 0. Normal bursts have a margin of 3, not 23
-- So it moves from 23 to the centre of the small window, 4.25: 18.75 bits = 75 qbits. `toa.c` then holds 16 qbits [PROVEN]{.tag}
-
-::: {.notes}
-Look at the comment: we have to add 75 to get an SB TOA of 4.
-For the firmware, a sync burst at its nominal place gives 23; minus 23, it sits at zero. Once synchronised, the phone only listens to normal bursts, whose margin is 3.
-So the burst moves from 23 to the centre of the small window, 4.25: 18.75 bits, 75 quarter-bits. That is the plus 75 of sync.c.
-:::
-
-
-## Twice
-
-::: {.stamp}
-2010-05-20 · cb71b972 · prim_fbsb.c, fbinfo2cellinfo and l1s_fbdet_resp
-:::
-
-::: {.hl mark="toa -= 23"}
 {{< include logs/toa23-twice.md >}}
 :::
-<p class="src">layer1/prim_fbsb.c:334, 470 · osmocom-bb 168b8c5f, blame cb71b972, 8978ec57 · c54x_exe tools/toa23/reproduce.sh · 2010-05-20, 2010-05-19</p>
+<p class="src">layer1/sync.c:119-120 · osmocom-bb 168b8c5f, blame fbe7b94c · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · blame 2010-02-18</p>
+<p class="src">layer1/prim_fbsb.c:334, 470 · osmocom-bb 168b8c5f, blame cb71b972, 8978ec57 · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · blame 2010-05-20, 2010-05-19</p>
 
-- FB path: 23 is subtracted twice, since `cb71b972` (2010-05-20)
-- Once: the first sync burst would land at 4.25, at the edge of its window. Twice: at 27.25, near the centre [PROVEN]{.tag}
-- Intended or not? Open question for the author
-
-::: {.notes}
-Look at the two lines: toa minus 23, in two places on the frequency-burst path. Since May 2010, both run.
-Subtracted once, the first sync burst would land at the edge of its window. Twice, near the centre.
-Intended or not? A question for the author. The fact is in git; the intent is a hypothesis.
-:::
-
-
-## Silicon agrees
-
-::: {.stamp}
-2011-09-26 · 2024-10-02 · baseband-devel, real Calypso phones
-:::
-
-::: {.hl}
-{{< include logs/toa23-units.md >}}
-:::
-<p class="src">logs/toa23-toa.log: the real phones' SB blocks · baseband-devel posts · c54x_exe tools/toa23/reproduce.sh, checked by tools/excerpts.sh · 2011-09-26, 2024-10-02</p>
-
-- One bit is four quarter-bits: the firmware prints 4 × (TOA − 23) on the SB line, 4 × (TOA − 46) on the FB line
-- The two columns are 92 apart, modulo one TDMA frame (5000 = 4 × 1250): 4932 = 5000 − 92 + 24. 92 = 4 × 23, the margin
-- Real phones, baseband-devel logs of 2011-09-26 and 2024-10-02: 12 of 12 [CONSISTENT]{.tag}
+- `+ 75`: after the sync burst, the phone listens to normal bursts, whose margin is 3, not 23. It recentres: 75 quarter-bits [PROVEN]{.tag}
+- On the frequency-burst path, 23 is subtracted twice. Intended or not? A question for its author
 
 ::: {.notes}
-Look at the two columns: 24 and 4932. 4932 is 5000 minus 92, plus 24: 92 apart, modulo one frame of 5000 quarter-bits. 92 is 4 times 23.
-One bit is four quarter-bits. On the sync-burst line, the firmware prints the TOA minus 23, times 4.
-On the frequency-burst line, the TOA minus 46, times 4: 23 subtracted twice.
-Not my emulator: real Calypso phones, mailing-list logs of 2011 and 2024. Twelve lines out of twelve.
+Two more lines, same logic.
+Plus 75: once synchronised, the phone listens to normal bursts, with a margin of 3 instead of 23. So it moves its reference to the centre of the smaller window: 75 quarter-bits.
+And one path subtracts 23 twice. That puts the first sync burst near the middle of its window. On purpose? Only the author can say.
 :::
 
 
-## Silicon agrees: the first SB
+## Real phones agree
 
 ::: {.stamp}
 2011-09-26 · 2024-10-02 · baseband-devel, real Calypso phones
@@ -689,13 +634,15 @@ Not my emulator: real Calypso phones, mailing-list logs of 2011 and 2024. Twelve
 ::: {.hl lines="3" mark="-0.25 bit (n=6)"}
 {{< include logs/toa23-silicon.md >}}
 :::
-<p class="src">logs/toa23-summary.txt · baseband-devel posts, osmocom-bb 168b8c5f · c54x_exe tools/toa23/reproduce.sh · 2011-09-26, 2024-10-02</p>
+<p class="src">logs/toa23-summary.txt · baseband-devel posts, osmocom-bb 168b8c5f · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · posts 2011-09-26, 2024-10-02</p>
 
-- First sync burst after FB sync: predicted 27.25, observed 29, 29, 27, 27, 24, 26 [OBSERVED]{.tag}
+- Logs of real Calypso phones, posted to the mailing list in 2011 and 2024: every TOA line fits the margin of 23, 12 of 12 [CONSISTENT]{.tag}
+- Where the first sync burst lands: predicted 27.25, observed 29, 29, 27, 27, 24, 26 [OBSERVED]{.tag}
 
 ::: {.notes}
-Look at the delta: minus a quarter of a bit. Predicted 27.25; observed 29, 29, 27, 27, 24, 26. Never 23.
-The code predicts where the first sync burst lands, and silicon agrees. Six samples: an observation, not a proof.
+Not my emulator: real phones, logs posted on the mailing list in 2011 and 2024.
+Every line fits a margin of 23: twelve out of twelve. And where the code says the first sync burst should land, 27 and a quarter, real phones put it: 29, 27, 24, 26. Off by a quarter of a bit on average.
+Six samples: an observation, not a proof. But the silicon agrees.
 :::
 
 
@@ -703,7 +650,7 @@ The code predicts where the first sync burst lands, and silicon agrees. Six samp
 
 ```{=html}
 <video class="demo-video" src="demos/toa23/videos/toa23.mp4" preload="auto" playsinline></video>
-<p class="src">demos/toa23/videos/toa23.mp4 · c54x_exe tools/toa23/reproduce.sh, osmocom-bb 168b8c5f, ubuntu:24.04 · demos/toa23/run.sh · 2026-11-08</p>
+<p class="src">demos/toa23/videos/toa23.mp4 · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh, osmocom-bb 168b8c5f, ubuntu:24.04 (cold) · demos/toa23/run.sh · 2026-12-11</p>
 ```
 
 ::: {.notes}
@@ -770,7 +717,7 @@ FC28  04AD, then 05BE                DMA2_CTRL: one shot for SB and NB
 end of transfer: INT10n, vector 30, IMR bit 14
 ```
 :::
-<p class="src">rom-libre/CONTRAT-RX.md · c54x_exe c36775d, traced on TI ROM 3606 in the emulator · read from the document · 2026-12-09</p>
+<p class="src">rom-libre/CONTRAT-RX.md · c54x_exe c36775d (2026-12-10), traced on TI ROM 3606 in the emulator · read from the document · 2026-12-11</p>
 
 - The free ROM must program the same DMA as TI's: the 191-sample window comes back [OBSERVED]{.tag}
 
@@ -940,7 +887,7 @@ Everything is public. Rebuild it. Break it. Tell me.
 ::: {.hl mark="portw"}
 {{< include logs/rom-a5-prog.md >}}
 :::
-<p class="src">logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375; gdb on firmware cb97f3f · tools/rom-a5.sh (objdump tic54x of PROM0) · 2026-11-08</p>
+<p class="src">logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375; gdb on firmware cb97f3f · tools/rom-a5.sh (objdump tic54x 2.42 of PROM0) · 2026-12-11</p>
 
 - `objdump` tic54x on PROM0 of the public dump (`tools/rom-a5.sh`): the key goes out to the ports [PROVEN]{.tag}
 
@@ -955,7 +902,7 @@ Look at portw: the key goes out of the DSP, to the ports. The firmware's a_kc la
 ::: {.hl mark="saccd|xor"}
 {{< include logs/rom-a5-use.md >}}
 :::
-<p class="src">logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375 · tools/rom-a5.sh (objdump tic54x of PROM0) · 2026-11-08</p>
+<p class="src">logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375 · tools/rom-a5.sh (objdump tic54x 2.42 of PROM0) · 2026-12-11</p>
 
 - `objdump` tic54x on PROM0 of the public dump (`tools/rom-a5.sh`): the key stream, applied to the burst [PROVEN]{.tag}
 

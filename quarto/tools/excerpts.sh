@@ -9,12 +9,16 @@ clip() { awk '{ if (length($0) <= 118) print; else { s = substr($0, 1, 117); n =
 # demo1 : boot de virt_calypso (QEMU calypso-high + hello world OsmocomBB)
 grep -E '=== TRX bridge ready ===|TDMA: |DSP done:|QEMU CALYPSO LOADER ALIVE|OsmocomBB Hello World|Device ID code|entering interrupt loop' \
   logs/demo1-boot.log | fence log > logs/boot-excerpt.md
-# demo2 : gr-gsm décode l'air descendant enregistré par le pont (BCCH, pas de crypto)
-{ printf '$ grgsm_decode -c snap.cfile -s 1083333 -a 514 -m BCCH_SDCCH4 -t 0 -v\n'
-  printf 'SCH decoded, BSIC 7: %s\n' "$(grep -c '^SCHBSIC 7 ' logs/demo2-grgsm.out)"
-  grep -m2 '^SCHBSIC' logs/demo2-grgsm.out
-  grep -m1 ' 06 1b ' logs/demo2-grgsm.out | sed 's/$/   (SI3)/'
-  grep -m1 ' 06 1c ' logs/demo2-grgsm.out | sed 's/$/   (SI4)/'
+# chapter 2, Proof of I/Q: gr-gsm decodes the downlink captured on the radio of the interface during the grgsm-iq take
+# (demos/grgsm-iq: grgsm_capture 8 s at 935.2 MHz, then grgsm_decode on it; its whole output in logs/grgsm-decode.out)
+G=demos/grgsm-iq/logs/grgsm-decode.out
+[ -s "$G" ] || G=logs/demo2-grgsm.out     # the take of 8 Nov (demo2) if the grgsm-iq take kept no decode
+{ if [ "$G" = logs/demo2-grgsm.out ]; then printf '$ grgsm_decode -c snap.cfile -s 1083333 -a 514 -m BCCH_SDCCH4 -t 0 -v\n'
+  else printf '$ grgsm_decode -c air.cfile -s 1000000 -a 1 -m BCCH -t 0 -v\n'; fi
+  printf 'SCH decoded, BSIC 7: %s\n' "$(grep -c '^SCHBSIC 7 ' "$G")"
+  grep -m2 '^SCHBSIC' "$G"
+  for t in "19 SI1" "1a SI2" "1b SI3" "1c SI4"; do   # the first block of each system information type the capture holds
+    grep -m1 " 06 ${t% *} " "$G" | sed "s/\$/   (${t#* })/" || true; done
 } | fence log > logs/grgsm-excerpt.md
 echo "extraits : logs/boot-excerpt.md logs/grgsm-excerpt.md"
 # demo2 : chronologie, lignes réelles du journal du mobile + état NS du SGSN
@@ -89,7 +93,7 @@ import array, math, sys
 d = array.array("h", open(sys.argv[1], "rb").read())
 lv = [math.sqrt(sum(x * x for x in d[s * 8000:(s + 1) * 8000]) / 8000) for s in range(len(d) // 8000)]
 i = next((k for k, v in enumerate(lv) if v >= 1000), 0)
-print("sound RMS per second from the call's first voice: " + " ".join("%d" % (v // 100) for v in lv[i:i + 24]) + "  (x100)")
+print("sound RMS per second from the call's first voice: " + " ".join("%d" % (v // 100) for v in lv[i:i + 32]) + "  (x100)")
 PY
 } | clip | fence log > logs/dsp-pause.md
 echo "extraits : logs/dsp-pause.md"
@@ -115,14 +119,17 @@ echo "extraits : logs/rom-a5-prog.md logs/rom-a5-use.md"
 # fc-magnetite at 9f96053 (2016-09-25, "chipsetsw import from tcs211-fcmodem"): lines selected from that revision, not
 # retyped. Needs the repository ($FC_MAGNETITE, default /opt/GSM/fc-magnetite); without it the committed excerpt stays.
 FCM="${FC_MAGNETITE:-/opt/GSM/fc-magnetite}"
-if [ -d "$FCM/.git" ]; then
-  git -c safe.directory="$FCM" -C "$FCM" show 9f96053:src/cs/layer1/include/l1_time.h \
+# The hg repository of freecalypso.org works too (hg.themyscira.org/fc-magnetite): the same import is 945cf7f506b2 there.
+fcm_cat() {   # fcm_cat GIT_REV HG_REV PATH
+  if [ -d "$FCM/.git" ]; then git -c safe.directory="$FCM" -C "$FCM" show "$1:$3"; else hg -R "$FCM" cat -r "$2" "$FCM/$3"; fi; }
+if [ -d "$FCM/.git" ] || [ -d "$FCM/.hg" ]; then
+  fcm_cat 9f96053 945cf7f506b2 src/cs/layer1/include/l1_time.h \
     | grep -E '^#define (SB_MARGIN|NB_MARGIN|SB_BURST_DURATION|NB_BURST_DURATION_DL|SB_ACQUIS_DURATION|NB_ACQUIS_DURATION) |only 1 RX, 151 IQ samples' \
     | sed -E 's/^ +//; s/ {2,}/ /g' | clip | fence log > logs/ti-l1time.md
   # and TI's layer 1 doing the subtraction itself, with its comment (l1_cmplx.c, same revision upstream: hg 8cd8fd15a095 on
   # freecalypso.org; locally the file arrived with 83c5f9f, identical bytes). Lines selected by their number in that file.
   awk 'NR==11016||NR==11018||NR==11171||NR==11172||NR==11379||NR==11381 {gsub(/^ +/,""); gsub(/ +/," "); print "l1_cmplx.c:" NR ": " $0}' \
-    "$FCM/src/cs/layer1/cfile/l1_cmplx.c" | clip | fence log > logs/ti-l1cmplx.md
+    <(fcm_cat 83c5f9f 8cd8fd15a095 src/cs/layer1/cfile/l1_cmplx.c) | clip | fence log > logs/ti-l1cmplx.md
   echo "extraits : logs/ti-l1time.md logs/ti-l1cmplx.md"
 else echo "excerpts.sh: no $FCM, logs/ti-l1time.md and ti-l1cmplx.md kept"; fi
 # chapter 3 (the jump forward) and chapter 5: the ROM lines of the TOA story, from logs/rom-toa.log (tools/rom-toa.sh,

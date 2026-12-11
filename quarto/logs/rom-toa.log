@@ -1,7 +1,7 @@
 $ sha256sum calypso_dsp.PROM0.bin
 75ce5375a07eac85ee42ba00af7ca82089d15b5df517710a756e6c26497021d7  PROM0.bin
 $ objdump --version | head -1
-GNU objdump (GNU Binutils) 2.21.1
+GNU objdump (GNU Binutils) 2.42
 $ objdump -D -b binary -m tms320c54x --adjust-vma=0x7000 PROM0.bin | grep -E '^ *(84a4|7cb[c-f]|b21d|b2b1):'
 7cbc:	4817 	ldm    ar7,a
 7cbd:	f010 	sub    #11236,a

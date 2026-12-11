@@ -1,5 +1,5 @@
-# magic 23 reproduction — 2026-11-08T18:56Z — Linux 6.8.0-147-generic x86_64
-# workdir: /c54x_exe/tools/toa23/work
+# magic 23 reproduction — 2026-12-11T08:46Z — Linux 7.0.0-44-generic x86_64
+# workdir: /c54x_exe/preuves/tools/toa23/work
 
 ## 1. ROM dump -> PROM0.bin
 $ sha256sum dsp-rom-3606-dump.txt
@@ -273,7 +273,7 @@ sync.c:120:	tpu_shift += 75;
   FB mode 0 TOAs [7200, 2544, 8784, 10032, 48, 1296, 8784, 8784, 8784]: 9/9 multiples of 48
   first SB after FB sync [29, 29, 27, 27, 24, 26]: mean delta vs 27.25 = -0.25 bit
 
-# full log: /c54x_exe/tools/toa23/work/toa.log
+# full log: /c54x_exe/preuves/tools/toa23/work/toa.log
 ## summary
 191 = 148 + 2*23 - 3   (ROM 0xb21d: stm #191,ar3)
 151 = 148 + 2*3  - 3   (ROM 0xb2b1: stm #151,ar3)

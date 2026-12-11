@@ -88,12 +88,12 @@ SAY:
 
 --- 3.5 — Proof of I/Q ---
 SAY:
-  Look at line two: BSIC 7, 1206 times.
+  Look at line two: BSIC 7, 146 times in an 8-second capture.
   gr-gsm is not my code. It doesn't know it's talking to an emulator. If it decodes the signal, the signal is real GSM.
   (click)
   From here, we could replay Nohl's work. But I knew the first question from this room would be: "and the DSP?" The hard half was still missing.
 HIGHLIGHTED:
-  marked in amber: "SCH decoded, BSIC 7: 1206"; log lines 2 bright, the rest greyed
+  marked in amber: "SCH decoded, BSIC 7"; log lines 2 bright, the rest greyed
 
 --- 3.6 — (statement) Nohl's demo, minus the airwaves ---
 SAY:
@@ -138,28 +138,31 @@ SAY:
 --- 4.6 — Demo: the DSP, on, off, on ---
 SAY:
   (let it play; the call is in real time, with its sound)
-  Listen: the voice stops when I pause the DSP, and comes back after go.
+  Watch the right side and listen: the announcement, then PAUSED in red, the frame number frozen, silence; after go, RUNNING, and the announcement goes on where it stopped.
+  Then the echo test: I speak one to eight into the phone's microphone, and it comes back. Up through the ROM's vocoder, and down again.
   harvard.sh stop pauses c54x_exe at a frame boundary and prints its registers and the ROM at PC: the DSP is in IDLE, waiting for the frame interrupt.
   The announcement comes out of the TI ROM's vocoder. The ARM waits for the DSP: the whole chain stops.
 
 --- 4.7 — The pause, in the logs ---
 SAY:
   Look at pc: a6a0 at pause, a6a0 at resume, same frame. c54x_exe stops and restarts at the same place.
-  And the sound of the take, second by second: ten seconds of voice, then zeros while the DSP is off, then the voice comes back.
+  And the sound of the take, second by second: four seconds of announcement, then zeros while the DSP is off, then the announcement comes back where it stopped.
   QEMU waits for the DSP: nothing moves while it is paused.
 HIGHLIGHTED:
-  marked in amber: "fn=7168", "pc=a6a0", "0 0 0 0 0 6 0 0 0 0"; log lines 1-3 bright, the rest greyed
-
---- 4.8 — The phone, in its skin ---
-SAY:
-  Look at the right phone: ARFCN 1, minus 54 dBm. The RSSI firmware sees the cell.
-  The same emulated phone runs OsmocomBB's firmwares: layer1, the one of the bench, rssi, trx. The screen is the one QEMU emulates; the Motorola around it is a photo.
+  marked in amber: "fn=6417", "pc=a6a0"; log lines 1-3 bright, the rest greyed
 
 --- 5.1 — Chapter 4: TI mode, who does the work ---
 SAY:
   Chapter four. It works. But how do I know the TI ROM does the work, and not my code?
 
---- 5.2 — The verdict ---
+--- 5.2 — Original firmware ---
+SAY:
+  Look at the phone's screen: BSIC 0/7, minus 63. The RSSI firmware sees the cell.
+  The emulator runs the OsmocomBB firmwares: rssi, trx, layer1. SMS and calls.
+HIGHLIGHTED:
+  amber frame on the screenshot: the line BSIC0/7 -63 on the phone screen
+
+--- 5.3 — The verdict ---
 SAY:
   Look at the last line: VERDICT OK.
   One command: location update, two calls to the 600, the announcement coming out of the ROM's vocoder, and a 1 kHz tone into the microphone coming back through the echo.
@@ -167,19 +170,12 @@ SAY:
 HIGHLIGHTED:
   marked in amber: "VERDICT: OK"; log lines 5 bright, the rest greyed
 
---- 5.3 — What the ROM hands back ---
+--- 5.4 — What the ROM hands back ---
 SAY:
-  Look at the counts: 186 good control blocks, 14 failed CRC; 22 FACCH of 22; 3,800 speech blocks; and the voice port at 8000, the 1 kHz tone.
-  Each line is a counter read where the ROM writes its results, in the memory it shares with the firmware. The ROM checks its own CRC.
+  Top: the counters, read in the memory the ROM shares with the firmware. 186 good control blocks, 14 failed CRC; 22 FACCH of 22; 3,800 speech blocks; the voice port at 8000, the 1 kHz tone. The ROM checks its own CRC.
+  Bottom: c54x_exe samples the program counter. e980, a680, all inside TI's ROM. 250,787 instructions to the first IDLE, then about 23,400 per frame, and IDLE until the next frame interrupt. Same as on the chip.
 HIGHLIGHTED:
-  marked in amber: "BSIC=7", "ok=186 ko=14", "ok=22 ko=0", "seen=3800 ko=0 bfi=144", "peak UL 8000"; all lines bright
-
---- 5.4 — Where the processor is ---
-SAY:
-  Look at the addresses: e980, a680, and the rest. All inside TI's ROM.
-  c54x_exe samples the program counter. Boot: 250,787 instructions to the first IDLE. Then about 23,400 per frame, and IDLE until the next frame interrupt. Same as on the chip.
-HIGHLIGHTED:
-  marked in amber: "e980:7%", "insn=250787", "insn=23372", "IDLE"; all lines bright
+  marked in amber: "BSIC=7", "ok=186 ko=14", "ok=22 ko=0", "seen=3800 ko=0 bfi=144", "peak UL 8000", "e980:7%", "insn=250787"; all lines bright
 
 --- 5.5 — ROM or host, step by step ---
 SAY:
@@ -208,74 +204,58 @@ SAY:
 
 --- 6.3 — The FIXME ---
 SAY:
-  Read the comment: where did this magic 23 come from? Twice, since May 2010.
-  Sixteen years without an answer: on a real phone, the DSP is a black box. In my emulator, the box was open. So I went looking.
+  Read the comment: where did this magic 23 come from? Written in 2010, twice.
+  Sixteen years without an answer, because on a real phone you cannot look inside the DSP. In my emulator, I can. So I went looking.
 HIGHLIGHTED:
   marked in amber: "where did this magic 23 come from?", "2010"; log lines 2-5 bright, the rest greyed
 
---- 6.4 — What the DSP returns ---
+--- 6.4 — The window ---
 SAY:
-  Look at 0x84a4: 10791 is 0x2a27, and 0x27 is 39: the correlation starts at sample 39. Then the retained index becomes the TOA.
-  In the sync burst the known bits start at bit 42. A burst starting at sample 23 puts them at sample 65. From 39, that is 26 steps: TOA 26.
-  A position in the window: the sync-burst window, 191 samples. Not a delay. So what is 23?
-HIGHLIGHTED:
-  marked in amber: "#10791,ar3", "#11236,a"; all lines bright
+  Here is the whole story in one picture.
+  A phone never knows exactly when a burst will arrive. So it opens its receiver a little early and closes it a little late: a margin on each side.
+  The DSP answers with a position: I found the burst so many bits after the window opened. That is the time of arrival, the TOA.
+  If the burst is exactly on time, it starts right after the margin: at 23. So the firmware subtracts 23, and zero means on time.
+  The magic 23 is just the margin. Now the proof.
 
---- 6.5 — Where the 23 is ---
+--- 6.5 — The proof in the ROM ---
 SAY:
-  Look at the two ROM numbers, 191 and 151, and the two margins in the firmware, 23 and 3.
-  Margin, burst, margin. 23 plus 145 plus 23: 191, the sync-burst window. 3 plus 145 plus 3: 151, the normal-burst window. Both are immediates in TI's ROM.
-  So 23 is the margin on each side of the sync burst. Very likely: the numbers are read in the public dump and the code; that the firmware's 23 comes from there is a deduction.
+  Look at the two sums. 23 plus 145 plus 23 is 191: that is the size of the sync-burst window, a constant inside TI's ROM. 3 plus 145 plus 3 is 151: the window for normal bursts.
+  And OsmocomBB's own timing code, tpu_window.c, has the same two margins, 23 and 3.
+  Very likely, not proven: the numbers are read in the ROM and in the code; that the firmware's 23 comes from there is a deduction.
 HIGHLIGHTED:
   marked in amber: "= 191", "= 151", "23 * 4", "3 * 4"; all lines bright
 
 --- 6.6 — TI wrote it down ---
 SAY:
-  Look at SB_MARGIN: 23 times 4. TI wrote it down in 2003, in its own layer 1 header, which reached us through FreeCalypso.
-  And in l1_cmplx.c, the same subtraction as OsmocomBB's, with its reason written above it: the 23 bit guard for next SB receive window.
-  So the FIXME's question had an answer all along, in TI's code. What got lost on the way is the name, and the comment.
+  Look at SB_MARGIN: 23, times 4 because TI counts in quarter-bits. TI wrote it down in 2003, in its own layer 1, which reached us through FreeCalypso.
+  And in l1_cmplx.c, the same subtraction as OsmocomBB's, with its reason right above it: the 23 bit guard for the next SB receive window.
+  The FIXME's question had an answer all along. What got lost is the name, and the comment.
 HIGHLIGHTED:
   marked in amber: "23L * 4L", "3L * 4L", "151 IQ samples", "23 bit guard for next SB receive window", "toa - (SB_MARGIN/4)"; all lines bright
 
---- 6.7 — Then + 75 ---
+--- 6.7 — What the firmware does with it ---
 SAY:
-  Look at the comment: we have to add 75 to get an SB TOA of 4.
-  For the firmware, a sync burst at its nominal place gives 23; minus 23, it sits at zero. Once synchronised, the phone only listens to normal bursts, whose margin is 3.
-  So the burst moves from 23 to the centre of the small window, 4.25: 18.75 bits, 75 quarter-bits. That is the plus 75 of sync.c.
+  Two more lines, same logic.
+  Plus 75: once synchronised, the phone listens to normal bursts, with a margin of 3 instead of 23. So it moves its reference to the centre of the smaller window: 75 quarter-bits.
+  And one path subtracts 23 twice. That puts the first sync burst near the middle of its window. On purpose? Only the author can say.
 HIGHLIGHTED:
-  marked in amber: "add 75", "+= 75"; all lines bright
+  marked in amber: "add 75", "+= 75", "toa -= 23"; all lines bright
 
---- 6.8 — Twice ---
+--- 6.8 — Real phones agree ---
 SAY:
-  Look at the two lines: toa minus 23, in two places on the frequency-burst path. Since May 2010, both run.
-  Subtracted once, the first sync burst would land at the edge of its window. Twice, near the centre.
-  Intended or not? A question for the author. The fact is in git; the intent is a hypothesis.
-HIGHLIGHTED:
-  marked in amber: "toa -= 23"; all lines bright
-
---- 6.9 — Silicon agrees ---
-SAY:
-  Look at the two columns: 24 and 4932. 4932 is 5000 minus 92, plus 24: 92 apart, modulo one frame of 5000 quarter-bits. 92 is 4 times 23.
-  One bit is four quarter-bits. On the sync-burst line, the firmware prints the TOA minus 23, times 4.
-  On the frequency-burst line, the TOA minus 46, times 4: 23 subtracted twice.
-  Not my emulator: real Calypso phones, mailing-list logs of 2011 and 2024. Twelve lines out of twelve.
-HIGHLIGHTED:
-  all lines bright
-
---- 6.10 — Silicon agrees: the first SB ---
-SAY:
-  Look at the delta: minus a quarter of a bit. Predicted 27.25; observed 29, 29, 27, 27, 24, 26. Never 23.
-  The code predicts where the first sync burst lands, and silicon agrees. Six samples: an observation, not a proof.
+  Not my emulator: real phones, logs posted on the mailing list in 2011 and 2024.
+  Every line fits a margin of 23: twelve out of twelve. And where the code says the first sync burst should land, 27 and a quarter, real phones put it: 29, 27, 24, 26. Off by a quarter of a bit on average.
+  Six samples: an observation, not a proof. But the silicon agrees.
 HIGHLIGHTED:
   marked in amber: "-0.25 bit (n=6)"; log lines 3 bright, the rest greyed
 
---- 6.11 — Demo: the proof, cold ---
+--- 6.9 — Demo: the proof, cold ---
 SAY:
   (let it play, real time)
   Watch the end: exit status zero.
   One command, on a blank Ubuntu container. It fetches the ROM dump, builds a 2011 disassembler, clones OsmocomBB, reads the two mailing-list posts. 191 equals 148 plus 2 times 23 minus 3. 12 out of 12.
 
---- 6.12 — Check it yourself ---
+--- 6.10 — Check it yourself ---
 SAY:
   One sentence to take home: the magic 23 is the SB window margin. TI hard-wired a 191-sample window, and 191 is 148 plus 2 times 23 minus 3.
   Why it was chosen in 2010, only the author can say. Don't trust me: run it.
