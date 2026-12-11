@@ -397,7 +397,7 @@
 <!-- The demo videos are played from raw HTML (<video src=...>), which Quarto does not see as resources.
      These hidden links make it copy them into the output, so a server-side render (Posit Connect) serves them. -->
 <div style="display:none">
-<p><a href="demos/arm/videos/arm.mp4">arm.mp4</a> <a href="demos/demo1/videos/boot.mp4">boot.mp4</a> <a href="demos/dsp-onoff/videos/dsp-onoff.mp4">dsp-onoff.mp4</a> <a href="demos/grgsm-iq/videos/grgsm-iq.mp4">grgsm-iq.mp4</a> <a href="demos/toa23/videos/toa23.mp4">toa23.mp4</a> <a href="demos/uplink/videos/uplink.mp4">uplink.mp4</a></p>
+<p><a href="demos/arm/videos/arm.mp4">arm.mp4</a> <a href="demos/demo1/videos/boot.mp4">boot.mp4</a> <a href="demos/dsp-onoff/videos/dsp-onoff.mp4">dsp-onoff.mp4</a> <a href="demos/dsp-dump/videos/dsp-dump.mp4">dsp-dump.mp4</a> <a href="demos/grgsm-iq/videos/grgsm-iq.mp4">grgsm-iq.mp4</a> <a href="demos/toa23/videos/toa23.mp4">toa23.mp4</a> <a href="demos/uplink/videos/uplink.mp4">uplink.mp4</a></p>
 </div>
 <aside class="notes">
 <p>This is my first talk… I’m a bit shy… here we are. I’ve had classes of thirty students. And now… (pause, look at the room)</p>
@@ -868,7 +868,7 @@ logs/milestones.md · c54x_exe MAILBOX.md and virt_calypso hw/arm/calypso/calyps
 <section id="demo-the-dsp-on-off-on" class="slide level2 demo">
 <h2>Demo: the DSP, on, off, on</h2>
 <video class="demo-video" src="demos/dsp-onoff/videos/dsp-onoff.mp4" preload="auto" playsinline=""></video>
-<p class="src">demos/dsp-onoff/videos/dsp-onoff.mp4 · bench from the PPA, osmo-all pbx: qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001 · demos/ti/run.sh dsp-onoff (harvard.sh dsp, stop, go) · 2026-12-11</p>
+<p class="src">demos/dsp-onoff/videos/dsp-onoff.mp4 · bench from the PPA, osmo-all pbx: qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001, c54x_exe 0fb5ea3 · demos/ti/run.sh dsp-onoff (harvard.sh dsp, stop, go) · 2026-12-11</p>
 <aside class="notes">
 <p>(let it play; the call is in real time, with its sound) Watch the right side and listen: the announcement, then PAUSED in red, the frame number frozen, silence; after go, RUNNING, and the announcement goes on where it stopped. Then the echo test: I speak one to eight into the phone’s microphone, and it comes back. Up through the ROM’s vocoder, and down again. harvard.sh stop pauses c54x_exe at a frame boundary and prints its registers and the ROM at PC: the DSP is in IDLE, waiting for the frame interrupt. The announcement comes out of the TI ROM’s vocoder. The ARM waits for the DSP: the whole chain stops.</p>
 <style type="text/css">
@@ -885,16 +885,16 @@ logs/milestones.md · c54x_exe MAILBOX.md and virt_calypso hw/arm/calypso/calyps
 </section>
 <section id="the-pause-in-the-logs" class="slide level2">
 <h2>The pause, in the logs</h2>
-<div class="hl" data-lines="1-3" data-mark="fn=6417|pc=a6a0">
-<pre class="log"><code>pont : PAUSE (SIGUSR1) fn=6417 pc=a6a0 xpc=0 idle=1: state in /dev/shm/calypso_dsp_pause, SIGUSR2 to resume
-pont : RESUME fn=6417 pc=a6a0
-sound RMS per second from the call's first voice: 38 37 23 19 0 0 0 0 0 19 0 0 0 0 27 31 35 33 31 35 28 27 12 0 0 0…</code></pre>
+<div class="hl" data-lines="1-3" data-mark="fn=6529|pc=a6a0">
+<pre class="log"><code>pont : PAUSE (SIGUSR1) fn=6529 pc=a6a0 xpc=0 idle=1: state in /dev/shm/calypso_dsp_pause, SIGUSR2 to resume
+pont : RESUME fn=6529 pc=a6a0
+sound RMS per second from the call's first voice: 46 31 26 0 0 0 0 0 0 19 0 0 0 0 0 21 36 27 36 34 20 29 0 0 0 0 0…</code></pre>
 </div>
 <p class="src">
 demos/dsp-onoff/logs/dspcon.log, son.raw · qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001 · demos/ti/run.sh dsp-onoff, lines selected by tools/excerpts.sh · 2026-12-11
 </p>
 <ul>
-<li>The DSP pauses at frame 6417, PC a6a0, in IDLE, and resumes at the same frame and PC</li>
+<li>The DSP pauses at frame 6529, PC a6a0, in IDLE, and resumes at the same frame and PC</li>
 <li>The sound, second by second: the voice, then silence while the DSP is off, then the voice again</li>
 </ul>
 <aside class="notes">
@@ -943,6 +943,57 @@ demos/dsp-onoff/logs/dspcon.log, son.raw · qosmo 90a9f93, c54x-exe c12d541 (TI 
 </div>
 <aside class="notes">
 <p>Look at the phone’s screen: BSIC 0/7, minus 63. The RSSI firmware sees the cell. The emulator runs the OsmocomBB firmwares: rssi, trx, layer1. SMS and calls.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="demo-the-dsp-dumps-its-own-rom" class="slide level2 demo">
+<h2>Demo: the DSP dumps its own ROM</h2>
+<video class="demo-video" src="demos/dsp-dump/videos/dsp-dump.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/dsp-dump/videos/dsp-dump.mp4 · OsmocomBB compal_dsp_dump.highram.bin (github.com/bbaranoff/firmware f65f58a) on qosmocon + dspcon (c54x_exe 0fb5ea3, TI ROM 3606); reference: dsp-rom-3606-dump.txt, Pirelli DP-L10, FreeCalypso · SANS_RESEAU=1 demos/ti/run.sh dsp-dump · 2026-12-11</p>
+<aside class="notes">
+<p>(let it play) OsmocomBB’s DSP dump tool, unmodified, on the emulated phone. The ARM loads a small program into the DSP; the DSP, c54x_exe running TI’s ROM, reads its program memory word by word and hands it back through the shared memory. The firmware prints it on its console. Without dspcon, there is no DSP: nothing answers, no dump. At the end, a diff against the dump taken from a real phone, a Pirelli DP-L10. Be clear about what it proves. The ROM files the emulator loads come from that very dump: that the ROM comes from silicon, we knew. What it proves is that the emulated DSP, running the dump code, hands back exactly its ROM, by the same path as on a real phone. The first time, it found something: one word off. Next slide. This run is after the fix: zero difference.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-dump-diffed" class="slide level2 dense">
+<h2>The dump, diffed</h2>
+<div class="hl" data-mark="13cc|11cc|differing: 1|differing: 0">
+<pre class="log"><code>$ diff emulated.txt reel.txt          # c54x_exe 4bee001, before the fix
+5628c5628
+&lt; 2cf70 : 7650 0000 f847 cf9c f84d cf9c 6fda 0c5f f46f ec0f 1e82 8087 4487 13cc 0984 f300
+---
+&gt; 2cf70 : 7650 0000 f847 cf9c f84d cf9c 6fda 0c5f f46f ec0f 1e82 8087 4487 11cc 0984 f300
+lines: 6917, differing: 1
+$ diff emulated.txt reel.txt          # c54x_exe 0fb5ea3, after the fix (the video)
+lines: 6917, differing: 0</code></pre>
+</div>
+<p class="src">
+demos/dsp-dump/logs/qosmocon.log (compal_dsp_dump) against dsp-rom-3606-dump.txt (Pirelli DP-L10, FreeCalypso), PDROM to PROM3; c54x_exe 4bee001 then 0fb5ea3 “montant: B_SYNC_TCH_DL only on a traffic channel” · SANS_RESEAU=1 demos/ti/run.sh dsp-dump · 2026-12-11
+</p>
+<ul>
+<li>The ROM files the emulator loads come from this very dump. What the diff proves: the emulated DSP, running the dump code, hands back exactly its ROM, by the same path as on a real phone</li>
+<li>The first run: one word off, 11cc read as 13cc. Not the ROM, not the C54x core: a host shim of c54x_exe set bit 9 of <code>d_ctrl_tch</code> in the shared RAM for TI’s layer 1, and the dump passed through that word. Fixed: the shim acts on a traffic channel only. Now 6,917 of 6,917 <span class="tag">PROVEN</span></li>
+</ul>
+<aside class="notes">
+<p>Two diffs. The first run: one word off, at 0x2cf7d, 13cc against 11cc. One bit, 0x0200. Not the ROM, not the core: a shim of mine, on the host side, that sets a sync bit in the shared memory for TI’s layer 1. The dump passed through that very word, and the shim wrote into it. On a real phone nobody writes there but the DSP. Fixed this morning: the shim acts only on a traffic channel. Second run: zero difference, 6,917 lines of 6,917. And the calls still have their voice. That is what a dump is for: it catches what you added.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1343,8 +1394,8 @@ logs/toa23-summary.txt · baseband-devel posts, osmocom-bb 168b8c5f · c54x_exe 
 <p><em>The magic 23 is the SB window margin: TI hard-wired a 191-sample window in the DSP ROM, and 191 = 148 + 2·23 − 3.</em></p>
 </blockquote>
 <div class="hl" data-lines="2" data-mark="preuves/tools/toa23/reproduce.sh">
-<div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
-<span id="cb16-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">preuves/tools/toa23/reproduce.sh</span>     <span class="co"># → preuves/tools/toa23/work/toa.log</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
+<span id="cb17-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">preuves/tools/toa23/reproduce.sh</span>     <span class="co"># → preuves/tools/toa23/work/toa.log</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ul>
 <li>The argument, signed: <code>preuves/proof_toa_23.md</code>. References on one page: <code>preuves/tools/toa23/REFERENCES.md</code></li>
@@ -1387,9 +1438,10 @@ logs/toa23-summary.txt · baseband-devel posts, osmocom-bb 168b8c5f · c54x_exe 
 <li>What the firmware expects was traced on the TI ROM’s inputs and outputs, not read from its code</li>
 <li>Assembled by GNU binutils (tic54x); the <code>c54x-exe</code> package rebuilds it and compares it with the published SHA-256</li>
 <li>FB, SB, normal bursts, RACH, SDCCH, SACCH, FACCH, TCH/F speech both ways, A5/1 and A5/2, the FR vocoder</li>
+<li>The bench made it possible: with an AI, from nothing to the call in under 48 days. The TI ROM as the oracle, the bench as the judge</li>
 </ul>
 <aside class="notes">
-<p>A free ROM for the Calypso DSP. C54x assembly, written from the GSM specifications and libgsm. What the firmware expects, the ports, the layout, the timing, was traced on the TI ROM’s inputs and outputs in the emulator. Not read from its code: no TI code is copied or translated. It is assembled by GNU binutils. The c54x-exe package rebuilds it from source and compares the bytes with the published checksum. Everything a phone needs for a voice call, at least on the bench.</p>
+<p>A free ROM for the Calypso DSP. C54x assembly, written from the GSM specifications and libgsm. What the firmware expects, the ports, the layout, the timing, was traced on the TI ROM’s inputs and outputs in the emulator. Not read from its code: no TI code is copied or translated. It is assembled by GNU binutils. The c54x-exe package rebuilds it from source and compares the bytes with the published checksum. Everything a phone needs for a voice call, at least on the bench. And it went fast: with an AI, on this bench, from nothing to the call in under 48 days. The TI ROM was the oracle, the bench the judge: every change ran against the same scenario, and the bench said yes or no.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1501,6 +1553,52 @@ dsp_tester on the free ROM · c54x_exe 4bee001, the free ROM built from source �
 </ul>
 <aside class="notes">
 <p>Where we are now. The phone’s own firmware and TI’s DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways. The magic 23 has a name again. A free ROM passes 30 of 31 on the bench. On the whole phone, a location update and a call: not shown yet. Proving that every block, always, goes through the TI ROM: still open. GPRS: not there. I prefer to tell you before you find it in the repo.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="next" class="slide level2 dense">
+<h2>Next</h2>
+<ul>
+<li><strong>osmo-gtk</strong>, the bench in a window: the air as an I/Q constellation and an FFT, the network, the mobiles, the frames, the logs; the phone in its skin, keypad and screen (C115, C123, C139, C155, DP-L10, J100, K220); the chips of the phone; remote control and a presentation mode</li>
+<li><strong>GSM over LoRa</strong>: two benches, signalling over IP, the voice over a LoRa link at 868 MHz. Raw GSM speech frames, coded and decoded by the ROM vocoders of the two phones: no IP on the air, no codec in the network</li>
+<li><strong>The SMS text over ISM radio</strong> (433 / 868 / 915 MHz, 2.4 GHz), the rest over IP. Several benches linked over WireGuard: inter-operator calls and SMS</li>
+<li><strong>Magnetite</strong> (FreeCalypso, the TI firmware) on the emulated C139: it camps, the location update is next</li>
+<li><strong>Soft decisions</strong> in the free ROM; GPRS; more phones, more ROMs</li>
+</ul>
+<aside class="notes">
+<p>What comes next. osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far. GSM over LoRa: two benches, two phones. The signalling goes over IP; the voice goes over a LoRa radio, as raw GSM frames, coded by one phone’s ROM vocoder and decoded by the other’s. Nothing in the network touches the voice. The same for SMS over ISM radio, and several benches linked into a small inter-operator network. Magnetite, TI’s own firmware, now camps on the emulated C139; the location update is next. And the free ROM needs soft decisions.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="who-is-it-for" class="slide level2 dense">
+<h2>Who is it for</h2>
+<ul>
+<li><strong>Mobile security researchers</strong>: a whole phone, baseband included, on a PC. gdb on the ARM, the DSP paused and read, A5/1 keys in the clear. No radio, no licence, no Faraday cage</li>
+<li><strong>Mobile networks on Osmocom</strong>: Africa Mobile Networks (AMN) runs rural sites on Osmocom; community networks elsewhere. Test phones, firmware and network changes on a laptop before the tower</li>
+<li><strong>Railways</strong>: GSM-R is GSM, and it stays on the tracks until FRMCS replaces it. Old terminals, old basebands, to keep running and to test</li>
+<li><strong>Education</strong>: GSM from the burst to the call, every layer visible, nothing to buy. A class of thirty, thirty phones, one PC each</li>
+<li><strong>Preservation</strong>: the ROMs of old phones are history. Dump them, run them</li>
+</ul>
+<aside class="notes">
+<p>Who could use this. Security researchers: a whole phone, baseband included, on a PC. You can stop the ARM under gdb, pause the DSP, read the keys. No radio licence, no shielded room. Mobile networks on Osmocom: Africa Mobile Networks, AMN, runs its rural sites on Osmocom; community networks too. Here you test a phone and the network on a laptop before you climb the tower. Railways: GSM-R is GSM. It stays on the tracks for years, until FRMCS replaces it. Old terminals, old basebands: someone has to keep them running. Education: GSM from the burst to the call, every layer visible. I have taught classes of thirty: thirty phones, one PC each, no radio licence. And preservation: which brings me to my wish.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1654,21 +1752,21 @@ entering interrupt loop</code></pre>
 <section>
 <section id="do-it-yourself" class="title-slide slide level1 flat smaller center">
 <h1>Do it yourself</h1>
-<div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the bench, from the PPA (Ubuntu 24.04): Osmocom network, bridge, the DSP, QEMU, the phone</span></span>
-<span id="cb25-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> curl <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> add-apt-repository <span class="at">-y</span> ppa:pl4ystore/ppa</span>
-<span id="cb25-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-banc-repo</span>
-<span id="cb25-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-all   <span class="co"># osmo-dsp: without gr-gsm; osmo-grgsm: gr-gsm mode</span></span>
-<span id="cb25-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dspcon <span class="at">--dl-rom-web</span>                          <span class="co"># once, TI mode: the DSP ROM from FreeCalypso, in no package</span></span>
-<span id="cb25-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> qosmocon <span class="at">--dl-l1-web</span>                         <span class="co"># once: the layer 1 firmware</span></span>
-<span id="cb25-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all tmux                                <span class="co"># everything, one tmux session</span></span>
-<span id="cb25-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">telnet</span> 127.0.0.1 4247                             <span class="co"># the phone: enable, call 1 600</span></span>
-<span id="cb25-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">dspcon</span> <span class="at">-r</span> /opt/GSM/c54x_exe/rom-libre/images      <span class="co"># free mode: the free ROM, shipped in c54x-exe (whole phone: open)</span></span>
-<span id="cb25-10"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># boot: virt_calypso, the Calypso machine in QEMU (chapter 1)</span></span>
-<span id="cb25-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/qemu/qemu ~/qemu <span class="kw">&amp;&amp;</span> <span class="fu">git</span> <span class="at">-C</span> ~/qemu checkout f71afb409a87</span>
-<span id="cb25-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/virt_calypso <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> virt_calypso <span class="kw">&amp;&amp;</span> <span class="ex">./install.sh</span> ~/qemu <span class="kw">&amp;&amp;</span> <span class="ex">./boot.sh</span></span>
-<span id="cb25-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the magic 23, cold; the free ROM's vocoder against libgsm</span></span>
-<span id="cb25-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="ex">c54x_exe/preuves/tools/toa23/reproduce.sh</span></span>
-<span id="cb25-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="va">OSMOBB</span><span class="op">=&lt;</span>osmocom-bb <span class="ex">firmware</span> tree<span class="op">&gt;</span> QOSMO=<span class="op">&lt;</span>qosmo tree<span class="op">&gt;</span> c54x_exe/tests/vocodeur.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the bench, from the PPA (Ubuntu 24.04): Osmocom network, bridge, the DSP, QEMU, the phone</span></span>
+<span id="cb26-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> curl <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> add-apt-repository <span class="at">-y</span> ppa:pl4ystore/ppa</span>
+<span id="cb26-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-banc-repo</span>
+<span id="cb26-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-all   <span class="co"># osmo-dsp: without gr-gsm; osmo-grgsm: gr-gsm mode</span></span>
+<span id="cb26-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dspcon <span class="at">--dl-rom-web</span>                          <span class="co"># once, TI mode: the DSP ROM from FreeCalypso, in no package</span></span>
+<span id="cb26-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> qosmocon <span class="at">--dl-l1-web</span>                         <span class="co"># once: the layer 1 firmware</span></span>
+<span id="cb26-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all tmux                                <span class="co"># everything, one tmux session</span></span>
+<span id="cb26-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">telnet</span> 127.0.0.1 4247                             <span class="co"># the phone: enable, call 1 600</span></span>
+<span id="cb26-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">dspcon</span> <span class="at">-r</span> /opt/GSM/c54x_exe/rom-libre/images      <span class="co"># free mode: the free ROM, shipped in c54x-exe (whole phone: open)</span></span>
+<span id="cb26-10"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># boot: virt_calypso, the Calypso machine in QEMU (chapter 1)</span></span>
+<span id="cb26-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/qemu/qemu ~/qemu <span class="kw">&amp;&amp;</span> <span class="fu">git</span> <span class="at">-C</span> ~/qemu checkout f71afb409a87</span>
+<span id="cb26-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/virt_calypso <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> virt_calypso <span class="kw">&amp;&amp;</span> <span class="ex">./install.sh</span> ~/qemu <span class="kw">&amp;&amp;</span> <span class="ex">./boot.sh</span></span>
+<span id="cb26-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the magic 23, cold; the free ROM's vocoder against libgsm</span></span>
+<span id="cb26-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="ex">c54x_exe/preuves/tools/toa23/reproduce.sh</span></span>
+<span id="cb26-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="va">OSMOBB</span><span class="op">=&lt;</span>osmocom-bb <span class="ex">firmware</span> tree<span class="op">&gt;</span> QOSMO=<span class="op">&lt;</span>qosmo tree<span class="op">&gt;</span> c54x_exe/tests/vocodeur.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Everything is public. Rebuild it. Break it. Tell me.</p>
 <aside class="notes">
 <p>(nothing to say: on screen during the Q&amp;A, so people have time to read and copy the commands)</p>

@@ -149,7 +149,7 @@ SAY:
   And the sound of the take, second by second: four seconds of announcement, then zeros while the DSP is off, then the announcement comes back where it stopped.
   QEMU waits for the DSP: nothing moves while it is paused.
 HIGHLIGHTED:
-  marked in amber: "fn=6417", "pc=a6a0"; log lines 1-3 bright, the rest greyed
+  marked in amber: "fn=6529", "pc=a6a0"; log lines 1-3 bright, the rest greyed
 
 --- 5.1 — Chapter 4: TI mode, who does the work ---
 SAY:
@@ -162,7 +162,24 @@ SAY:
 HIGHLIGHTED:
   amber frame on the screenshot: the line BSIC0/7 -63 on the phone screen
 
---- 5.3 — The verdict ---
+--- 5.3 — Demo: the DSP dumps its own ROM ---
+SAY:
+  (let it play)
+  OsmocomBB's DSP dump tool, unmodified, on the emulated phone. The ARM loads a small program into the DSP; the DSP, c54x_exe running TI's ROM, reads its program memory word by word and hands it back through the shared memory. The firmware prints it on its console. Without dspcon, there is no DSP: nothing answers, no dump.
+  At the end, a diff against the dump taken from a real phone, a Pirelli DP-L10.
+  Be clear about what it proves. The ROM files the emulator loads come from that very dump: that the ROM comes from silicon, we knew. What it proves is that the emulated DSP, running the dump code, hands back exactly its ROM, by the same path as on a real phone.
+  The first time, it found something: one word off. Next slide. This run is after the fix: zero difference.
+
+--- 5.4 — The dump, diffed ---
+SAY:
+  Two diffs. The first run: one word off, at 0x2cf7d, 13cc against 11cc. One bit, 0x0200.
+  Not the ROM, not the core: a shim of mine, on the host side, that sets a sync bit in the shared memory for TI's layer 1. The dump passed through that very word, and the shim wrote into it. On a real phone nobody writes there but the DSP.
+  Fixed this morning: the shim acts only on a traffic channel. Second run: zero difference, 6,917 lines of 6,917. And the calls still have their voice.
+  That is what a dump is for: it catches what you added.
+HIGHLIGHTED:
+  marked in amber: "13cc", "11cc", "differing: 1", "differing: 0"; all lines bright
+
+--- 5.5 — The verdict ---
 SAY:
   Look at the last line: VERDICT OK.
   One command: location update, two calls to the 600, the announcement coming out of the ROM's vocoder, and a 1 kHz tone into the microphone coming back through the echo.
@@ -170,14 +187,14 @@ SAY:
 HIGHLIGHTED:
   marked in amber: "VERDICT: OK"; log lines 5 bright, the rest greyed
 
---- 5.4 — What the ROM hands back ---
+--- 5.6 — What the ROM hands back ---
 SAY:
   Top: the counters, read in the memory the ROM shares with the firmware. 186 good control blocks, 14 failed CRC; 22 FACCH of 22; 3,800 speech blocks; the voice port at 8000, the 1 kHz tone. The ROM checks its own CRC.
   Bottom: c54x_exe samples the program counter. e980, a680, all inside TI's ROM. 250,787 instructions to the first IDLE, then about 23,400 per frame, and IDLE until the next frame interrupt. Same as on the chip.
 HIGHLIGHTED:
   marked in amber: "BSIC=7", "ok=186 ko=14", "ok=22 ko=0", "seen=3800 ko=0 bfi=144", "peak UL 8000", "e980:7%", "insn=250787"; all lines bright
 
---- 5.5 — ROM or host, step by step ---
+--- 5.7 — ROM or host, step by step ---
 SAY:
   Look at the last line: 14 ROM, 0 host.
   The bench's coverage step reads the run's journals and says, for each step of the signal processing, who did it.
@@ -186,7 +203,7 @@ SAY:
 HIGHLIGHTED:
   marked in amber: "14 ROM, 0 hote"; all lines bright
 
---- 5.6 — A5/1: what the ROM does ---
+--- 5.8 — A5/1: what the ROM does ---
 SAY:
   Is A5/1 a shortcut of mine? No: the ROM does not compute A5/1.
   It writes the key and the frame number to I/O ports, and reads sixteen words of key stream back. Downlink, it flips the sign of the soft bits. Uplink, it XORs the burst.
@@ -272,6 +289,7 @@ SAY:
   What the firmware expects, the ports, the layout, the timing, was traced on the TI ROM's inputs and outputs in the emulator. Not read from its code: no TI code is copied or translated.
   It is assembled by GNU binutils. The c54x-exe package rebuilds it from source and compares the bytes with the published checksum.
   Everything a phone needs for a voice call, at least on the bench.
+  And it went fast: with an AI, on this bench, from nothing to the call in under 48 days. The TI ROM was the oracle, the bench the judge: every change ran against the same scenario, and the bench said yes or no.
 
 --- 7.3 — The contract ---
 SAY:
@@ -300,7 +318,25 @@ SAY:
   A free ROM passes 30 of 31 on the bench. On the whole phone, a location update and a call: not shown yet.
   Proving that every block, always, goes through the TI ROM: still open. GPRS: not there. I prefer to tell you before you find it in the repo.
 
---- 7.7 — (statement) A MAME for mobile phones? ---
+--- 7.7 — Next ---
+SAY:
+  What comes next.
+  osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far.
+  GSM over LoRa: two benches, two phones. The signalling goes over IP; the voice goes over a LoRa radio, as raw GSM frames, coded by one phone's ROM vocoder and decoded by the other's. Nothing in the network touches the voice.
+  The same for SMS over ISM radio, and several benches linked into a small inter-operator network.
+  Magnetite, TI's own firmware, now camps on the emulated C139; the location update is next.
+  And the free ROM needs soft decisions.
+
+--- 7.8 — Who is it for ---
+SAY:
+  Who could use this.
+  Security researchers: a whole phone, baseband included, on a PC. You can stop the ARM under gdb, pause the DSP, read the keys. No radio licence, no shielded room.
+  Mobile networks on Osmocom: Africa Mobile Networks, AMN, runs its rural sites on Osmocom; community networks too. Here you test a phone and the network on a laptop before you climb the tower.
+  Railways: GSM-R is GSM. It stays on the tracks for years, until FRMCS replaces it. Old terminals, old basebands: someone has to keep them running.
+  Education: GSM from the burst to the call, every layer visible. I have taught classes of thirty: thirty phones, one PC each, no radio licence.
+  And preservation: which brings me to my wish.
+
+--- 7.9 — (statement) A MAME for mobile phones? ---
 SAY:
   What I would love: a preservation movement for phones, like MAME for arcade games.
   Old basebands are disappearing. Their ROMs are history.

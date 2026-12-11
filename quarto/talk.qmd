@@ -10,6 +10,7 @@ resources:            # what the render needs; RStudio's Publish button bundles 
   - demos/grgsm-iq/videos/grgsm-iq.mp4
   - demos/arm/videos/arm.mp4
   - demos/dsp-onoff/videos/dsp-onoff.mp4
+  - demos/dsp-dump/videos/dsp-dump.mp4
   - demos/toa23/videos/toa23.mp4
   - demos/uplink/videos/uplink.mp4
   - demos/screens/*.png
@@ -40,7 +41,7 @@ format:
 <!-- The demo videos are played from raw HTML (<video src=...>), which Quarto does not see as resources.
      These hidden links make it copy them into the output, so a server-side render (Posit Connect) serves them. -->
 ::: {style="display:none"}
-[arm.mp4](demos/arm/videos/arm.mp4) [boot.mp4](demos/demo1/videos/boot.mp4) [dsp-onoff.mp4](demos/dsp-onoff/videos/dsp-onoff.mp4) [grgsm-iq.mp4](demos/grgsm-iq/videos/grgsm-iq.mp4) [toa23.mp4](demos/toa23/videos/toa23.mp4) [uplink.mp4](demos/uplink/videos/uplink.mp4)
+[arm.mp4](demos/arm/videos/arm.mp4) [boot.mp4](demos/demo1/videos/boot.mp4) [dsp-onoff.mp4](demos/dsp-onoff/videos/dsp-onoff.mp4) [dsp-dump.mp4](demos/dsp-dump/videos/dsp-dump.mp4) [grgsm-iq.mp4](demos/grgsm-iq/videos/grgsm-iq.mp4) [toa23.mp4](demos/toa23/videos/toa23.mp4) [uplink.mp4](demos/uplink/videos/uplink.mp4)
 :::
 
 ::: {.notes}
@@ -368,7 +369,7 @@ The bench as installed from the PPA: the network, the phone in QEMU, its DSP on 
 
 ```{=html}
 <video class="demo-video" src="demos/dsp-onoff/videos/dsp-onoff.mp4" preload="auto" playsinline></video>
-<p class="src">demos/dsp-onoff/videos/dsp-onoff.mp4 · bench from the PPA, osmo-all pbx: qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001 · demos/ti/run.sh dsp-onoff (harvard.sh dsp, stop, go) · 2026-12-11</p>
+<p class="src">demos/dsp-onoff/videos/dsp-onoff.mp4 · bench from the PPA, osmo-all pbx: qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001, c54x_exe 0fb5ea3 · demos/ti/run.sh dsp-onoff (harvard.sh dsp, stop, go) · 2026-12-11</p>
 ```
 
 ::: {.notes}
@@ -382,12 +383,12 @@ The announcement comes out of the TI ROM's vocoder. The ARM waits for the DSP: t
 
 ## The pause, in the logs
 
-::: {.hl lines="1-3" mark="fn=6417|pc=a6a0"}
+::: {.hl lines="1-3" mark="fn=6529|pc=a6a0"}
 {{< include logs/dsp-pause.md >}}
 :::
 <p class="src">demos/dsp-onoff/logs/dspcon.log, son.raw · qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001 · demos/ti/run.sh dsp-onoff, lines selected by tools/excerpts.sh · 2026-12-11</p>
 
-- The DSP pauses at frame 6417, PC a6a0, in IDLE, and resumes at the same frame and PC
+- The DSP pauses at frame 6529, PC a6a0, in IDLE, and resumes at the same frame and PC
 - The sound, second by second: the voice, then silence while the DSP is off, then the voice again
 
 ::: {.notes}
@@ -423,6 +424,49 @@ Chapter four. It works. But how do I know the TI ROM does the work, and not my c
 ::: {.notes}
 Look at the phone's screen: BSIC 0/7, minus 63. The RSSI firmware sees the cell.
 The emulator runs the OsmocomBB firmwares: rssi, trx, layer1. SMS and calls.
+:::
+
+
+## Demo: the DSP dumps its own ROM {.demo}
+
+```{=html}
+<video class="demo-video" src="demos/dsp-dump/videos/dsp-dump.mp4" preload="auto" playsinline></video>
+<p class="src">demos/dsp-dump/videos/dsp-dump.mp4 · OsmocomBB compal_dsp_dump.highram.bin (github.com/bbaranoff/firmware f65f58a) on qosmocon + dspcon (c54x_exe 0fb5ea3, TI ROM 3606); reference: dsp-rom-3606-dump.txt, Pirelli DP-L10, FreeCalypso · SANS_RESEAU=1 demos/ti/run.sh dsp-dump · 2026-12-11</p>
+```
+
+::: {.notes}
+(let it play)
+OsmocomBB's DSP dump tool, unmodified, on the emulated phone. The ARM loads a small program into the DSP; the DSP, c54x_exe running TI's ROM, reads its program memory word by word and hands it back through the shared memory. The firmware prints it on its console. Without dspcon, there is no DSP: nothing answers, no dump.
+At the end, a diff against the dump taken from a real phone, a Pirelli DP-L10.
+Be clear about what it proves. The ROM files the emulator loads come from that very dump: that the ROM comes from silicon, we knew. What it proves is that the emulated DSP, running the dump code, hands back exactly its ROM, by the same path as on a real phone.
+The first time, it found something: one word off. Next slide. This run is after the fix: zero difference.
+:::
+
+
+## The dump, diffed {.dense}
+
+::: {.hl mark="13cc|11cc|differing: 1|differing: 0"}
+```{.log}
+$ diff emulated.txt reel.txt          # c54x_exe 4bee001, before the fix
+5628c5628
+< 2cf70 : 7650 0000 f847 cf9c f84d cf9c 6fda 0c5f f46f ec0f 1e82 8087 4487 13cc 0984 f300
+---
+> 2cf70 : 7650 0000 f847 cf9c f84d cf9c 6fda 0c5f f46f ec0f 1e82 8087 4487 11cc 0984 f300
+lines: 6917, differing: 1
+$ diff emulated.txt reel.txt          # c54x_exe 0fb5ea3, after the fix (the video)
+lines: 6917, differing: 0
+```
+:::
+<p class="src">demos/dsp-dump/logs/qosmocon.log (compal_dsp_dump) against dsp-rom-3606-dump.txt (Pirelli DP-L10, FreeCalypso), PDROM to PROM3; c54x_exe 4bee001 then 0fb5ea3 "montant: B_SYNC_TCH_DL only on a traffic channel" · SANS_RESEAU=1 demos/ti/run.sh dsp-dump · 2026-12-11</p>
+
+- The ROM files the emulator loads come from this very dump. What the diff proves: the emulated DSP, running the dump code, hands back exactly its ROM, by the same path as on a real phone
+- The first run: one word off, 11cc read as 13cc. Not the ROM, not the C54x core: a host shim of c54x_exe set bit 9 of `d_ctrl_tch` in the shared RAM for TI's layer 1, and the dump passed through that word. Fixed: the shim acts on a traffic channel only. Now 6,917 of 6,917 [PROVEN]{.tag}
+
+::: {.notes}
+Two diffs. The first run: one word off, at 0x2cf7d, 13cc against 11cc. One bit, 0x0200.
+Not the ROM, not the core: a shim of mine, on the host side, that sets a sync bit in the shared memory for TI's layer 1. The dump passed through that very word, and the shim wrote into it. On a real phone nobody writes there but the DSP.
+Fixed this morning: the shim acts only on a traffic channel. Second run: zero difference, 6,917 lines of 6,917. And the calls still have their voice.
+That is what a dump is for: it catches what you added.
 :::
 
 
@@ -692,12 +736,14 @@ Chapter six. Now that we know what TI's ROM does from the outside: can we write 
 - What the firmware expects was traced on the TI ROM's inputs and outputs, not read from its code
 - Assembled by GNU binutils (tic54x); the `c54x-exe` package rebuilds it and compares it with the published SHA-256
 - FB, SB, normal bursts, RACH, SDCCH, SACCH, FACCH, TCH/F speech both ways, A5/1 and A5/2, the FR vocoder
+- The bench made it possible: with an AI, from nothing to the call in under 48 days. The TI ROM as the oracle, the bench as the judge
 
 ::: {.notes}
 A free ROM for the Calypso DSP. C54x assembly, written from the GSM specifications and libgsm.
 What the firmware expects, the ports, the layout, the timing, was traced on the TI ROM's inputs and outputs in the emulator. Not read from its code: no TI code is copied or translated.
 It is assembled by GNU binutils. The c54x-exe package rebuilds it from source and compares the bytes with the published checksum.
 Everything a phone needs for a voice call, at least on the bench.
+And it went fast: with an AI, on this bench, from nothing to the call in under 48 days. The TI ROM was the oracle, the bench the judge: every change ran against the same scenario, and the bench said yes or no.
 :::
 
 
@@ -779,6 +825,42 @@ Where we are now. The phone's own firmware and TI's DSP ROM run unmodified on a 
 The magic 23 has a name again.
 A free ROM passes 30 of 31 on the bench. On the whole phone, a location update and a call: not shown yet.
 Proving that every block, always, goes through the TI ROM: still open. GPRS: not there. I prefer to tell you before you find it in the repo.
+:::
+
+
+## Next {.dense}
+
+- **osmo-gtk**, the bench in a window: the air as an I/Q constellation and an FFT, the network, the mobiles, the frames, the logs; the phone in its skin, keypad and screen (C115, C123, C139, C155, DP-L10, J100, K220); the chips of the phone; remote control and a presentation mode
+- **GSM over LoRa**: two benches, signalling over IP, the voice over a LoRa link at 868 MHz. Raw GSM speech frames, coded and decoded by the ROM vocoders of the two phones: no IP on the air, no codec in the network
+- **The SMS text over ISM radio** (433 / 868 / 915 MHz, 2.4 GHz), the rest over IP. Several benches linked over WireGuard: inter-operator calls and SMS
+- **Magnetite** (FreeCalypso, the TI firmware) on the emulated C139: it camps, the location update is next
+- **Soft decisions** in the free ROM; GPRS; more phones, more ROMs
+
+::: {.notes}
+What comes next.
+osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far.
+GSM over LoRa: two benches, two phones. The signalling goes over IP; the voice goes over a LoRa radio, as raw GSM frames, coded by one phone's ROM vocoder and decoded by the other's. Nothing in the network touches the voice.
+The same for SMS over ISM radio, and several benches linked into a small inter-operator network.
+Magnetite, TI's own firmware, now camps on the emulated C139; the location update is next.
+And the free ROM needs soft decisions.
+:::
+
+
+## Who is it for {.dense}
+
+- **Mobile security researchers**: a whole phone, baseband included, on a PC. gdb on the ARM, the DSP paused and read, A5/1 keys in the clear. No radio, no licence, no Faraday cage
+- **Mobile networks on Osmocom**: Africa Mobile Networks (AMN) runs rural sites on Osmocom; community networks elsewhere. Test phones, firmware and network changes on a laptop before the tower
+- **Railways**: GSM-R is GSM, and it stays on the tracks until FRMCS replaces it. Old terminals, old basebands, to keep running and to test
+- **Education**: GSM from the burst to the call, every layer visible, nothing to buy. A class of thirty, thirty phones, one PC each
+- **Preservation**: the ROMs of old phones are history. Dump them, run them
+
+::: {.notes}
+Who could use this.
+Security researchers: a whole phone, baseband included, on a PC. You can stop the ARM under gdb, pause the DSP, read the keys. No radio licence, no shielded room.
+Mobile networks on Osmocom: Africa Mobile Networks, AMN, runs its rural sites on Osmocom; community networks too. Here you test a phone and the network on a laptop before you climb the tower.
+Railways: GSM-R is GSM. It stays on the tracks for years, until FRMCS replaces it. Old terminals, old basebands: someone has to keep them running.
+Education: GSM from the burst to the call, every layer visible. I have taught classes of thirty: thirty phones, one PC each, no radio licence.
+And preservation: which brings me to my wish.
 :::
 
 
