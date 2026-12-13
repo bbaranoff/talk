@@ -366,7 +366,7 @@ SAY:
   Old basebands are disappearing. Their ROMs are history.
   If you have an old phone and a soldering iron, come and talk to me.
   (click)
-  MAME. QEMU. VirtualBox.
+  MAME. QEMU. VirtualBox…
   (click)
   And, proud to present: qosmo, and c54x_exe.
 

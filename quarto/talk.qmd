@@ -936,11 +936,11 @@ And preservation: which brings me to my wish.
 ### A MAME for mobile phones?
 
 ::: {.fragment}
-*MAME · QEMU · VirtualBox*
+*MAME · QEMU · VirtualBox …*
 :::
 
 ::: {.fragment}
-*… proud to present: qosmo · c54x_exe*
+*and proud to present: qosmo · c54x_exe*
 :::
 
 
@@ -949,7 +949,7 @@ What I would love: a preservation movement for phones, like MAME for arcade game
 Old basebands are disappearing. Their ROMs are history.
 If you have an old phone and a soldering iron, come and talk to me.
 (click)
-MAME. QEMU. VirtualBox.
+MAME. QEMU. VirtualBox…
 (click)
 And, proud to present: qosmo, and c54x_exe.
 :::
