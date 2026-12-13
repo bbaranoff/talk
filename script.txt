@@ -365,6 +365,10 @@ SAY:
   What I would love: a preservation movement for phones, like MAME for arcade games.
   Old basebands are disappearing. Their ROMs are history.
   If you have an old phone and a soldering iron, come and talk to me.
+  (click)
+  MAME. QEMU. VirtualBox.
+  (click)
+  And, proud to present: qosmo, and c54x_exe.
 
 --- 8.1 — Bonus: the uplink, hello 40c3 by voice ---
 SAY:
