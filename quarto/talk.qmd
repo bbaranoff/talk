@@ -11,7 +11,6 @@ resources:            # what the render needs; RStudio's Publish button bundles 
   - demos/arm/videos/arm.mp4
   - demos/dsp-onoff/videos/dsp-onoff.mp4
   - demos/dsp-dump/videos/dsp-dump.mp4
-  - demos/toa23/videos/toa23.mp4
   - demos/uplink/videos/uplink.mp4
   - demos/screens/*.png
 format:
@@ -666,6 +665,50 @@ The magic 23 is just the margin. Now the proof.
 :::
 
 
+## One command, cold {.dense}
+
+::: {.stamp}
+reproduce.sh · step 1 of 4 · the ROM dump
+:::
+
+::: {.hl lines="1,3-4,9-11" mark="preuves/tools/toa23/reproduce.sh|64/64 bits match"}
+{{< include logs/toa23-cold-rom.md >}}
+:::
+
+<p class="src">logs/toa23-toa.log (= demos/toa23/logs/toa.log), lines of step 1 · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh on a blank ubuntu:24.04 · demos/toa23/run.sh, tools/excerpts.sh · 2026-12-11</p>
+
+- One script, on a blank Ubuntu 24.04. Four steps. It fetches everything itself; nothing of mine is trusted
+- Step 1: the dump of TI's ROM, with its checksum. And a check that we read it right: its 64 correlator coefficients are the sync burst's training sequence of GSM 05.02, 64 bits of 64 [PROVEN]{.tag}
+
+::: {.notes}
+The proof is one command. It runs on a blank Ubuntu, and it fetches everything itself. Four steps.
+Step one: it downloads the dump of TI's ROM and prints its checksum.
+Then a sanity check. Inside the ROM there are 64 numbers the DSP uses to find the sync burst. Their signs must be the training sequence written in the GSM standard. 64 bits out of 64. We are reading the right ROM, the right way.
+:::
+
+
+## The ROM, disassembled {.dense}
+
+::: {.stamp}
+reproduce.sh · step 2 of 4 · objdump tic54x, binutils 2.21.1 (2011)
+:::
+
+::: {.hl lines="5,8-9" mark="#191|#151"}
+{{< include logs/toa23-cold-objdump.md >}}
+:::
+
+<p class="src">logs/toa23-toa.log, lines of step 2 · ROM 3606, PROM0 0xb21d and 0xb2b1 · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh, ubuntu:24.04 (cold) · 2026-12-11</p>
+
+- Step 2: it builds a disassembler from 2011, GNU objdump for the C54x, and reads the whole ROM: 28,665 lines
+- Two of them load a window size: 191 samples at 0xb21d, 151 at 0xb2b1 [PROVEN]{.tag}
+
+::: {.notes}
+Step two: it builds a disassembler. GNU objdump for the C54x, from 2011: not my tool.
+It disassembles the whole ROM, and two lines matter. At b21d the ROM loads 191. At b2b1 it loads 151. Two window sizes, hard-wired by TI.
+Keep these two numbers.
+:::
+
+
 ## The proof in the ROM {.dense}
 
 ::: {.stamp}
@@ -717,7 +760,7 @@ The FIXME's question had an answer all along. What got lost is the name, and the
 ## What the firmware does with it
 
 ::: {.stamp}
-2010-02-18 · fbe7b94c · sync.c · 2010-05-20 · cb71b972 · prim_fbsb.c
+reproduce.sh · step 3 of 4 · OsmocomBB, git blame · 2010-02-18 · fbe7b94c · 2010-05-20 · cb71b972
 :::
 
 ::: {.hl mark="add 75|+= 75|toa -= 23"}
@@ -731,9 +774,31 @@ The FIXME's question had an answer all along. What got lost is the name, and the
 - On the frequency-burst path, 23 is subtracted twice. Intended or not? A question for its author
 
 ::: {.notes}
-Two more lines, same logic.
+Step three: the script clones OsmocomBB and asks git who wrote what, and when. Two more lines, same logic.
 Plus 75: once synchronised, the phone listens to normal bursts, with a margin of 3 instead of 23. So it moves its reference to the centre of the smaller window: 75 quarter-bits.
 And one path subtracts 23 twice. That puts the first sync burst near the middle of its window. On purpose? Only the author can say.
+:::
+
+
+## Real phones, 2011 and 2024 {.dense}
+
+::: {.stamp}
+reproduce.sh · step 4 of 4 · baseband-devel · 2011-09-26 · 2024-10-02
+:::
+
+::: {.hl lines="2-3,7-8,12-13" mark="TOA=   29|qbits=24|TOA=   24|qbits=4"}
+{{< include logs/toa23-cold-phones.md >}}
+:::
+
+<p class="src">logs/toa23-toa.log, lines of step 4 · [1] Aegean Chou, 2011-09-26, DSP API 0x3606; [2] nish079858, 2024-10-02, Motorola C115 · baseband-devel archives, read by c54x_exe preuves/tools/toa23/reproduce.sh · 2026-12-11</p>
+
+- Step 4: two posts on the baseband-devel list, thirteen years apart. Real Calypso phones, their own console
+- 2011: the DSP says TOA 29, the firmware prints 24 quarter-bits. 29 − 23 = 6, times 4. 2024: TOA 24, it prints 4 [OBSERVED]{.tag}
+
+::: {.notes}
+Step four. Not my emulator: real phones. Two people posted their phone's console on the mailing list, one in 2011, one in 2024. The script downloads both posts and reads them.
+Look at the first one. The DSP says: time of arrival, 29. The firmware prints: 24 quarter-bits. 29 minus 23 is 6. Times four: 24.
+Thirteen years later, another phone: 24, minus 23, is 1. Times four: 4. The same 23, in silicon.
 :::
 
 
@@ -752,23 +817,34 @@ And one path subtracts 23 twice. That puts the first sync burst near the middle 
 - Where the first sync burst lands: predicted 27.25, observed 29, 29, 27, 27, 24, 26 [OBSERVED]{.tag}
 
 ::: {.notes}
-Not my emulator: real phones, logs posted on the mailing list in 2011 and 2024.
+And not two lines: all of them.
 Every line fits a margin of 23: twelve out of twelve. And where the code says the first sync burst should land, 27 and a quarter, real phones put it: 29, 27, 24, 26. Off by a quarter of a bit on average.
 Six samples: an observation, not a proof. But the silicon agrees.
 :::
 
 
-## Demo: the proof, cold {.demo}
+## The run, in six lines {.dense}
 
-```{=html}
-<video class="demo-video" src="demos/toa23/videos/toa23.mp4" preload="auto" playsinline></video>
-<p class="src">demos/toa23/videos/toa23.mp4 · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh, osmocom-bb 168b8c5f, ubuntu:24.04 (cold) · demos/toa23/run.sh · 2026-12-11</p>
-```
+::: {.stamp}
+reproduce.sh · its summary · exit status 0
+:::
+
+| The script prints | What it says | |
+|---|---|---|
+| `191 = 148 + 2*23 - 3   (ROM 0xb21d: stm #191,ar3)` | TI's ROM listens to a sync burst for 191 samples: the burst, and 23 on each side | [PROVEN]{.tag} |
+| `151 = 148 + 2*3  - 3   (ROM 0xb2b1: stm #151,ar3)` | To a normal burst for 151: there the margin is 3 | [PROVEN]{.tag} |
+| `qbits rule ((TOA-46) mod 1250)*4: 12/12` | Real phones, 2011 and 2024: every line fits a margin of 23 | [CONSISTENT]{.tag} |
+| `FB mode 1 = 3 mod 4: 10/10 ; FB mode 0 multiple of 48: 9/9` | Two more rules of the frequency burst: no exception | [CONSISTENT]{.tag} |
+| `first SB after FB sync: mean delta -0.25 bit (n=6)` | The first sync burst lands a quarter of a bit from where the code says | [OBSERVED]{.tag} |
+| `exit status 0` | One command, a blank Ubuntu 24.04, 36 seconds | |
+
+<p class="src">logs/toa23-summary.txt, demos/toa23/casts/toa23.cast (exit status, 35.8 s) · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh, osmocom-bb 168b8c5f, ubuntu:24.04 (cold) · demos/toa23/run.sh · 2026-12-11</p>
 
 ::: {.notes}
-(let it play, real time)
-Watch the end: exit status zero.
-One command, on a blank Ubuntu container. It fetches the ROM dump, builds a 2011 disassembler, clones OsmocomBB, reads the two mailing-list posts. 191 equals 148 plus 2 times 23 minus 3. 12 out of 12.
+And this is how the run ends: five lines, and an exit status.
+191 is 148, the burst, plus two times 23, minus 3. 151 is the same sum with a margin of 3. Both constants are in TI's ROM.
+Real phones: twelve lines out of twelve. Two more rules, no exception. And the first sync burst, a quarter of a bit from the prediction.
+Exit status zero. One command, a blank Ubuntu, thirty-six seconds.
 :::
 
 

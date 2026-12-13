@@ -93,6 +93,10 @@ $s-h1: 176px;        /* chapter titles */
 .reveal .slides section table th { color: $c-soft; font-weight: 400; text-align: left; border-bottom: 2px solid $c-teal; padding: 6px 48px 8px 0; }
 .reveal .slides section table td { color: $c-neutral; padding: 6px 48px 6px 0; border: 0; }
 .reveal .slides section table tr + tr td { border-top: 1px solid rgba($c-primary, 0.18); }
+.reveal .slides section.dense table { width: 100%; }
+.reveal .slides section.dense table td { font-size: 25px; padding-right: 32px; vertical-align: top; }
+.reveal .slides section.dense table td code { white-space: pre; font-size: 21px; }   /* a line of a log, quoted whole on one line */
+.reveal .slides section.dense table td:last-child, .reveal .slides section.dense table th:last-child { width: 1%; white-space: nowrap; padding-right: 0; }
 
 /* ---------- the three modes: one phone, three DSPs ---------- */
 .reveal .modes { display: flex; align-items: center; gap: 36px; margin-top: 48px; }

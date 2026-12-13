@@ -54,6 +54,31 @@ echo "extraits : logs/core-excerpt.md"
 grep -E '^tpu_window\.c:(38|39|40|43|44):' logs/toa23-toa.log | sed -E 's/\t+/ /g' | fence log > logs/toa23-tpu.md
 sed -n '3,5p' logs/toa23-summary.txt | fence log > logs/toa23-silicon.md
 echo "extraits : logs/toa23-fixme.md logs/toa23-tpu.md logs/toa23-silicon.md"
+# chapter 5, the cold run as slides (not its video): steps of reproduce.sh, each from the take's own log
+# (logs/toa23-toa.log = demos/toa23/logs/toa.log), tabs to spaces, long lines clipped; the command line is the cast's
+T=logs/toa23-toa.log
+{ printf '$ preuves/tools/toa23/reproduce.sh\n'
+  sed -n '1p' $T; grep -m1 '^## 1\. ' $T
+  grep -m1 -A1 '^\$ sha256sum dsp-rom-3606-dump.txt' $T; grep -m1 '^PROM0.bin:' $T
+  grep -m1 -E '^  b21d: ' $T; grep -m1 -E '^  b2b1: ' $T
+  grep -m1 -E '^  ETS 05.02 ' $T; grep -m1 -E '^  coeff < 0 ' $T; grep -m1 '64/64 bits match' $T
+} | sed -E 's/\t+/ /g' | clip | fence log > logs/toa23-cold-rom.md
+{ grep -m1 '^## 2\. ' $T; grep -m1 '^building objdump' $T; grep -m1 '^built ' $T
+  grep -m1 -A2 'objdump --version' $T; grep -m1 '^full disassembly' $T
+  grep -m1 -E '^ +b21d:.*stm' $T; grep -m1 -E '^ +b2b1:.*stm' $T
+} | sed -E 's/\t+/  /g' | clip | fence log > logs/toa23-cold-objdump.md
+# the real phones: the first frequency burst / sync burst pair of each post, as the phones printed them
+{ grep -m1 '^## 4\. ' $T; grep -E '^\[[12]\] https' $T
+  for h in hw1 hw2; do
+    awk -v h="  --- $h.html" '$0 == h {m = 1; print; next} /^  --- / {m = 0} m' $T \
+      | awk 'NR == 1 {print; next} /^  FB1 / {fb = $0; next} /^  =>FB / && fb != "" && !sb {q = $0; next} /^  SB1 / && fb != "" {sb = $0; next} /^  => SB / && sb != "" {print fb; print q; print sb; print; exit}'
+  done
+} | sed -E 's/\t+/ /g' | clip | fence log > logs/toa23-cold-phones.md
+for n in rom objdump phones; do [ "$(wc -l < logs/toa23-cold-$n.md)" -ge 9 ] || { echo "excerpts.sh: logs/toa23-cold-$n.md is short" >&2; exit 1; }; done
+grep -q 'exit status 0' demos/toa23/casts/toa23.cast || { echo "excerpts.sh: the toa23 cast does not end on exit status 0" >&2; exit 1; }
+# the table of « The run, in six lines » quotes the summary: each of its lines must be in talk.qmd as printed
+while IFS= read -r l; do grep -qF -- "$l" talk.qmd || { echo "excerpts.sh: talk.qmd does not quote the summary line: $l" >&2; exit 1; }; done < logs/toa23-summary.txt
+echo "extraits : logs/toa23-cold-rom.md logs/toa23-cold-objdump.md logs/toa23-cold-phones.md"
 # chapter 4: the verdict of the latest DSP-mode run (demos/dsp: run-dsp.sh + verif.sh in tmux), from its cast.
 # tmux wraps the lines at the pane width: the pieces are joined, not rewritten.
 python3 -I - demos/dsp/casts/dsp.cast <<'PY' | fence log > logs/fullrom-verdict.md

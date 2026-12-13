@@ -258,7 +258,23 @@ SAY:
   If the burst is exactly on time, it starts right after the margin: at 23. So the firmware subtracts 23, and zero means on time.
   The magic 23 is just the margin. Now the proof.
 
---- 6.5 — The proof in the ROM ---
+--- 6.5 — One command, cold ---
+SAY:
+  The proof is one command. It runs on a blank Ubuntu, and it fetches everything itself. Four steps.
+  Step one: it downloads the dump of TI's ROM and prints its checksum.
+  Then a sanity check. Inside the ROM there are 64 numbers the DSP uses to find the sync burst. Their signs must be the training sequence written in the GSM standard. 64 bits out of 64. We are reading the right ROM, the right way.
+HIGHLIGHTED:
+  marked in amber: "preuves/tools/toa23/reproduce.sh", "64/64 bits match"; log lines 1,3-4,9-11 bright, the rest greyed
+
+--- 6.6 — The ROM, disassembled ---
+SAY:
+  Step two: it builds a disassembler. GNU objdump for the C54x, from 2011: not my tool.
+  It disassembles the whole ROM, and two lines matter. At b21d the ROM loads 191. At b2b1 it loads 151. Two window sizes, hard-wired by TI.
+  Keep these two numbers.
+HIGHLIGHTED:
+  marked in amber: "#191", "#151"; log lines 5,8-9 bright, the rest greyed
+
+--- 6.7 — The proof in the ROM ---
 SAY:
   Look at the two sums. 23 plus 145 plus 23 is 191: that is the size of the sync-burst window, a constant inside TI's ROM. 3 plus 145 plus 3 is 151: the window for normal bursts.
   And OsmocomBB's own timing code, tpu_window.c, has the same two margins, 23 and 3.
@@ -266,7 +282,7 @@ SAY:
 HIGHLIGHTED:
   marked in amber: "= 191", "= 151", "23 * 4", "3 * 4"; all lines bright
 
---- 6.6 — TI wrote it down ---
+--- 6.8 — TI wrote it down ---
 SAY:
   Look at SB_MARGIN: 23, times 4 because TI counts in quarter-bits. TI wrote it down in 2003, in its own layer 1, which reached us through FreeCalypso.
   And in l1_cmplx.c, the same subtraction as OsmocomBB's, with its reason right above it: the 23 bit guard for the next SB receive window.
@@ -274,29 +290,38 @@ SAY:
 HIGHLIGHTED:
   marked in amber: "23L * 4L", "3L * 4L", "151 IQ samples", "23 bit guard for next SB receive window", "toa - (SB_MARGIN/4)"; all lines bright
 
---- 6.7 — What the firmware does with it ---
+--- 6.9 — What the firmware does with it ---
 SAY:
-  Two more lines, same logic.
+  Step three: the script clones OsmocomBB and asks git who wrote what, and when. Two more lines, same logic.
   Plus 75: once synchronised, the phone listens to normal bursts, with a margin of 3 instead of 23. So it moves its reference to the centre of the smaller window: 75 quarter-bits.
   And one path subtracts 23 twice. That puts the first sync burst near the middle of its window. On purpose? Only the author can say.
 HIGHLIGHTED:
   marked in amber: "add 75", "+= 75", "toa -= 23"; all lines bright
 
---- 6.8 — Real phones agree ---
+--- 6.10 — Real phones, 2011 and 2024 ---
 SAY:
-  Not my emulator: real phones, logs posted on the mailing list in 2011 and 2024.
+  Step four. Not my emulator: real phones. Two people posted their phone's console on the mailing list, one in 2011, one in 2024. The script downloads both posts and reads them.
+  Look at the first one. The DSP says: time of arrival, 29. The firmware prints: 24 quarter-bits. 29 minus 23 is 6. Times four: 24.
+  Thirteen years later, another phone: 24, minus 23, is 1. Times four: 4. The same 23, in silicon.
+HIGHLIGHTED:
+  marked in amber: "TOA=   29", "qbits=24", "TOA=   24", "qbits=4"; log lines 2-3,7-8,12-13 bright, the rest greyed
+
+--- 6.11 — Real phones agree ---
+SAY:
+  And not two lines: all of them.
   Every line fits a margin of 23: twelve out of twelve. And where the code says the first sync burst should land, 27 and a quarter, real phones put it: 29, 27, 24, 26. Off by a quarter of a bit on average.
   Six samples: an observation, not a proof. But the silicon agrees.
 HIGHLIGHTED:
   marked in amber: "-0.25 bit (n=6)"; log lines 3 bright, the rest greyed
 
---- 6.9 — Demo: the proof, cold ---
+--- 6.12 — The run, in six lines ---
 SAY:
-  (let it play, real time)
-  Watch the end: exit status zero.
-  One command, on a blank Ubuntu container. It fetches the ROM dump, builds a 2011 disassembler, clones OsmocomBB, reads the two mailing-list posts. 191 equals 148 plus 2 times 23 minus 3. 12 out of 12.
+  And this is how the run ends: five lines, and an exit status.
+  191 is 148, the burst, plus two times 23, minus 3. 151 is the same sum with a margin of 3. Both constants are in TI's ROM.
+  Real phones: twelve lines out of twelve. Two more rules, no exception. And the first sync burst, a quarter of a bit from the prediction.
+  Exit status zero. One command, a blank Ubuntu, thirty-six seconds.
 
---- 6.10 — Check it yourself ---
+--- 6.13 — Check it yourself ---
 SAY:
   One sentence to take home: the magic 23 is the SB window margin. TI hard-wired a 191-sample window, and 191 is 148 plus 2 times 23 minus 3.
   Why it was chosen in 2010, only the author can say. Don't trust me: run it.

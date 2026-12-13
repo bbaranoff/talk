@@ -1350,6 +1350,82 @@ logs/toa23-toa.log, git blame of layer1/prim_fbsb.c:333-334, 469-470 · osmocom-
           display:block!important;
       }</style></aside>
 </section>
+<section id="one-command-cold" class="slide level2 dense">
+<h2>One command, cold</h2>
+<div class="stamp">
+<p>reproduce.sh · step 1 of 4 · the ROM dump</p>
+</div>
+<div class="hl" data-lines="1,3-4,9-11" data-mark="preuves/tools/toa23/reproduce.sh|64/64 bits match">
+<pre class="log"><code>$ preuves/tools/toa23/reproduce.sh
+# magic 23 reproduction — 2026-12-11T08:46Z — Linux 7.0.0-44-generic x86_64
+## 1. ROM dump -&gt; PROM0.bin
+$ sha256sum dsp-rom-3606-dump.txt
+e35798f50fd0a29aa61cd53e417c010d7f172582c7bc055211daab8af1e05470  dsp-rom-3606-dump.txt
+PROM0.bin: 28672 words (0x7000-0xdfff)
+  b21d: 7713 00bf
+  b2b1: 7713 0097
+  ETS 05.02      1011100101100010000001000000111100101101010001010111011000011011
+  coeff &lt; 0      1011100101100010000001000000111100101101010001010111011000011011
+  64/64 bits match</code></pre>
+</div>
+<p class="src">
+logs/toa23-toa.log (= demos/toa23/logs/toa.log), lines of step 1 · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh on a blank ubuntu:24.04 · demos/toa23/run.sh, tools/excerpts.sh · 2026-12-11
+</p>
+<ul>
+<li>One script, on a blank Ubuntu 24.04. Four steps. It fetches everything itself; nothing of mine is trusted</li>
+<li>Step 1: the dump of TI’s ROM, with its checksum. And a check that we read it right: its 64 correlator coefficients are the sync burst’s training sequence of GSM 05.02, 64 bits of 64 <span class="tag">PROVEN</span></li>
+</ul>
+<aside class="notes">
+<p>The proof is one command. It runs on a blank Ubuntu, and it fetches everything itself. Four steps. Step one: it downloads the dump of TI’s ROM and prints its checksum. Then a sanity check. Inside the ROM there are 64 numbers the DSP uses to find the sync burst. Their signs must be the training sequence written in the GSM standard. 64 bits out of 64. We are reading the right ROM, the right way.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-rom-disassembled" class="slide level2 dense">
+<h2>The ROM, disassembled</h2>
+<div class="stamp">
+<p>reproduce.sh · step 2 of 4 · objdump tic54x, binutils 2.21.1 (2011)</p>
+</div>
+<div class="hl" data-lines="5,8-9" data-mark="#191|#151">
+<pre class="log"><code>## 2. objdump tic54x (binutils 2.21.1)
+building objdump for tic54x-coff (a few minutes)
+built build-tic54x/binutils/objdump
+$ build-tic54x/binutils/objdump --version
+GNU objdump (GNU Binutils) 2.21.1
+Copyright 2011 Free Software Foundation, Inc.
+full disassembly: PROM0.dis (28665 lines)
+    b21d:  7713   stm    #191,ar3
+    b2b1:  7713   stm    #151,ar3</code></pre>
+</div>
+<p class="src">
+logs/toa23-toa.log, lines of step 2 · ROM 3606, PROM0 0xb21d and 0xb2b1 · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh, ubuntu:24.04 (cold) · 2026-12-11
+</p>
+<ul>
+<li>Step 2: it builds a disassembler from 2011, GNU objdump for the C54x, and reads the whole ROM: 28,665 lines</li>
+<li>Two of them load a window size: 191 samples at 0xb21d, 151 at 0xb2b1 <span class="tag">PROVEN</span></li>
+</ul>
+<aside class="notes">
+<p>Step two: it builds a disassembler. GNU objdump for the C54x, from 2011: not my tool. It disassembles the whole ROM, and two lines matter. At b21d the ROM loads 191. At b2b1 it loads 151. Two window sizes, hard-wired by TI. Keep these two numbers.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="the-proof-in-the-rom" class="slide level2 dense">
 <h2>The proof in the ROM</h2>
 <div class="stamp">
@@ -1429,7 +1505,7 @@ src/cs/layer1/include/l1_time.h, src/cs/layer1/cfile/l1_cmplx.c · fc-magnetite 
 <section id="what-the-firmware-does-with-it" class="slide level2">
 <h2>What the firmware does with it</h2>
 <div class="stamp">
-<p>2010-02-18 · fbe7b94c · sync.c · 2010-05-20 · cb71b972 · prim_fbsb.c</p>
+<p>reproduce.sh · step 3 of 4 · OsmocomBB, git blame · 2010-02-18 · fbe7b94c · 2010-05-20 · cb71b972</p>
 </div>
 <div class="hl" data-mark="add 75|+= 75|toa -= 23">
 <pre class="log"><code>sync.c:119:  * is within 0...8. We have to add 75 to get an SB TOA of 4. */
@@ -1448,7 +1524,48 @@ layer1/prim_fbsb.c:334, 470 · osmocom-bb 168b8c5f, blame cb71b972, 8978ec57 · 
 <li>On the frequency-burst path, 23 is subtracted twice. Intended or not? A question for its author</li>
 </ul>
 <aside class="notes">
-<p>Two more lines, same logic. Plus 75: once synchronised, the phone listens to normal bursts, with a margin of 3 instead of 23. So it moves its reference to the centre of the smaller window: 75 quarter-bits. And one path subtracts 23 twice. That puts the first sync burst near the middle of its window. On purpose? Only the author can say.</p>
+<p>Step three: the script clones OsmocomBB and asks git who wrote what, and when. Two more lines, same logic. Plus 75: once synchronised, the phone listens to normal bursts, with a margin of 3 instead of 23. So it moves its reference to the centre of the smaller window: 75 quarter-bits. And one path subtracts 23 twice. That puts the first sync burst near the middle of its window. On purpose? Only the author can say.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="real-phones-2011-and-2024" class="slide level2 dense">
+<h2>Real phones, 2011 and 2024</h2>
+<div class="stamp">
+<p>reproduce.sh · step 4 of 4 · baseband-devel · 2011-09-26 · 2024-10-02</p>
+</div>
+<div class="hl" data-lines="2-3,7-8,12-13" data-mark="TOA=   29|qbits=24|TOA=   24|qbits=4">
+<pre class="log"><code>## 4. hardware logs, parsed from the list archives
+[1] https://lists.osmocom.org/pipermail/baseband-devel/2011-September/002526.html
+[2] https://www.mail-archive.com/baseband-devel@lists.osmocom.org/msg01046.html
+  --- hw1.html
+  FB1 (21:8): TOA= 9651
+  =&gt;FB @ FNR 20 fn_offset=20 qbits=3420
+  SB1 (46:1): TOA=   29
+  =&gt; SB 0x00c12184: BSIC=33 fn=89118(67/16/21) qbits=24
+  --- hw2.html
+  FB1 (192475:9): TOA=10007
+  =&gt;FB @ FNR 192473 fn_offset=192473 qbits=4844
+  SB1 (384952:1): TOA=   24
+  =&gt; SB 0x019c4808: BSIC=2 fn=192485(145/ 7/11) qbits=4</code></pre>
+</div>
+<p class="src">
+logs/toa23-toa.log, lines of step 4 · [1] Aegean Chou, 2011-09-26, DSP API 0x3606; [2] nish079858, 2024-10-02, Motorola C115 · baseband-devel archives, read by c54x_exe preuves/tools/toa23/reproduce.sh · 2026-12-11
+</p>
+<ul>
+<li>Step 4: two posts on the baseband-devel list, thirteen years apart. Real Calypso phones, their own console</li>
+<li>2011: the DSP says TOA 29, the firmware prints 24 quarter-bits. 29 − 23 = 6, times 4. 2024: TOA 24, it prints 4 <span class="tag">OBSERVED</span></li>
+</ul>
+<aside class="notes">
+<p>Step four. Not my emulator: real phones. Two people posted their phone’s console on the mailing list, one in 2011, one in 2024. The script downloads both posts and reads them. Look at the first one. The DSP says: time of arrival, 29. The firmware prints: 24 quarter-bits. 29 minus 23 is 6. Times four: 24. Thirteen years later, another phone: 24, minus 23, is 1. Times four: 4. The same 23, in silicon.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1479,7 +1596,7 @@ logs/toa23-summary.txt · baseband-devel posts, osmocom-bb 168b8c5f · c54x_exe 
 <li>Where the first sync burst lands: predicted 27.25, observed 29, 29, 27, 27, 24, 26 <span class="tag">OBSERVED</span></li>
 </ul>
 <aside class="notes">
-<p>Not my emulator: real phones, logs posted on the mailing list in 2011 and 2024. Every line fits a margin of 23: twelve out of twelve. And where the code says the first sync burst should land, 27 and a quarter, real phones put it: 29, 27, 24, 26. Off by a quarter of a bit on average. Six samples: an observation, not a proof. But the silicon agrees.</p>
+<p>And not two lines: all of them. Every line fits a margin of 23: twelve out of twelve. And where the code says the first sync burst should land, 27 and a quarter, real phones put it: 29, 27, 24, 26. Off by a quarter of a bit on average. Six samples: an observation, not a proof. But the silicon agrees.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1492,12 +1609,62 @@ logs/toa23-summary.txt · baseband-devel posts, osmocom-bb 168b8c5f · c54x_exe 
           display:block!important;
       }</style></aside>
 </section>
-<section id="demo-the-proof-cold" class="slide level2 demo">
-<h2>Demo: the proof, cold</h2>
-<video class="demo-video" src="demos/toa23/videos/toa23.mp4" preload="auto" playsinline=""></video>
-<p class="src">demos/toa23/videos/toa23.mp4 · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh, osmocom-bb 168b8c5f, ubuntu:24.04 (cold) · demos/toa23/run.sh · 2026-12-11</p>
+<section id="the-run-in-six-lines" class="slide level2 dense">
+<h2>The run, in six lines</h2>
+<div class="stamp">
+<p>reproduce.sh · its summary · exit status 0</p>
+</div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>The script prints</th>
+<th>What it says</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>191 = 148 + 2*23 - 3   (ROM 0xb21d: stm #191,ar3)</code></td>
+<td>TI’s ROM listens to a sync burst for 191 samples: the burst, and 23 on each side</td>
+<td><span class="tag">PROVEN</span></td>
+</tr>
+<tr class="even">
+<td><code>151 = 148 + 2*3  - 3   (ROM 0xb2b1: stm #151,ar3)</code></td>
+<td>To a normal burst for 151: there the margin is 3</td>
+<td><span class="tag">PROVEN</span></td>
+</tr>
+<tr class="odd">
+<td><code>qbits rule ((TOA-46) mod 1250)*4: 12/12</code></td>
+<td>Real phones, 2011 and 2024: every line fits a margin of 23</td>
+<td><span class="tag">CONSISTENT</span></td>
+</tr>
+<tr class="even">
+<td><code>FB mode 1 = 3 mod 4: 10/10 ; FB mode 0 multiple of 48: 9/9</code></td>
+<td>Two more rules of the frequency burst: no exception</td>
+<td><span class="tag">CONSISTENT</span></td>
+</tr>
+<tr class="odd">
+<td><code>first SB after FB sync: mean delta -0.25 bit (n=6)</code></td>
+<td>The first sync burst lands a quarter of a bit from where the code says</td>
+<td><span class="tag">OBSERVED</span></td>
+</tr>
+<tr class="even">
+<td><code>exit status 0</code></td>
+<td>One command, a blank Ubuntu 24.04, 36 seconds</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p class="src">
+logs/toa23-summary.txt, demos/toa23/casts/toa23.cast (exit status, 35.8 s) · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh, osmocom-bb 168b8c5f, ubuntu:24.04 (cold) · demos/toa23/run.sh · 2026-12-11
+</p>
 <aside class="notes">
-<p>(let it play, real time) Watch the end: exit status zero. One command, on a blank Ubuntu container. It fetches the ROM dump, builds a 2011 disassembler, clones OsmocomBB, reads the two mailing-list posts. 191 equals 148 plus 2 times 23 minus 3. 12 out of 12.</p>
+<p>And this is how the run ends: five lines, and an exit status. 191 is 148, the burst, plus two times 23, minus 3. 151 is the same sum with a margin of 3. Both constants are in TI’s ROM. Real phones: twelve lines out of twelve. Two more rules, no exception. And the first sync burst, a quarter of a bit from the prediction. Exit status zero. One command, a blank Ubuntu, thirty-six seconds.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1516,8 +1683,8 @@ logs/toa23-summary.txt · baseband-devel posts, osmocom-bb 168b8c5f · c54x_exe 
 <p><em>The magic 23 is the SB window margin: TI hard-wired a 191-sample window in the DSP ROM, and 191 = 148 + 2·23 − 3.</em></p>
 </blockquote>
 <div class="hl" data-lines="2" data-mark="preuves/tools/toa23/reproduce.sh">
-<div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
-<span id="cb19-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">preuves/tools/toa23/reproduce.sh</span>     <span class="co"># → preuves/tools/toa23/work/toa.log</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
+<span id="cb22-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">preuves/tools/toa23/reproduce.sh</span>     <span class="co"># → preuves/tools/toa23/work/toa.log</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ul>
 <li>The argument, signed: <code>preuves/proof_toa_23.md</code>. References on one page: <code>preuves/tools/toa23/REFERENCES.md</code></li>
@@ -1879,21 +2046,21 @@ entering interrupt loop</code></pre>
 
 <section id="do-it-yourself" class="title-slide slide level1 flat smaller center">
 <h1>Do it yourself</h1>
-<div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the bench, from the PPA (Ubuntu 24.04): Osmocom network, bridge, the DSP, QEMU, the phone</span></span>
-<span id="cb28-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> curl <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> add-apt-repository <span class="at">-y</span> ppa:pl4ystore/ppa</span>
-<span id="cb28-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-banc-repo</span>
-<span id="cb28-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-all   <span class="co"># osmo-dsp: without gr-gsm; osmo-grgsm: gr-gsm mode</span></span>
-<span id="cb28-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dspcon <span class="at">--dl-rom-web</span>                          <span class="co"># once, TI mode: the DSP ROM from FreeCalypso, in no package</span></span>
-<span id="cb28-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> qosmocon <span class="at">--dl-l1-web</span>                         <span class="co"># once: the layer 1 firmware</span></span>
-<span id="cb28-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all tmux                                <span class="co"># everything, one tmux session</span></span>
-<span id="cb28-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">telnet</span> 127.0.0.1 4247                             <span class="co"># the phone: enable, call 1 600</span></span>
-<span id="cb28-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">dspcon</span> <span class="at">-r</span> /opt/GSM/c54x_exe/rom-libre/images      <span class="co"># free mode: the free ROM, shipped in c54x-exe (whole phone: open)</span></span>
-<span id="cb28-10"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># boot: virt_calypso, the Calypso machine in QEMU (chapter 1)</span></span>
-<span id="cb28-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/qemu/qemu ~/qemu <span class="kw">&amp;&amp;</span> <span class="fu">git</span> <span class="at">-C</span> ~/qemu checkout f71afb409a87</span>
-<span id="cb28-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/virt_calypso <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> virt_calypso <span class="kw">&amp;&amp;</span> <span class="ex">./install.sh</span> ~/qemu <span class="kw">&amp;&amp;</span> <span class="ex">./boot.sh</span></span>
-<span id="cb28-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the magic 23, cold; the free ROM's vocoder against libgsm</span></span>
-<span id="cb28-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="ex">c54x_exe/preuves/tools/toa23/reproduce.sh</span></span>
-<span id="cb28-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="va">OSMOBB</span><span class="op">=&lt;</span>osmocom-bb <span class="ex">firmware</span> tree<span class="op">&gt;</span> QOSMO=<span class="op">&lt;</span>qosmo tree<span class="op">&gt;</span> c54x_exe/tests/vocodeur.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the bench, from the PPA (Ubuntu 24.04): Osmocom network, bridge, the DSP, QEMU, the phone</span></span>
+<span id="cb31-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> curl <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> add-apt-repository <span class="at">-y</span> ppa:pl4ystore/ppa</span>
+<span id="cb31-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-banc-repo</span>
+<span id="cb31-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-all   <span class="co"># osmo-dsp: without gr-gsm; osmo-grgsm: gr-gsm mode</span></span>
+<span id="cb31-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dspcon <span class="at">--dl-rom-web</span>                          <span class="co"># once, TI mode: the DSP ROM from FreeCalypso, in no package</span></span>
+<span id="cb31-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> qosmocon <span class="at">--dl-l1-web</span>                         <span class="co"># once: the layer 1 firmware</span></span>
+<span id="cb31-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all tmux                                <span class="co"># everything, one tmux session</span></span>
+<span id="cb31-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">telnet</span> 127.0.0.1 4247                             <span class="co"># the phone: enable, call 1 600</span></span>
+<span id="cb31-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">dspcon</span> <span class="at">-r</span> /opt/GSM/c54x_exe/rom-libre/images      <span class="co"># free mode: the free ROM, shipped in c54x-exe (whole phone: open)</span></span>
+<span id="cb31-10"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># boot: virt_calypso, the Calypso machine in QEMU (chapter 1)</span></span>
+<span id="cb31-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/qemu/qemu ~/qemu <span class="kw">&amp;&amp;</span> <span class="fu">git</span> <span class="at">-C</span> ~/qemu checkout f71afb409a87</span>
+<span id="cb31-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/virt_calypso <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> virt_calypso <span class="kw">&amp;&amp;</span> <span class="ex">./install.sh</span> ~/qemu <span class="kw">&amp;&amp;</span> <span class="ex">./boot.sh</span></span>
+<span id="cb31-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the magic 23, cold; the free ROM's vocoder against libgsm</span></span>
+<span id="cb31-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="ex">c54x_exe/preuves/tools/toa23/reproduce.sh</span></span>
+<span id="cb31-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="va">OSMOBB</span><span class="op">=&lt;</span>osmocom-bb <span class="ex">firmware</span> tree<span class="op">&gt;</span> QOSMO=<span class="op">&lt;</span>qosmo tree<span class="op">&gt;</span> c54x_exe/tests/vocodeur.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Everything is public. Rebuild it. Break it. Tell me.</p>
 <aside class="notes">
 <p>(nothing to say: on screen during the Q&amp;A, so people have time to read and copy the commands)</p>
@@ -1912,15 +2079,15 @@ entering interrupt loop</code></pre>
 
 <section id="want-to-create-my-talk" class="title-slide slide level1 flat smaller center">
 <h1>Want to create my talk?</h1>
-<div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the deck, its demos (a submodule: the takes, their logs, their videos), its script</span></span>
-<span id="cb29-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--recurse-submodules</span> https://github.com/bbaranoff/talk <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> talk/quarto</span>
-<span id="cb29-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render talk.qmd                  <span class="co"># talk.html: this deck (Quarto 1.5)</span></span>
-<span id="cb29-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> tools/script.py              <span class="co"># ../script.txt: the talk as spoken, read from the notes</span></span>
-<span id="cb29-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">tools/excerpts.sh</span>                       <span class="co"># logs/*.md: every log on the slides, cut from the takes' logs</span></span>
-<span id="cb29-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)</span></span>
-<span id="cb29-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> demos <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> ./ti/run.sh arm        <span class="co"># one take: arm, dsp-onoff, dsp-dump (SANS_RESEAU=1)</span></span>
-<span id="cb29-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all.sh                      <span class="co"># all of them, then the MP4s, the logs, the slides, the deck video</span></span>
-<span id="cb29-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all-blank.sh                <span class="co"># the same in a blank ubuntu:24.04 container: only Docker needed</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the deck, its demos (a submodule: the takes, their logs, their videos), its script</span></span>
+<span id="cb32-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--recurse-submodules</span> https://github.com/bbaranoff/talk <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> talk/quarto</span>
+<span id="cb32-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render talk.qmd                  <span class="co"># talk.html: this deck (Quarto 1.5)</span></span>
+<span id="cb32-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> tools/script.py              <span class="co"># ../script.txt: the talk as spoken, read from the notes</span></span>
+<span id="cb32-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">tools/excerpts.sh</span>                       <span class="co"># logs/*.md: every log on the slides, cut from the takes' logs</span></span>
+<span id="cb32-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)</span></span>
+<span id="cb32-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> demos <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> ./ti/run.sh arm        <span class="co"># one take: arm, dsp-onoff, dsp-dump (SANS_RESEAU=1)</span></span>
+<span id="cb32-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all.sh                      <span class="co"># all of them, then the MP4s, the logs, the slides, the deck video</span></span>
+<span id="cb32-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all-blank.sh                <span class="co"># the same in a blank ubuntu:24.04 container: only Docker needed</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Every line on these slides comes from a take: change the bench, record again, the deck follows.</p>
 <aside class="notes">
 <p>(on screen after Do it yourself, during the questions: how this very deck is made, and remade)</p>

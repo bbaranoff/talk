@@ -1,0 +1,13 @@
+```{.log}
+$ preuves/tools/toa23/reproduce.sh
+# magic 23 reproduction — 2026-12-11T08:46Z — Linux 7.0.0-44-generic x86_64
+## 1. ROM dump -> PROM0.bin
+$ sha256sum dsp-rom-3606-dump.txt
+e35798f50fd0a29aa61cd53e417c010d7f172582c7bc055211daab8af1e05470  dsp-rom-3606-dump.txt
+PROM0.bin: 28672 words (0x7000-0xdfff)
+  b21d: 7713 00bf
+  b2b1: 7713 0097
+  ETS 05.02      1011100101100010000001000000111100101101010001010111011000011011
+  coeff < 0      1011100101100010000001000000111100101101010001010111011000011011
+  64/64 bits match
+```
