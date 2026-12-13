@@ -39,7 +39,7 @@ SAY:
   Ten months, from the git history. Three thousand five hundred commits on GitHub in a year; half of them change fewer than 80 lines. February: a Calypso machine in QEMU, and OsmocomBB boots on it.
   Spring: the DSP's shared memory and a radio link. June: the shunt, gr-gsm doing the DSP's job. July: the C54x core, written since April, starts to breathe inside QEMU. End of August: the shunt does a location update, SMS and a call.
   September: the phone and the DSP split into two programs, qosmo and c54x_exe. On the 20th, TI's own ROM finds the cell; two days later, a location update.
-  October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, and a free ROM.
+  October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, a free ROM, and TI's own firmware registers on the network.
 
 --- 1.7 — One phone, three DSPs ---
 SAY:
