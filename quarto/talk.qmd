@@ -133,10 +133,12 @@ Emulating the ARM is the easy half. The DSP is the hard half. This talk is about
   <div class="ev ppa"><b>06 Dec</b><code>interface · osmo-ppa</code><span>One PPA: apt install osmo-all</span></div>
   <div class="ev libre"><b>09 Dec</b><code>c54x_exe</code><span>A free ROM: 30 of 31 on the bench</span></div>
 </div>
+<p style="font-size:28px;color:#ffbc40;margin:30px 0 0 0">3,509 commits on GitHub in one year; half of them change fewer than 80 lines.</p>
+<p class="src">109 repositories · gh api graphql: default branches, my own commits only (both author names), merges left out · 2025-12-13 to 2026-12-12</p>
 ```
 
 ::: {.notes}
-Ten months, from the git history. February: a Calypso machine in QEMU, and OsmocomBB boots on it.
+Ten months, from the git history. Three thousand five hundred commits on GitHub in a year; half of them change fewer than 80 lines. February: a Calypso machine in QEMU, and OsmocomBB boots on it.
 Spring: the DSP's shared memory and a radio link. June: the shunt, gr-gsm doing the DSP's job. July: the C54x core, written since April, starts to breathe inside QEMU. End of August: the shunt does a location update, SMS and a call.
 September: the phone and the DSP split into two programs, qosmo and c54x_exe. On the 20th, TI's own ROM finds the cell; two days later, a location update.
 October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, and a free ROM.
@@ -433,6 +435,30 @@ Chapter four. It works. But how do I know the TI ROM does the work, and not my c
 ::: {.notes}
 Look at the phone's screen: BSIC 0/7, minus 63. The RSSI firmware sees the cell.
 The emulator runs the OsmocomBB firmwares: rssi, trx, layer1. SMS and calls.
+:::
+
+
+## TI's own firmware
+
+```{=html}
+<div style="display:flex;gap:80px;align-items:flex-start;width:1380px">
+  <div style="flex:1">
+    <ul>
+      <li>FreeCalypso Magnetite: TI's TCS211 stack and user interface, built for the Motorola C139</li>
+      <li>It boots from its flash image, reads its SIM, finds the cell and registers: location update accepted</li>
+      <li>One more phone on the bench, beside the OsmocomBB one. Its DSP: the same TI ROM</li>
+    </ul>
+    <p style="font-size:28px;color:#ffbc40;margin-top:40px">The C139's idle screen once registered: PLMN 001 01 and the signal bars. IMSI 001010001000002, a TMSI from the MSC. The network answers its first RACH 12 s after the start.</p>
+  </div>
+  <div style="flex:none;width:300px"><div class="hl-img" data-boxes="20,23.2,62,5.2" data-what="the line 00101 and the signal bars on the phone screen"><img src="demos/screens/magnetite.png" alt="FreeCalypso Magnetite registered on the bench network, on the emulated C139" style="height:660px;width:auto;margin:0"></div>
+  <p class="src">demos/screens/magnetite.png · FreeCalypso Magnetite c139 (hybrid-ui-vo), bbaranoff/firmware f65f58a, TI ROM 3606 on c54x-exe · interface instance 2 dspcon, qosmocon -n -cpu ti925t -drive if=pflash,file=c139-flash.img; osmo-gtk c123 --modele c139 (demos/screens/c123.sh magnetite; demos/screens/logs/magnetite-reseau.log) · 2026-12-13</p></div>
+</div>
+```
+
+::: {.notes}
+And TI's own firmware. Magnetite, from FreeCalypso: the original stack and its user interface, on the emulated C139.
+It boots, reads its SIM, finds the cell, and registers. Look at the screen: zero zero one zero one, and the signal bars. The network answers its first request twelve seconds after the start.
+The call with its voice is next.
 :::
 
 
@@ -777,14 +803,14 @@ Chapter six. Now that we know what TI's ROM does from the outside: can we write 
 - What the firmware expects was traced on the TI ROM's inputs and outputs, not read from its code
 - Assembled by GNU binutils (tic54x); the `c54x-exe` package rebuilds it and compares it with the published SHA-256
 - FB, SB, normal bursts, RACH, SDCCH, SACCH, FACCH, TCH/F speech both ways, A5/1 and A5/2, the FR vocoder
-- The bench made it possible: with an AI, from nothing to the call in under 48 days. The TI ROM as the oracle, the bench as the judge
+- The bench made it possible: with an AI, from nothing to the call in under 48 hours. The TI ROM as the oracle, the bench as the judge
 
 ::: {.notes}
 A free ROM for the Calypso DSP. C54x assembly, written from the GSM specifications and libgsm.
 What the firmware expects, the ports, the layout, the timing, was traced on the TI ROM's inputs and outputs in the emulator. Not read from its code: no TI code is copied or translated.
 It is assembled by GNU binutils. The c54x-exe package rebuilds it from source and compares the bytes with the published checksum.
 Everything a phone needs for a voice call, at least on the bench.
-And it went fast: with an AI, on this bench, from nothing to the call in under 48 days. The TI ROM was the oracle, the bench the judge: every change ran against the same scenario, and the bench said yes or no.
+And it went fast: with an AI, on this bench, from nothing to the call in under 48 hours. The TI ROM was the oracle, the bench the judge: every change ran against the same scenario, and the bench said yes or no.
 :::
 
 
@@ -874,7 +900,7 @@ Proving that every block, always, goes through the TI ROM: still open. GPRS: not
 - **osmo-gtk**, the bench in a window: the air as an I/Q constellation and an FFT, the network, the mobiles, the frames, the logs; the phone in its skin, keypad and screen (C115, C123, C139, C155, DP-L10, J100, K220); the chips of the phone; remote control and a presentation mode
 - **GSM over LoRa**: two benches, signalling over IP, the voice over a LoRa link at 868 MHz. Raw GSM speech frames, coded and decoded by the ROM vocoders of the two phones: no IP on the air, no codec in the network
 - **The SMS text over ISM radio** (433 / 868 / 915 MHz, 2.4 GHz), the rest over IP. Several benches linked over WireGuard: inter-operator calls and SMS
-- **Magnetite** (FreeCalypso, the TI firmware) on the emulated C139: it camps, the location update is next
+- **Magnetite** (FreeCalypso, the TI firmware) on the emulated C139: it registers; the call with its voice is next
 - **Soft decisions** in the free ROM; GPRS; more phones, more ROMs
 
 ::: {.notes}
@@ -882,7 +908,7 @@ What comes next.
 osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far.
 GSM over LoRa: two benches, two phones. The signalling goes over IP; the voice goes over a LoRa radio, as raw GSM frames, coded by one phone's ROM vocoder and decoded by the other's. Nothing in the network touches the voice.
 The same for SMS over ISM radio, and several benches linked into a small inter-operator network.
-Magnetite, TI's own firmware, now camps on the emulated C139; the location update is next.
+Magnetite, TI's own firmware, now registers on the emulated C139; the call with its voice is next.
 And the free ROM needs soft decisions.
 :::
 
