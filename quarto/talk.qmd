@@ -33,7 +33,6 @@ format:
       - includes/autoadvance.html
       - includes/demofade.html
       - includes/hl.html
-      - includes/cookies.html
 ---
 
 

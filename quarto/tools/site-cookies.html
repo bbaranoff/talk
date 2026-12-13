@@ -1,7 +1,7 @@
-<!-- includes/cookies.html: the cookie banner of the deck as published (c54x.org). The site sets no cookie
-     (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so. « OK » is kept in
-     localStorage, which is not a cookie either. Not shown from a file or from localhost: nothing on stage.
-     ?cookies=1 shows it anywhere, to look at it. -->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>; the deck as rendered here (talk.qmd, talk.html) does not have it.
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either. -->
 <style>
 #c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
   padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
@@ -17,10 +17,9 @@
 </div>
 <script>
 (function () {
-  var b = document.getElementById('c3-cookies'), force = /[?&]cookies=1\b/.test(location.search), vu = false;
+  var b = document.getElementById('c3-cookies'), vu = false;
   try { vu = localStorage.getItem('c3-cookies') === 'ok'; } catch (e) {}
-  var local = location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.host);
-  if (!force && (vu || local)) return;
+  if (vu) return;
   b.classList.add('on');
   b.querySelector('button').addEventListener('click', function () {
     try { localStorage.setItem('c3-cookies', 'ok'); } catch (e) {}
