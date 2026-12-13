@@ -119,18 +119,20 @@ Emulating the ARM is the easy half. The DSP is the hard half. This talk is about
 
 ```{=html}
 <div class="frise">
-  <div class="ev haut" style="grid-column:1 / span 2"><b>07 Feb</b><code>virt_calypso</code><span>A Calypso in QEMU: OsmocomBB boots</span></div>
-  <div class="ev bas" style="grid-column:2 / span 2"><b>02 Apr</b><code>qemu</code><span>The DSP's API RAM, a radio link to the network</span></div>
-  <div class="ev haut" style="grid-column:3 / span 2"><b>03 Jun</b><code>qemu</code><span>gr-gsm shunt: real system information</span></div>
-  <div class="ev bas ti" style="grid-column:4 / span 2"><b>20 Jul</b><code>qemu</code><span>A C54x core starts to breathe</span></div>
-  <div class="ev haut" style="grid-column:5 / span 2"><b>28 Aug</b><code>qemu</code><span>Shunt: LU, SMS, call</span></div>
-  <div class="ev bas ti" style="grid-column:6 / span 2"><b>17 Sep</b><code>qosmo · c54x_exe</code><span>The phone and the DSP, two repositories</span></div>
-  <div class="ev haut ti" style="grid-column:7 / span 2"><b>20 Sep</b><code>c54x_exe</code><span>TI's ROM finds the cell. 22 Sep: LU</span></div>
-  <div class="ev bas ti" style="grid-column:8 / span 2"><b>16 Oct</b><code>c54x_exe</code><span>14 steps by the ROM, 0 by the host</span></div>
-  <div class="ev haut ti" style="grid-column:9 / span 2"><b>07 Nov</b><code>c54x_exe</code><span>The magic 23: the proof is signed</span></div>
-  <div class="ev bas ppa" style="grid-column:10 / span 2"><b>06 Dec</b><code>interface · osmo-ppa</code><span>One PPA: apt install <span style="white-space:nowrap">osmo-all</span></span></div>
-  <div class="ev haut libre" style="grid-column:11 / span 2"><b>09 Dec</b><code>c54x_exe</code><span>A free ROM: 30 of 31 on the bench</span></div>
-  <div class="ev bas ti" style="grid-column:12 / span 2"><b>13 Dec</b><code>osmo-gtk</code><span>Magnetite, TI's firmware, registers</span></div>
+  <div class="ev haut" style="grid-column:1 / span 2"><b>01 Jan</b><code>2026</code><span>The start</span></div>
+  <div class="ev bas" style="grid-column:2 / span 2"><b>07 Feb</b><code>virt_calypso</code><span>A Calypso in QEMU: OsmocomBB boots</span></div>
+  <div class="ev haut" style="grid-column:3 / span 2"><b>02 Apr</b><code>qemu</code><span>The DSP's API RAM, a radio link to the network</span></div>
+  <div class="ev bas" style="grid-column:4 / span 2"><b>03 Jun</b><code>qemu</code><span>gr-gsm shunt: real system information</span></div>
+  <div class="ev haut ti" style="grid-column:5 / span 2"><b>20 Jul</b><code>qemu</code><span>A C54x core starts to breathe</span></div>
+  <div class="ev bas" style="grid-column:6 / span 2"><b>28 Aug</b><code>qemu</code><span>Shunt: LU, SMS, call</span></div>
+  <div class="ev haut ti" style="grid-column:7 / span 2"><b>17 Sep</b><code>qosmo · c54x_exe</code><span>The phone and the DSP, two repositories</span></div>
+  <div class="ev bas ti" style="grid-column:8 / span 2"><b>20 Sep</b><code>c54x_exe</code><span>TI's ROM finds the cell. 22 Sep: LU</span></div>
+  <div class="ev haut ti" style="grid-column:9 / span 2"><b>16 Oct</b><code>c54x_exe</code><span>14 steps by the ROM, 0 by the host</span></div>
+  <div class="ev bas ti" style="grid-column:10 / span 2"><b>07 Nov</b><code>c54x_exe</code><span>The magic 23: the proof is signed</span></div>
+  <div class="ev haut ppa" style="grid-column:11 / span 2"><b>06 Dec</b><code>interface · osmo-ppa</code><span>One PPA: apt install <span style="white-space:nowrap">osmo-all</span></span></div>
+  <div class="ev bas libre" style="grid-column:12 / span 2"><b>09 Dec</b><code>c54x_exe</code><span>A free ROM: 30 of 31 on the bench</span></div>
+  <div class="ev haut ti" style="grid-column:13 / span 2"><b>13 Dec</b><code>osmo-gtk</code><span>Magnetite, TI's firmware, registers</span></div>
+  <div class="ev bas c3" style="grid-column:14 / span 2"><b>30 Dec</b><code>40C3</code><span>This talk</span></div>
 </div>
 <p class="frise-depots">2026, from the git history of the repositories: <code>virt_calypso</code>, the <code>qemu</code> fork, <code>qosmo</code>, <code>c54x_exe</code>, <code>interface</code>, <code>osmo-ppa</code>, <code>osmo-gtk</code>. On GitHub, in one year: <code>3,509 commits</code>, half of them under 80 lines.</p>
 <p class="src">3,509 commits, 109 repositories · gh api graphql: default branches, my own commits only (both author names), merges left out · 2025-12-13 to 2026-12-12</p>

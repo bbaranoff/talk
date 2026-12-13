@@ -104,10 +104,10 @@ $s-h1: 176px;        /* chapter titles */
 .reveal .modes .arrow { font-size: 52px; color: $c-primary; line-height: 1; }
 
 /* ---------- timeline (How it got here): ONE line, the events in turn above and under it ---------- */
-/* 12 events on 13 columns: event i starts at column i and spans two; odd ones above (.haut), even ones under (.bas) */
-.reveal .frise { position: relative; display: grid; grid-template-columns: repeat(13, 1fr); grid-template-rows: auto 5px auto; margin: 70px -70px 60px 0; }
+/* 14 events on 15 columns: event i starts at column i and spans two; odd ones above (.haut), even ones under (.bas) */
+.reveal .frise { position: relative; display: grid; grid-template-columns: repeat(15, 1fr); grid-template-rows: auto 5px auto; margin: 70px -70px 60px 0; }
 .reveal .frise::before { content: ""; grid-column: 1 / -1; grid-row: 2; background: $c-primary; }
-.reveal .frise .ev { position: relative; align-self: start; padding: 0 16px 0 10px; font-size: 25px; line-height: 1.25; color: $c-neutral; --c: #{$c-primary}; }
+.reveal .frise .ev { position: relative; align-self: start; padding: 0 12px 0 10px; font-size: 24px; line-height: 1.25; color: $c-neutral; --c: #{$c-primary}; }
 .reveal .frise .ev.haut { grid-row: 1; padding-bottom: 38px; height: 100%; box-sizing: border-box; }
 .reveal .frise .ev.bas { grid-row: 3; padding-top: 34px; }
 .reveal .frise .ev::before { content: ""; position: absolute; left: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--c); }
@@ -120,6 +120,7 @@ $s-h1: 176px;        /* chapter titles */
 .reveal .frise .ev.ti { --c: #{$c-amber}; }
 .reveal .frise .ev.libre { --c: #{$c-teal}; }
 .reveal .frise .ev.ppa { --c: #{$c-neutral}; }
+.reveal .frise .ev.c3 { --c: #{$c-primary}; }
 
 /* ---------- chapter slides: full primary green, giant dark title ---------- */
 .reveal .slides section.section-slide > h1 { font-size: $s-h1 !important; color: $c-dark !important; line-height: 0.9 !important; margin-top: 300px !important; }
