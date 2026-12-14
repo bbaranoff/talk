@@ -12,6 +12,7 @@ resources:            # what the render needs; RStudio's Publish button bundles 
   - demos/dsp-onoff/videos/dsp-onoff.mp4
   - demos/dsp-dump/videos/dsp-dump.mp4
   - demos/uplink/videos/uplink.mp4
+  - demos/magnetite/videos/magnetite.mp4
   - demos/screens/*.png
 format:
   revealjs:
@@ -40,7 +41,7 @@ format:
 <!-- The demo videos are played from raw HTML (<video src=...>), which Quarto does not see as resources.
      These hidden links make it copy them into the output, so a server-side render (Posit Connect) serves them. -->
 ::: {style="display:none"}
-[arm.mp4](demos/arm/videos/arm.mp4) [boot.mp4](demos/demo1/videos/boot.mp4) [dsp-onoff.mp4](demos/dsp-onoff/videos/dsp-onoff.mp4) [dsp-dump.mp4](demos/dsp-dump/videos/dsp-dump.mp4) [grgsm-iq.mp4](demos/grgsm-iq/videos/grgsm-iq.mp4) [toa23.mp4](demos/toa23/videos/toa23.mp4) [uplink.mp4](demos/uplink/videos/uplink.mp4)
+[arm.mp4](demos/arm/videos/arm.mp4) [boot.mp4](demos/demo1/videos/boot.mp4) [dsp-onoff.mp4](demos/dsp-onoff/videos/dsp-onoff.mp4) [dsp-dump.mp4](demos/dsp-dump/videos/dsp-dump.mp4) [grgsm-iq.mp4](demos/grgsm-iq/videos/grgsm-iq.mp4) [toa23.mp4](demos/toa23/videos/toa23.mp4) [uplink.mp4](demos/uplink/videos/uplink.mp4) [magnetite.mp4](demos/magnetite/videos/magnetite.mp4)
 :::
 
 ::: {.notes}
@@ -441,7 +442,7 @@ The emulator runs the OsmocomBB firmwares: rssi, trx, layer1. SMS and calls.
 ## TI's own firmware
 
 ```{=html}
-<div style="display:flex;gap:80px;align-items:flex-start;width:1380px">
+<div style="display:flex;gap:60px;align-items:flex-start;width:1680px">
   <div style="flex:1">
     <ul>
       <li>FreeCalypso Magnetite: TI's TCS211 stack and user interface, built for the Motorola C139</li>
@@ -450,15 +451,16 @@ The emulator runs the OsmocomBB firmwares: rssi, trx, layer1. SMS and calls.
     </ul>
     <p style="font-size:28px;color:#ffbc40;margin-top:40px">The C139's idle screen once registered: PLMN 001 01 and the signal bars. IMSI 001010001000002, a TMSI from the MSC. The network answers its first RACH 12 s after the start.</p>
   </div>
-  <div style="flex:none;width:300px"><div class="hl-img" data-boxes="20,23.2,62,5.2" data-what="the line 00101 and the signal bars on the phone screen"><img src="demos/screens/magnetite.png" alt="FreeCalypso Magnetite registered on the bench network, on the emulated C139" style="height:660px;width:auto;margin:0"></div>
-  <p class="src">demos/screens/magnetite.png · FreeCalypso Magnetite c139 (hybrid-ui-vo), bbaranoff/firmware f65f58a, TI ROM 3606 on c54x-exe · interface instance 2 dspcon, qosmocon -n -cpu ti925t -drive if=pflash,file=c139-flash.img; osmo-gtk c123 --modele c139 (demos/screens/c123.sh magnetite; demos/screens/logs/magnetite-reseau.log) · 2026-12-13</p></div>
+  <div style="flex:none;width:800px"><video src="demos/magnetite/videos/magnetite.mp4" data-autoplay controls preload="auto" playsinline style="width:800px;height:450px;margin:0;background:#0d1117"></video>
+  <p class="src">demos/magnetite/videos/magnetite.mp4 · FreeCalypso Magnetite c139 (hybrid-ui-vo), bbaranoff/firmware f65f58a, TI ROM 3606 on c54x-exe bc332c0, qosmo fe5c9100 · osmo-all pbx magnetite, filmed by magnetite-film -b -a (osmo-ppa fdf7dfe): the phone, osmo-msc's log over QEMU's; the first 11 s cut, the wait for QEMU played 8 times faster · 2026-12-14</p></div>
 </div>
 ```
 
 ::: {.notes}
 And TI's own firmware. Magnetite, from FreeCalypso: the original stack and its user interface, on the emulated C139.
-It boots, reads its SIM, finds the cell, and registers. Look at the screen: zero zero one zero one, and the signal bars. The network answers its first request twelve seconds after the start.
-The call with its voice is next.
+(let the recording play)
+It boots, reads its SIM, finds the cell, and registers. Look at the screen: zero zero one zero one, and the signal bars.
+Then it calls 600, the echo test: the network assigns the speech channel, the call timer runs. It hangs up, a text message arrives from the other phone of the bench, and it opens it.
 :::
 
 
