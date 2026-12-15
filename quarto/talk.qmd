@@ -1141,3 +1141,20 @@ Every line on these slides comes from a take: change the bench, record again, th
 ::: {.notes}
 (on screen after Do it yourself, during the questions: how this very deck is made, and remade)
 :::
+
+
+# Go further {.flat .smaller}
+
+- [**about**](https://c54x.org/about/) — the hub: the CCC dossier, the write-ups, the talk script
+- the two write-ups: [**c54x_exe**](https://c54x.org/c54x_exe/) · [**qosmo**](https://c54x.org/qosmo/)
+- [**web**](https://c54x.org/web/) — the bench, live in your browser
+- [**dm**](https://c54x.org/dm/) — breaking A5/1 by hand
+- [**tp**](https://c54x.org/tp/) — a full GSM network on one PC, no radio (4 h) · [tp_real](https://c54x.org/tp_real/)
+- [**fight**](https://c54x.org/fight/) — the A5/1 arena · [resultats](https://c54x.org/resultats/) · [dino](https://c54x.org/dino/), the game
+- [**cours**](https://c54x.org/cours/) — the SDR Blackbook, 2G to 5G · [**me**](https://c54x.org/me/) — who I am, my other courses
+
+All on [c54x.org](https://c54x.org).
+
+::: {.notes}
+(the last screen: every companion page on c54x.org. The about hub gathers the two write-ups — c54x_exe and qosmo, now hosted on the site — and the CCC dossier. /web is the live bench console. DM, TP, FIGHT, resultats and dino are the teaching, CTF and game pages.)
+:::

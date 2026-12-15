@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Introduction à GIT | Bastien Baranoff</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Introduction à GIT" />
+<meta name="author" content="Bastien Baranoff" />
+<meta property="og:locale" content="fr" />
+<meta name="description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<meta property="og:description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<link rel="canonical" href="5-Git.html" />
+<meta property="og:url" content="https://bbaranoff.github.io/cours/methodes/5-Git.html" />
+<meta property="og:site_name" content="Bastien Baranoff" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Introduction à GIT" />
+<meta name="twitter:site" content="@bastienbaranoff" />
+<meta name="twitter:creator" content="@bastienbaranoff" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Bastien Baranoff"},"description":"Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa.","headline":"Introduction à GIT","url":"https://bbaranoff.github.io/cours/methodes/5-Git.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="theme-color" content="#001300">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=1796636920">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/c3-me.css?v=dbb1a89bdf">
+  <script>window.site = { baseurl: "/me", analyticsId: null };</script>
+  <script defer src="../../assets/js/site.js?v=1796636920"></script>
+  <script defer src="../../assets/js/consent.js?v=1796636920"></script>
+</head>
+<body>
+  <a class="skip-link" href="5-Git.html#content">Aller au contenu</a>
+
+  <header class="topbar">
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="topbar-title" href="../../index.html">Bastien Baranoff</a>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="../../index.html">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M5 20h3l2-9 3 13 3-18 3 16 2-7 2 5h4"/></svg>
+      <span class="brand-text"><strong>Bastien Baranoff</strong><small>SDR &amp; cybersécurité</small></span>
+    </a>
+    <form class="search" action="../../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher dans le site" autocomplete="off">
+    </form>
+    <nav class="nav" aria-label="Navigation principale"><ul class="nav-list">
+  <li><a href="../../index.html">Accueil</a></li><li><a href="../../whoami.html">À propos</a></li></ul><a class="nav-caption" href="../index.html">Cours</a>
+  <ul class="nav-list"><li class="nav-group">
+          <a href="index.html">Méthodes</a>
+          <ul class="nav-list"><li><a href="1-Agile.html">Methodes Agiles</a></li><li><a href="2-Agile-TP.html">TP Agile</a></li><li><a href="3-UML.html">Introduction à l’UML</a></li><li><a href="4-UML-TP.html">UML Travaux Pratiques</a></li><li><a href="5-Git.html" aria-current="page">Introduction à GIT</a></li><li><a href="6-Git-TP.html">Git Travaux Pratiques</a></li></ul>
+        </li><li class="nav-group">
+          <a href="../telco/index.html">Télécom &amp; SDR</a>
+          <ul class="nav-list"><li><a href="../telco/1-Lab-GSM-multiPLMN.html">Lab GSM multi-opérateur — osmo_egprs</a></li><li><a href="../telco/2-QEMU-Calypso.html">Émulation du baseband Calypso — qemu-calypso</a></li><li><a href="../telco/3-GSM-etape-par-etape.html">Cours GSM — l’attachement d’un mobile, étape par étape</a></li><li><a href="../telco/4-A5-1-cracking.html">Casser A5/1 — de la capture au Kc, à la main</a></li></ul>
+        </li></ul><a class="nav-caption" href="../../projects/index.html">Projets</a>
+  <ul class="nav-list"><li><a href="../../projects/0-abstract_radio.html">Abstract — Attaques sur les protocoles radio</a></li><li><a href="../../projects/cryptanalyse.html">Cryptanalyse — TEA1 &amp; DST80</a></li><li><a href="../../projects/qemu-calypso.html">QEMU-Calypso</a></li><li><a href="../../projects/radio_stuff.html">LoRa — Traqueur GPS via LoRaWAN</a></li><li><a href="../../projects/telco.html">Redirection LTE / 5G-NSA → 2G</a></li></ul><a class="nav-caption" href="../../exemples/index.html">Exemples</a>
+  <ul class="nav-list"></ul><a class="nav-caption" href="../../archives/index.html">Archives</a>
+  <ul class="nav-list"><li><a href="../../archives/To_Do.html">To Do : Build the portfolio</a></li></ul></nav>
+    
+
+
+
+
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs side" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/cours/">cours SDR <small>— le SDR Blackbook</small></a><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/qosmo/">qosmo <small>— le Calypso dans QEMU</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+<a class="sidebar-link" href="https://github.com/bbaranoff" rel="noopener">github.com/bbaranoff</a>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <div class="page">
+    <main class="content" id="content"><div class="page-meta">
+        <nav class="breadcrumbs" aria-label="Fil d'Ariane">
+          <a href="../../index.html">Accueil</a><a href="../index.html">Cours</a><a href="index.html">Méthodes</a><span aria-current="page">Introduction à GIT</span>
+        </nav><a class="edit-link" href="https://github.com/bbaranoff/bbaranoff.github.io/edit/main/cours/methodes/5-Git.md" rel="noopener">Modifier sur GitHub</a></div><article class="prose"><h1 id="introduction-à-git">Introduction à GIT</h1>
+
+<p><img src="https://www.ifourtechnolab.com/pics/All_about_Version_ControlGit.webp" alt="GitHub" /></p>
+
+<h2 id="whoami">whoami</h2>
+
+<p><img src="images/me.jpg" alt="" /></p>
+
+<p><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Git-logo.svg/512px-Git-logo.svg.png" alt="Git Logo" /></p>
+
+<h2 id="fournisseur-git">Fournisseur Git</h2>
+
+<p>Voici une brève description des principaux fournisseurs Git ainsi que leurs caractéristiques distinctives, ces fournisseurs se distinguent principalement par leurs niveaux d’intégration dans les workflows DevOps, leurs outils de CI/CD, et leurs écosystèmes (par exemple, GitHub avec sa communauté open source, GitLab avec ses pipelines DevOps intégrés, ou Bitbucket avec l’intégration de Jira).</p>
+
+<ol>
+  <li><strong>GitHub</strong></li>
+</ol>
+
+<p><img src="https://pngimg.com/uploads/github/github_PNG23.png" alt="" /></p>
+
+<ul>
+  <li>
+    <p><strong>Description</strong> : GitHub est l’une des plateformes Git les plus populaires, largement utilisée pour héberger des projets open source et collaboratifs.</p>
+  </li>
+  <li>
+    <p><strong>Caractéristiques</strong> :</p>
+
+    <ul>
+      <li>
+        <p>Intégration CI/CD via <strong>GitHub Actions</strong>.</p>
+      </li>
+      <li>
+        <p>Large communauté et collaboration facile.</p>
+      </li>
+      <li>
+        <p>Système de <strong>pull requests</strong> pour les revues de code.</p>
+      </li>
+      <li>
+        <p>Gestion des projets via des <strong>issues</strong>, <strong>discussions</strong>, et <strong>projects</strong>.</p>
+      </li>
+      <li>
+        <p>Interface utilisateur intuitive.</p>
+      </li>
+      <li>
+        <p>Hébergement gratuit pour les projets publics et offres premium pour les projets privés.</p>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<ol>
+  <li><strong>GitLab</strong></li>
+</ol>
+
+<p><img src="https://res.cloudinary.com/forest2/image/fetch/w_1300,f_auto/https://images.ctfassets.net/18a90cmjmaj9/5cg25LlXj7xzL6wLD7DbmW/e17b24e91db969662283e5a80ca5208c/cover.png" alt="" /></p>
+
+<ul>
+  <li>
+    <p><strong>Description</strong> : GitLab offre une plateforme complète de DevOps, intégrant non seulement le contrôle de version Git, mais aussi les pipelines CI/CD, la gestion de projets et la sécurité.</p>
+  </li>
+  <li>
+    <p><strong>Caractéristiques</strong> :</p>
+
+    <ul>
+      <li>
+        <p><strong>GitLab CI/CD</strong> intégré et flexible.</p>
+      </li>
+      <li>
+        <p>Gestion complète du cycle de vie des logiciels.</p>
+      </li>
+      <li>
+        <p>Auto-hébergement disponible avec GitLab <strong>Community Edition</strong>.</p>
+      </li>
+      <li>
+        <p>Outils avancés pour la sécurité et la conformité (analyse de code statique, scans de vulnérabilité).</p>
+      </li>
+      <li>
+        <p>Interface pour la gestion des <strong>merge requests</strong> et des revues de code.</p>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<ol>
+  <li><strong>Bitbucket</strong></li>
+</ol>
+
+<p><img src="https://upload.wikimedia.org/wikipedia/commons/3/32/Atlassian_Bitbucket_Logo.png" alt="" /></p>
+
+<ul>
+  <li>
+    <p><strong>Description</strong> : Bitbucket, propriété d’Atlassian, est conçu pour s’intégrer parfaitement avec d’autres outils Atlassian comme Jira et Trello.</p>
+  </li>
+  <li>
+    <p><strong>Caractéristiques</strong> :</p>
+
+    <ul>
+      <li>
+        <p>Intégration native avec <strong>Jira</strong> pour la gestion des projets agiles.</p>
+      </li>
+      <li>
+        <p>Pipelines CI/CD via <strong>Bitbucket Pipelines</strong>.</p>
+      </li>
+      <li>
+        <p>Prise en charge des dépôts <strong>Mercurial</strong> (jusqu’à son abandon en 2020).</p>
+      </li>
+      <li>
+        <p>Outils pour la gestion des branches et des permissions utilisateur.</p>
+      </li>
+      <li>
+        <p>Hébergement gratuit pour petits projets avec jusqu’à 5 utilisateurs pour des dépôts privés.</p>
+      </li>
+      <li>
+        <p>Options de déploiement auto-hébergé via <strong>Bitbucket Server</strong> (anciennement Stash).</p>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<ol>
+  <li><strong>SourceForge</strong></li>
+</ol>
+
+<p><img src="https://upload.wikimedia.org/wikipedia/commons/8/8f/SourceForge_logo_transparent.svg" alt="" /></p>
+
+<ul>
+  <li>
+    <p><strong>Description</strong> : Historiquement une des premières plateformes de partage de projets open source, SourceForge offre des fonctionnalités Git bien qu’il soit moins populaire aujourd’hui.</p>
+  </li>
+  <li>
+    <p><strong>Caractéristiques</strong> :</p>
+
+    <ul>
+      <li>
+        <p>Fonctionnalités Git avec hébergement gratuit pour les projets open source.</p>
+      </li>
+      <li>
+        <p>Support de nombreux systèmes de versionnement, y compris Git et Subversion.</p>
+      </li>
+      <li>
+        <p>Outils de suivi de bugs, hébergement de fichiers, et gestion des versions.</p>
+      </li>
+      <li>
+        <p>Moins d’intégrations modernes que ses concurrents (CI/CD, etc.).</p>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<ol>
+  <li><strong>Azure Repos (Azure DevOps)</strong></li>
+</ol>
+
+<p><img src="images/azure.webp" alt="" /></p>
+
+<ul>
+  <li>
+    <p><strong>Description</strong> : Partie intégrante de la suite <strong>Azure DevOps</strong> de Microsoft, Azure Repos est utilisé pour le contrôle de version et les pipelines DevOps dans les environnements Microsoft.</p>
+  </li>
+  <li>
+    <p><strong>Caractéristiques</strong> :</p>
+
+    <ul>
+      <li>
+        <p>Intégration étroite avec <strong>Azure Pipelines</strong> pour CI/CD.</p>
+      </li>
+      <li>
+        <p>Support des dépôts <strong>Git</strong> et <strong>TFVC</strong> (Team Foundation Version Control).</p>
+      </li>
+      <li>
+        <p>Prise en charge des workflows Git standard (branches, pull requests).</p>
+      </li>
+      <li>
+        <p>Sécurité et permissions fines pour les dépôts privés.</p>
+      </li>
+      <li>
+        <p>Offre gratuite avec des fonctionnalités payantes pour des besoins avancés (tests, gestion des artefacts, etc.).</p>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<p>Il existe plusieurs façons d’installer Git sur Windows. Voici les méthodes les plus courantes, ainsi que des instructions détaillées pour chacune d’elles :</p>
+
+<h2 id="installation-de-git">Installation de Git</h2>
+
+<ol>
+  <li>
+    <p><strong>Installation de Git via Git for Windows</strong></p>
+
+    <p><strong>Étapes d’installation :</strong></p>
+
+    <ul>
+      <li>
+        <p>Accédez au site officiel de <a href="https://gitforwindows.org/">Git for Windows</a>.</p>
+      </li>
+      <li>
+        <p>Cliquez sur le bouton <strong>Download</strong> pour télécharger le programme d’installation.</p>
+      </li>
+      <li>
+        <p>Une fois téléchargé, exécutez le fichier <code class="language-plaintext highlighter-rouge">.exe</code>.</p>
+      </li>
+      <li>
+        <p>Suivez les instructions de l’assistant d’installation :</p>
+
+        <ul>
+          <li>
+            <p><strong>Composants</strong> : Vous pouvez choisir des options comme l’intégration avec l’explorateur Windows ou les icônes de bureau.</p>
+          </li>
+          <li>
+            <p><strong>Éditeur par défaut de Git</strong> : Vous pouvez choisir un éditeur comme Vim ou un autre éditeur de texte (comme Notepad++ ou Visual Studio Code).</p>
+          </li>
+          <li>
+            <p><strong>Variables d’environnement</strong> : Il est recommandé de choisir l’option “Git from the command line and also from 3rd-party software”, pour pouvoir utiliser Git aussi bien depuis Git Bash que le terminal Windows.</p>
+          </li>
+          <li>
+            <p><strong>Configurer OpenSSL vs. Libcurl</strong> : Laissez généralement l’option par défaut, OpenSSL.</p>
+          </li>
+          <li>
+            <p><strong>Emulation Unix Git bash</strong> : Vous pouvez choisir l’intégration avec Git Bash, CMD ou les deux.</p>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Installation via Chocolatey (gestionnaire de paquets)</strong></p>
+  </li>
+</ol>
+
+<p>Étapes d’installation de Chocolatey :</p>
+
+<ul>
+  <li>
+    <p><strong>Ouvrez PowerShell en tant qu’administrateur :</strong></p>
+  </li>
+  <li>
+    <p>Appuyez sur les touches <strong>Windows + X</strong> et sélectionnez <strong>Windows PowerShell (Admin)</strong> ou <strong>Terminal Windows (Admin)</strong> selon la version de Windows.</p>
+  </li>
+  <li>
+    <p>Si vous utilisez un environnement autre que PowerShell, vous pouvez aussi ouvrir <strong>CMD</strong> en mode administrateur, mais PowerShell est recommandé.</p>
+  </li>
+  <li>
+    <p><strong>Vérifiez que la stratégie d’exécution permet l’exécution de scripts :</strong></p>
+
+    <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="w">
+ </span><span class="n">Set-ExecutionPolicy</span><span class="w"> </span><span class="nx">AllSigned</span><span class="w">
+</span></code></pre></div>    </div>
+  </li>
+  <li>
+    <p>Si cela échoue, vous pouvez utiliser :</p>
+
+    <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Set-ExecutionPolicy</span><span class="w"> </span><span class="nx">Bypass</span><span class="w"> </span><span class="nt">-Scope</span><span class="w"> </span><span class="nx">Process</span><span class="w">
+</span></code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Installez Chocolatey :</strong></p>
+  </li>
+  <li>
+    <p>Une fois la politique d’exécution définie, exécutez cette commande pour télécharger et installer Chocolatey :</p>
+
+    <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Set-ExecutionPolicy</span><span class="w"> </span><span class="nx">Bypass</span><span class="w"> </span><span class="nt">-Scope</span><span class="w"> </span><span class="nx">Process</span><span class="w"> </span><span class="nt">-Force</span><span class="p">;</span><span class="w"> </span><span class="p">[</span><span class="n">System.Net.ServicePointManager</span><span class="p">]::</span><span class="n">SecurityProtocol</span><span class="w"> </span><span class="o">=</span><span class="w">    
+</span><span class="p">[</span><span class="n">System.Net.SecurityProtocolType</span><span class="p">]::</span><span class="n">Tls12</span><span class="p">;</span><span class="w"> </span><span class="n">iex</span><span class="w"> </span><span class="p">((</span><span class="n">New-Object</span><span class="w">  
+</span><span class="n">System.Net.WebClient</span><span class="p">)</span><span class="o">.</span><span class="nf">DownloadString</span><span class="p">(</span><span class="s1">'https://community.chocolatey.org/install.ps1'</span><span class="p">)</span><span class="w">  
+</span></code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Vérifiez que Chocolatey est installé :</strong></p>
+  </li>
+  <li>
+    <p>Tapez la commande suivante pour installer Git :</p>
+
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>choco install git
+</code></pre></div>    </div>
+  </li>
+</ul>
+
+<ol>
+  <li>
+    <p><strong>Installation via Scoop (gestionnaire de paquets)</strong></p>
+
+    <p><strong>Scoop</strong> est un autre gestionnaire de paquets pour Windows qui permet d’installer des applications via des commandes simples.</p>
+
+    <p><strong>Étapes d’installation :</strong></p>
+
+    <ul>
+      <li>
+        <p>Installez <strong>Scoop</strong> si vous ne l’avez pas encore, en exécutant cette commande dans PowerShell (en tant qu’administrateur) :</p>
+
+        <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+iwr -useb get.scoop.sh | iex
+</code></pre></div>        </div>
+      </li>
+      <li>
+        <p>Une fois <strong>Scoop</strong> installé, exécutez la commande suivante pour installer Git :</p>
+
+        <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>scoop install git
+</code></pre></div>        </div>
+      </li>
+      <li>
+        <p>Scoop téléchargera et installera automatiquement la version la plus récente de Git.</p>
+      </li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Installation via Winget (gestionnaire de paquets natif de Windows)</strong></p>
+
+    <p>Windows dispose de son propre gestionnaire de paquets appelé <strong>Winget</strong>. Cela vous permet de rechercher et d’installer des logiciels depuis la ligne de commande.</p>
+
+    <p><strong>Étapes d’installation :</strong></p>
+
+    <ul>
+      <li>
+        <p>Ouvrez un terminal PowerShell ou CMD.</p>
+      </li>
+      <li>
+        <p>Pour installer Git, exécutez simplement la commande suivante :</p>
+
+        <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>winget install --id Git.Git -e --source winget
+</code></pre></div>        </div>
+      </li>
+      <li>
+        <p>Suivez les instructions à l’écran pour compléter l’installation.</p>
+      </li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Installation via Visual Studio Installer</strong></p>
+
+    <p>Si vous avez déjà <strong>Visual Studio</strong> installé sur votre machine, vous pouvez installer Git en l’ajoutant via le programme d’installation de Visual Studio.</p>
+
+    <p><strong>Étapes d’installation :</strong></p>
+
+    <ul>
+      <li>
+        <p>Dans la fenêtre PowerShell, exécutez la commande suivante pour permettre l’exécution de scripts locaux non signés :</p>
+      </li>
+      <li>
+        <p>Ouvrez l’installateur de Visual Studio.</p>
+      </li>
+      <li>
+        <p>Dans l’installateur, allez dans la section <strong>Individual components</strong> (Composants individuels).</p>
+      </li>
+      <li>
+        <p>Cherchez et cochez l’option <strong>Git for Windows</strong>.</p>
+      </li>
+    </ul>
+  </li>
+</ol>
+
+<h2 id="vérification-de-linstallation-de-git">Vérification de l’installation de Git</h2>
+
+<p>Une fois l’installation terminée avec l’une des méthodes ci-dessus, vous pouvez vérifier que Git est bien installé en ouvrant un terminal (Git Bash, CMD, ou PowerShell) et en exécutant la commande suivante :</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git --version
+</code></pre></div></div>
+
+<p>Cela affichera la version de Git installée sur votre machine.</p>
+
+<p>Ces méthodes couvrent la plupart des besoins pour installer et utiliser Git sur Windows. Chacune a ses avantages : <strong>Git for Windows</strong> est idéal pour les débutants, tandis que <strong>Chocolatey</strong>, <strong>Scoop</strong> et <strong>Winget</strong> sont parfaits pour les utilisateurs avancés qui souhaitent gérer plusieurs logiciels à partir de la ligne de commande.</p>
+
+<p>Un dépôt Git (ou <strong>repository</strong> en anglais) est une structure utilisée par Git pour stocker l’historique des versions d’un projet, que ce soit du code source, des fichiers texte, ou tout autre type de fichier. Il s’agit d’une collection de fichiers, de leur historique de modifications, ainsi que de métadonnées utilisées par Git pour suivre ces modifications.</p>
+
+<h2 id="décomposition-dun-dépôt-git">Décomposition d’un dépôt Git</h2>
+
+<ol>
+  <li>
+    <p><strong>Espace de travail (Working Directory)</strong> : Il s’agit de la copie locale des fichiers du projet que vous modifiez directement sur votre machine.</p>
+  </li>
+  <li>
+    <p><strong>Index (Staging Area)</strong> : C’est une zone intermédiaire où sont placés les fichiers modifiés avant d’être enregistrés dans le dépôt. C’est ici que vous préparez vos modifications avant de les valider avec la commande <code class="language-plaintext highlighter-rouge">git commit</code>.</p>
+  </li>
+  <li>
+    <p><strong>Historique des commits</strong> : Chaque commit est un instantané des modifications du projet à un moment donné. Un commit contient des informations sur ce qui a changé, qui l’a modifié, et quand ces modifications ont été faites.</p>
+  </li>
+  <li>
+    <p><strong>Branches</strong> : Git permet de créer des branches pour travailler sur différentes versions du projet en parallèle. Par exemple, vous pouvez avoir une branche pour les nouvelles fonctionnalités, une autre pour la correction des bugs, etc.</p>
+  </li>
+  <li>
+    <p><strong>Remotes</strong> : Ce sont des dépôts distants (comme GitHub, GitLab ou Bitbucket), où vous pouvez synchroniser vos modifications avec d’autres utilisateurs. Un dépôt distant permet de collaborer avec d’autres développeurs en envoyant et en récupérant des modifications à partir d’un serveur.</p>
+  </li>
+</ol>
+
+<h2 id="fonctionnalités-clés-dun-dépôt-git">Fonctionnalités clés d’un dépôt Git</h2>
+
+<ul>
+  <li>
+    <p><strong>Suivi des versions</strong> : Git permet de suivre chaque changement apporté aux fichiers du projet, ce qui permet de revenir à des versions antérieures si nécessaire.</p>
+  </li>
+  <li>
+    <p><strong>Collaboration</strong> : Plusieurs personnes peuvent travailler simultanément sur le même projet, en utilisant des branches pour isoler leurs travaux et fusionner ensuite les modifications.</p>
+  </li>
+  <li>
+    <p><strong>Gestion des conflits</strong> : Lorsque plusieurs personnes modifient les mêmes fichiers, Git aide à résoudre les conflits potentiels de manière automatique ou manuelle.</p>
+  </li>
+</ul>
+
+<p>En résumé, un dépôt Git est l’endroit où vous stockez et gérez l’historique des versions d’un projet.</p>
+
+<h2 id="choix-du-fournisseur-de-gestion-de-code-git-dans-ce-cours">Choix du fournisseur de gestion de code GIT dans ce cours</h2>
+
+<p><img src="https://api.updevcommunity.com/assets/18288git-338f.jpg" alt="Git + GitHub" /></p>
+
+<blockquote>
+  <p>La création d’un compte GitHub est simple et rapide. Voici les étapes pour créer un compte GitHub :</p>
+</blockquote>
+
+<ol>
+  <li>Accédez au site GitHub</li>
+</ol>
+
+<ul>
+  <li>Ouvrez votre navigateur web et allez sur le site officiel de GitHub : <a href="https://github.com">https://github.com</a>.</li>
+</ul>
+
+<ol>
+  <li>Créez un compte</li>
+</ol>
+
+<ul>
+  <li>Cliquez sur le bouton <strong>Sign up</strong> (S’inscrire) dans le coin supérieur droit de la page d’accueil.</li>
+</ul>
+
+<ol>
+  <li>Renseignez vos informations</li>
+</ol>
+
+<ul>
+  <li>
+    <p>Vous serez redirigé vers une page de création de compte. Remplissez les champs demandés :</p>
+
+    <ul>
+      <li>
+        <p><strong>Username</strong> : Choisissez un nom d’utilisateur unique qui sera visible publiquement.</p>
+      </li>
+      <li>
+        <p><strong>Email address</strong> : Entrez une adresse e-mail valide.</p>
+      </li>
+      <li>
+        <p><strong>Password</strong> : Choisissez un mot de passe sécurisé.</p>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<ol>
+  <li>Paramètres supplémentaires (facultatif)</li>
+</ol>
+
+<ul>
+  <li>
+    <p>Vous pouvez être invité à répondre à des questions pour personnaliser votre expérience GitHub. Par exemple :</p>
+
+    <ul>
+      <li>
+        <p>Voulez-vous recevoir des mises à jour de produits ?</p>
+      </li>
+      <li>
+        <p>Choisissez votre niveau d’expérience avec Git.</p>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<ol>
+  <li>Vérification</li>
+</ol>
+
+<ul>
+  <li>
+    <p>Il se peut que vous deviez résoudre un captcha pour vérifier que vous n’êtes pas un robot.</p>
+  </li>
+  <li>
+    <p>GitHub peut également vous envoyer un e-mail de vérification. Ouvrez votre boîte mail et cliquez sur le lien de confirmation.</p>
+  </li>
+</ul>
+
+<ol>
+  <li>Choisir un plan</li>
+</ol>
+
+<ul>
+  <li>
+    <p>GitHub propose un plan gratuit et plusieurs plans payants. Le plan gratuit est suffisant pour la majorité des projets, et vous permet de créer un nombre illimité de dépôts publics et privés.</p>
+
+    <ul>
+      <li>Choisissez <strong>Free</strong> pour commencer avec le plan gratuit.</li>
+    </ul>
+  </li>
+</ul>
+
+<ol>
+  <li>Finaliser l’inscription</li>
+</ol>
+
+<ul>
+  <li>Une fois les étapes terminées, votre compte GitHub est créé et vous pouvez commencer à utiliser GitHub pour héberger des dépôts, collaborer sur des projets, et plus encore.</li>
+</ul>
+
+<ol>
+  <li>Configuration de Git (facultatif)</li>
+</ol>
+
+<p>Si vous voulez commencer à utiliser Git en local avec votre compte GitHub, il est recommandé de configurer Git sur votre machine :</p>
+
+<ul>
+  <li>
+    <p>Ouvrez votre terminal (ou invite de commande).</p>
+  </li>
+  <li>
+    <p>Configurez votre nom d’utilisateur et votre email avec les commandes suivantes :</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git config <span class="nt">--global</span> user.name <span class="s2">"VotreNomUtilisateur"</span>
+git config <span class="nt">--global</span> user.email <span class="s2">"VotreEmail"</span>
+</code></pre></div>    </div>
+  </li>
+</ul>
+
+<p>Voilà ! 🎉 Vous avez maintenant un compte GitHub, prêt à être utilisé pour vos projets.</p>
+
+<h2 id="choisir-une-licence-sur-github">Choisir une licence sur GitHub</h2>
+
+<div class="callout callout-tip">
+  <p class="callout-title">Astuce</p>
+  <div class="callout-body"><p>GitHub propose plusieurs options pour la gestion des licences de vos projets, qui définissent comment les autres peuvent utiliser, modifier et distribuer votre code. Pour vous aider à choisir la licence adaptée à votre projet, GitHub propose un outil appelé <strong>Choose a License</strong> (Choisissez une licence), qui recommande des licences populaires selon le niveau d’ouverture que vous souhaitez.</p>
+
+</div>
+</div>
+
+
+<p><img src="https://www.gnu.org/licenses/license-list.html" alt="license" /></p>
+
+<p>Voici quelques-unes des licences open-source les plus courantes :</p>
+
+<ol>
+  <li>
+    <p><strong>MIT License</strong> : C’est l’une des licences les plus permissives. Elle permet aux autres d’utiliser, copier, modifier et distribuer votre code, tant qu’ils incluent une copie de la licence originale.</p>
+  </li>
+  <li>
+    <p><strong>GNU General Public License (GPL)</strong> : Cette licence oblige à rendre publique toute modification du code sous la même licence. Elle est souvent utilisée pour garantir que le logiciel reste libre et open-source.</p>
+  </li>
+</ol>
+
+<p><img src="images/gpl2.png" alt="Syntaxe markdown" /></p>
+
+<p><img src="images/gpl2_lic.png" alt="Syntaxe markdown" /></p>
+
+<ol>
+  <li><strong>Apache License 2.0</strong> : Similaire à la licence MIT, mais avec des clauses supplémentaires, notamment une protection contre les revendications de brevets.</li>
+</ol>
+
+<p><img src="images/apache.png" alt="Syntaxe markdown" /></p>
+
+<p><img src="images/apche_lic.png" alt="Syntaxe markdown" /></p>
+
+<ol>
+  <li><strong>Creative Commons (CC)</strong> : Utilisée principalement pour des contenus autres que du code, comme des documents, des images ou des tutoriels.</li>
+</ol>
+
+<p>Comment ajouter une licence sur GitHub :</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Lorsque vous créez un nouveau dépôt sur GitHub, il vous est proposé d’ajouter une licence.  
+
+2. Si vous avez déjà un dépôt sans licence, vous pouvez ajouter un fichier nommé `LICENSE` dans le répertoire racine du dépôt.  
+
+3. Utilisez l’outil **Choose a License** de GitHub ([chooselicense.com](https://choosealicense.com)) pour vous aider à sélectionner la licence qui correspond le mieux à vos besoins.  
+</code></pre></div></div>
+
+<p>Il est important de comprendre que la licence que vous choisissez affectera la manière dont les autres peuvent interagir avec votre projet, et cela peut avoir des implications juridiques, donc choisissez avec soin.</p>
+
+<h2 id="la-syntaxe-de-la-documentation-sur-github--le-markdown">La syntaxe de la documentation sur GitHub : le MarkDown</h2>
+
+<p>https://www.arthurperret.fr/tutomd/</p>
+
+<p><img src="images/md1.png" alt="Syntaxe markdown" /></p>
+
+<p><img src="images/md2.png" alt="Syntaxe markdown" /></p>
+
+<p>Le <strong>Markdown</strong> est un langage de balisage léger qui permet de formater du texte de manière simple. Il est souvent utilisé pour la documentation, les README sur GitHub, ou les blogs. Voici une explication de la syntaxe Markdown la plus courante.</p>
+
+<ol>
+  <li><strong>Titres (Headings)</strong></li>
+</ol>
+
+<p>Vous pouvez créer des titres en utilisant des <code class="language-plaintext highlighter-rouge">#</code>. Plus vous ajoutez de <code class="language-plaintext highlighter-rouge">#</code>, plus le niveau du titre est bas.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Titre de niveau 1  
+## Titre de niveau 2  
+### Titre de niveau 3  
+#### Titre de niveau 4  
+</code></pre></div></div>
+
+<h1 id="titre-de-niveau-1">Titre de niveau 1</h1>
+<h2 id="titre-de-niveau-2">Titre de niveau 2</h2>
+<h3 id="titre-de-niveau-3">Titre de niveau 3</h3>
+<h4 id="titre-de-niveau-4">Titre de niveau 4</h4>
+
+<ol>
+  <li><strong>Texte en gras et en italique</strong></li>
+</ol>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>- **Gras** : Utilisez deux astérisques `**` ou deux tirets bas `__`.  
+- *Italique* : Utilisez un astérisque `*` ou un tiret bas `_`.  
+- ***Gras et italique*** : Combinez les deux.  
+</code></pre></div></div>
+
+<p><strong>Texte en gras</strong><br />
+<em>Texte en italique</em><br />
+<strong><em>Texte en gras et italique</em></strong></p>
+
+<ol>
+  <li><strong>Listes</strong></li>
+</ol>
+
+<p>Listes non ordonnées</p>
+
+<p>Utilisez des tirets <code class="language-plaintext highlighter-rouge">-</code>, des astérisques <code class="language-plaintext highlighter-rouge">*</code>, ou des plus <code class="language-plaintext highlighter-rouge">+</code> pour créer une liste à puces.</p>
+
+<ul>
+  <li>
+    <p>Élément 1</p>
+  </li>
+  <li>
+    <p>Élément 2</p>
+
+    <ul>
+      <li>
+        <p>Élément 2.1</p>
+      </li>
+      <li>
+        <p>Élément 2.2</p>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<p>Listes ordonnées</p>
+
+<p>Utilisez des chiffres suivis d’un point.</p>
+
+<ol>
+  <li>
+    <p>Élément 1</p>
+  </li>
+  <li>
+    <p>Élément 2</p>
+
+    <ol>
+      <li>
+        <p>Sous-élément 2.1</p>
+      </li>
+      <li>
+        <p>Sous-élément 2.2</p>
+      </li>
+    </ol>
+  </li>
+  <li>
+    <p><strong>Liens et images</strong></p>
+  </li>
+</ol>
+
+<p>Liens</p>
+
+<p>Le texte du lien est placé entre crochets <code class="language-plaintext highlighter-rouge">[ ]</code>, suivi de l’URL entre parenthèses <code class="language-plaintext highlighter-rouge">( )</code>.</p>
+
+<p><a href="https://github.com">GitHub</a></p>
+
+<p>Images</p>
+
+<p>Pour les images, ajoutez un point d’exclamation <code class="language-plaintext highlighter-rouge">!</code> avant le lien.</p>
+
+<p><img src="https://bbaranoff.github.io/cours/methodes/images/fsociety.png" alt="Alt text de l'image" /></p>
+
+<ol>
+  <li><strong>Blocs de code</strong></li>
+</ol>
+
+<p>Pour insérer un bloc de code, utilisez trois accents graves au début et à la fin, et précisez éventuellement le langage pour la coloration syntaxique.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">bonjour</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"Bonjour le monde !"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<ol>
+  <li><strong>Citation</strong></li>
+</ol>
+
+<p>Utilisez le signe <code class="language-plaintext highlighter-rouge">&gt;</code> pour créer une citation.</p>
+
+<blockquote>
+  <p>Ceci est une citation.</p>
+</blockquote>
+
+<ol>
+  <li><strong>Tableaux</strong></li>
+</ol>
+
+<p>Les tableaux sont créés en utilisant des barres verticales <code class="language-plaintext highlighter-rouge">|</code> et des tirets <code class="language-plaintext highlighter-rouge">-</code> pour délimiter les colonnes.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Colonne 1</th>
+      <th>Colonne 2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Contenu 1</td>
+      <td>Contenu 2</td>
+    </tr>
+  </tbody>
+</table>
+
+<ol>
+  <li><strong>Listes de tâches (Task lists)</strong></li>
+</ol>
+
+<p>Ajoutez des cases à cocher avec des crochets <code class="language-plaintext highlighter-rouge">[ ]</code> pour les tâches non complétées, et <code class="language-plaintext highlighter-rouge">[x]</code> pour celles complétées.</p>
+
+<ul class="task-list">
+  <li class="task-list-item">
+    <p><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" checked="checked" />Tâche 1 terminée</p>
+  </li>
+  <li class="task-list-item">
+    <p><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Tâche 2 non terminée</p>
+  </li>
+</ul>
+
+<ol>
+  <li><strong>Liens vers sections</strong></li>
+</ol>
+
+<p>Si vous souhaitez lier une section d’un document à une autre, vous pouvez le faire en ajoutant un lien vers l’ancre. Par exemple, pour lier à un titre de section :</p>
+
+<p><a href="5-Git.html#titres-headings">Aller à la section Titres</a></p>
+
+<p>Le Markdown est simple, mais très puissant pour formater du texte. Il est largement utilisé sur GitHub, les blogs, et bien d’autres plateformes.</p>
+
+<h2 id="création-dun-repository">Création d’un repository</h2>
+
+<ul>
+  <li>
+    <p>Connectez-vous à votre compte GitHub.</p>
+  </li>
+  <li>
+    <p>Sur la page d’accueil, cliquez sur le bouton <strong>“New”</strong> à côté de la liste de vos dépôts (ou sur la page de votre profil).</p>
+  </li>
+  <li>
+    <p>Ou bien, utilisez le lien direct : <a href="https://github.com/new">Créer un nouveau dépôt</a>.</p>
+  </li>
+</ul>
+
+<ol>
+  <li>
+    <p><strong>Configurer le dépôt</strong></p>
+
+    <ul>
+      <li>
+        <p><strong>Nom du dépôt</strong> : Entrez un nom pour votre dépôt. Ce nom doit être unique dans votre compte.</p>
+      </li>
+      <li>
+        <p><strong>Description</strong> (facultatif) : Ajoutez une courte description du dépôt.</p>
+      </li>
+      <li>
+        <p><strong>Public/Private</strong> : Choisissez si votre dépôt sera public (visible par tout le monde) ou privé (visible uniquement par vous et ceux à qui vous donnerez accès).</p>
+      </li>
+    </ul>
+  </li>
+  <li><strong>Initialisation du dépôt</strong>
+    <ul>
+      <li>Vous pouvez cocher l’option <strong>“Initialize this repository with a README”</strong> si vous souhaitez ajouter un fichier README dès le départ.</li>
+      <li>Vous pouvez également ajouter un fichier <code class="language-plaintext highlighter-rouge">.gitignore</code> ou une licence si nécessaire.</li>
+    </ul>
+  </li>
+  <li><strong>Finaliser la création</strong>
+    <ul>
+      <li>Une fois les informations saisies, cliquez sur <strong>“Create repository”</strong> pour finaliser.</li>
+    </ul>
+  </li>
+</ol>
+
+<p>Votre dépôt GitHub est maintenant créé, et vous pouvez commencer à y ajouter des fichiers et des projets ! Si vous avez besoin d’aide pour pousser des fichiers vers votre dépôt, n’hésitez pas à demander.</p>
+
+<h2 id="clef-api">Clef API</h2>
+
+<p>Pour récupérer votre clé API GitHub (ou plutôt votre token d’accès personnel), suivez ces étapes :</p>
+
+<ol>
+  <li>
+    <p><strong>Connectez-vous à GitHub</strong> : Accédez à <a href="https://github.com/">GitHub</a> et connectez-vous à votre compte.</p>
+  </li>
+  <li>
+    <p><strong>Accédez aux paramètres de votre compte</strong> : Cliquez sur votre photo de profil en haut à droite, puis sélectionnez <strong>“Settings”</strong> (Paramètres).</p>
+  </li>
+  <li>
+    <p><strong>Allez dans les paramètres des développeurs</strong> : Dans le menu de gauche, cliquez sur <strong>“Developer settings”</strong> (Paramètres du développeur).</p>
+  </li>
+  <li>
+    <p><strong>Générez un nouveau token</strong> : Sélectionnez <strong>“Personal access tokens”</strong> (Jetons d’accès personnel), puis cliquez sur <strong>“Generate new token”</strong> (Générer un nouveau jeton).</p>
+  </li>
+  <li><strong>Configurez votre token</strong> :
+    <ul>
+      <li>Donnez un <strong>nom</strong> à votre token pour le reconnaître plus tard.</li>
+      <li>Sélectionnez les <strong>scopes</strong> ou permissions nécessaires pour votre token. Par exemple, pour un accès en lecture à vos dépôts, cochez “repo”.</li>
+      <li>Vous pouvez également définir une <strong>date d’expiration</strong> pour le token.</li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Générez le token</strong> : Cliquez sur <strong>“Generate token”</strong> (Générer le jeton).</p>
+  </li>
+  <li><strong>Copiez votre token</strong> : Une fois le token généré, il sera affiché une seule fois. Assurez-vous de le copier et de le stocker en lieu sûr.</li>
+</ol>
+
+<p>N’oubliez pas de garder ce token secret et de ne pas le partager, car il donne accès à votre compte GitHub selon les permissions que vous avez définies.</p>
+
+<h2 id="pousser-un-repertoire-push-a-repo">Pousser un repertoire (push a repo)</h2>
+
+<p>Voici les étapes pour pousser un repository (repo) sur GitHub. Cela suppose que vous avez déjà installé Git sur votre machine et que vous avez un compte GitHub.</p>
+
+<ol>
+  <li>Cloner en local</li>
+</ol>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/monuser/monrepo
+</code></pre></div></div>
+
+<ol>
+  <li>Ajouter des fichiers et valider des changements
+Faites les modifications souhaitées et faites un commit pour enregistrer les changements.</li>
+</ol>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Ajouter tous les fichiers dans le repo</span>
+git add <span class="nb">.</span>
+
+<span class="c"># Faire un commit avec un message</span>
+git commit <span class="nt">-m</span> <span class="s2">"Premier commit"</span>
+</code></pre></div></div>
+
+<ol>
+  <li>Pousser le repository local vers GitHub
+Vous devez maintenant connecter votre repo local avec le repository GitHub.</li>
+</ol>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Ajouter le remote (remplacez l'URL par l'URL de votre repo GitHub)</span>
+git push https://monuser_apikey@github.com/monuser/monrepo
+</code></pre></div></div>
+
+<p>Note : Selon la configuration de votre repo, la branche par défaut peut être appelée <code class="language-plaintext highlighter-rouge">main</code> au lieu de <code class="language-plaintext highlighter-rouge">master</code>. Vous pouvez vérifier cela dans GitHub et ajuster la commande en conséquence.</p>
+
+<ol>
+  <li>Validation
+Après avoir poussé, vous pourrez voir votre code sur GitHub en visitant votre repository en ligne.</li>
+</ol>
+
+<h2 id="schéma-logique-de-fonctionnement-dun-dépot">Schéma logique de fonctionnement d’un dépot</h2>
+
+<p><img src="https://www.ifourtechnolab.com/pics/All_about_Version_ControlGit.webp" alt="GitHub" /></p>
+
+<ol>
+  <li><strong>Fork</strong> :
+    <ul>
+      <li><strong>Définition</strong> : C’est une copie d’un dépôt de code source. Lorsque vous fork un projet, vous créez une version indépendante de ce dépôt sur votre propre compte ou espace. Cela vous permet de faire des modifications sans affecter l’original.</li>
+      <li><strong>Utilisation</strong> : Généralement utilisé pour proposer des modifications à un projet sans avoir accès direct au dépôt principal. Vous pouvez développer des fonctionnalités ou corriger des bugs dans votre fork et soumettre des demandes de fusion pour que les modifications soient intégrées au dépôt principal.</li>
+    </ul>
+  </li>
+  <li><strong>Push</strong> :
+    <ul>
+      <li><strong>Définition</strong> : Cette commande envoie les modifications locales de votre dépôt (ou branche) vers un dépôt distant (comme GitHub, GitLab, etc.).</li>
+      <li><strong>Utilisation</strong> : Après avoir commis vos changements localement, vous utilisez <code class="language-plaintext highlighter-rouge">git push</code> pour les envoyer vers le dépôt distant afin que les autres puissent voir et récupérer vos modifications.</li>
+    </ul>
+  </li>
+  <li><strong>Merge</strong> :
+    <ul>
+      <li><strong>Définition</strong> : C’est le processus d’intégration des changements d’une branche dans une autre. Cela peut se faire automatiquement si les changements ne sont pas en conflit, ou manuellement si des conflits doivent être résolus.</li>
+      <li><strong>Utilisation</strong> : Par exemple, vous pouvez merger une branche de fonctionnalité dans la branche principale (<code class="language-plaintext highlighter-rouge">main</code> ou <code class="language-plaintext highlighter-rouge">master</code>) pour intégrer de nouvelles fonctionnalités ou corrections.</li>
+    </ul>
+  </li>
+  <li><strong>Commit</strong> :
+    <ul>
+      <li><strong>Définition</strong> : C’est une opération qui enregistre les modifications dans l’historique du dépôt. Un commit est un instantané de votre projet à un moment donné.</li>
+      <li><strong>Utilisation</strong> : Avant de pousser vos changements vers un dépôt distant, vous devez d’abord commettre ces changements localement pour les sauvegarder et les organiser.</li>
+    </ul>
+  </li>
+  <li><strong>Pull</strong> :
+    <ul>
+      <li><strong>Définition</strong> : Cette commande récupère les dernières modifications du dépôt distant et les fusionne avec votre dépôt local.</li>
+      <li><strong>Utilisation</strong> : Utilisé pour synchroniser votre copie locale du dépôt avec les modifications apportées par d’autres collaborateurs ou par vous-même à partir d’un autre endroit.</li>
+    </ul>
+  </li>
+</ol>
+
+<blockquote>
+  <p>Ces opérations sont essentielles pour gérer le code source et collaborer efficacement avec d’autres développeurs.</p>
+</blockquote>
+
+<h2 id="github-pages">Github Pages</h2>
+
+<p><strong>GitHub Pages</strong> est un service de GitHub qui permet d’héberger des sites web directement à partir d’un dépôt GitHub. Il est souvent utilisé pour créer des sites personnels, des blogs ou des pages de documentation pour des projets open-source. Ces sites sont servis via l’URL <code class="language-plaintext highlighter-rouge">username.github.io</code> ou <code class="language-plaintext highlighter-rouge">username.github.io/repository</code>, et peuvent être configurés pour utiliser des noms de domaine personnalisés.</p>
+
+<p>Voici un aperçu de son fonctionnement et comment l’utiliser pour héberger votre site web.</p>
+
+<ol>
+  <li><strong>Fonctionnement de GitHub Pages</strong>
+GitHub Pages fonctionne en récupérant des fichiers statiques (HTML, CSS, JavaScript) directement à partir d’un dépôt GitHub public ou privé, puis en les publiant sous forme d’un site web. Les utilisateurs peuvent héberger des pages pour eux-mêmes, des organisations ou des projets spécifiques.</li>
+</ol>
+
+<ul>
+  <li><strong>Sites utilisateur ou organisation</strong> : Hébergés sous <code class="language-plaintext highlighter-rouge">username.github.io</code> (ou <code class="language-plaintext highlighter-rouge">organization.github.io</code>). Ce type de site utilise un dépôt spécifique nommé <code class="language-plaintext highlighter-rouge">username.github.io</code> ou <code class="language-plaintext highlighter-rouge">organization.github.io</code>.</li>
+  <li><strong>Sites de projet</strong> : Hébergés sous <code class="language-plaintext highlighter-rouge">username.github.io/nom-du-repository</code>. Chaque dépôt GitHub peut avoir une page GitHub dédiée à un projet spécifique.</li>
+</ul>
+
+<ol>
+  <li><strong>Créer un site GitHub Pages</strong></li>
+</ol>
+
+<p>Étape 1 : Créer un dépôt</p>
+
+<p>Pour créer un site avec GitHub Pages, commencez par créer un dépôt sur GitHub. Voici les deux cas possibles :</p>
+
+<ul>
+  <li>Pour un <strong>site utilisateur ou organisation</strong>, le dépôt doit obligatoirement être nommé <code class="language-plaintext highlighter-rouge">username.github.io</code>.</li>
+  <li>Pour un <strong>site de projet</strong>, vous pouvez nommer le dépôt comme vous le souhaitez.</li>
+</ul>
+
+<p>Etape 2 : Ajouter des fichiers de site web
+Une fois le dépôt créé, ajoutez les fichiers de votre site web (HTML, CSS, JavaScript).</p>
+
+<p>Exemple de structure de fichiers :</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>index.html
+style.css
+script.js
+</code></pre></div></div>
+
+<p>Étape 3 : Configurer GitHub Pages</p>
+
+<ol>
+  <li>
+    <p><strong>Accédez aux paramètres du dépôt</strong> :</p>
+
+    <ul>
+      <li>Dans le dépôt GitHub, allez dans l’onglet <code class="language-plaintext highlighter-rouge">Settings</code>.</li>
+    </ul>
+  </li>
+  <li><strong>Activer GitHub Pages</strong> :
+    <ul>
+      <li>Faites défiler la page jusqu’à la section <strong>GitHub Pages</strong>.</li>
+      <li>Sous “Source”, vous pouvez choisir quelle branche et quel répertoire de votre dépôt sera utilisé pour héberger les fichiers du site. Par défaut, c’est la branche <code class="language-plaintext highlighter-rouge">main</code> ou <code class="language-plaintext highlighter-rouge">master</code> du dépôt, mais vous pouvez aussi spécifier un sous-répertoire comme <code class="language-plaintext highlighter-rouge">/docs</code>.</li>
+    </ul>
+  </li>
+  <li><strong>Sélectionnez la branche</strong> :
+    <ul>
+      <li>Choisissez la branche qui contient les fichiers HTML de votre site. Si vous avez une branche dédiée, comme <code class="language-plaintext highlighter-rouge">gh-pages</code>, sélectionnez-la.</li>
+    </ul>
+  </li>
+  <li><strong>Enregistrer les modifications</strong> :
+    <ul>
+      <li>Après avoir configuré la source, GitHub génère et héberge automatiquement le site.</li>
+    </ul>
+  </li>
+</ol>
+
+<p>Étape 4 : Accéder à votre site</p>
+
+<p>Une fois que GitHub Pages a terminé le déploiement de votre site (ce qui prend généralement quelques minutes), vous pouvez y accéder via l’URL <code class="language-plaintext highlighter-rouge">https://username.github.io</code> pour un site utilisateur ou <code class="language-plaintext highlighter-rouge">https://username.github.io/nom-du-repository</code> pour un site de projet.</p>
+
+<h2 id="github-student-developer-pack"><strong>GitHub Student Developer Pack</strong></h2>
+
+<p>Le <strong>GitHub Student Developer Pack</strong> est une collection de logiciels et de services gratuits ou à prix réduit fournis par GitHub et ses partenaires, exclusivement pour les étudiants. Il inclut des offres pour des outils de développement, d’hébergement, d’analyse de code, d’apprentissage, et même des services de marketing ou de design.</p>
+
+<p>Principaux avantages du Pack :</p>
+
+<ul>
+  <li><strong>Accès gratuit à GitHub Pro</strong> :
+    <ul>
+      <li>Avec GitHub Pro, les étudiants bénéficient de fonctionnalités avancées sur GitHub, telles que l’accès à des <strong>dépôts privés illimités</strong>, des <strong>insights</strong> pour leurs projets, et un <strong>support avancé</strong>.</li>
+    </ul>
+  </li>
+  <li><strong>Outils de développement gratuits</strong> :
+    <ul>
+      <li>Des outils comme <strong>JetBrains</strong> (pour IntelliJ IDEA, PyCharm, etc.) qui offrent des licences d’accès à leur suite complète d’IDEs.</li>
+      <li><strong>Visual Studio Code</strong> et des crédits Azure via <strong>Microsoft Azure for Students</strong> pour héberger des applications cloud.</li>
+    </ul>
+  </li>
+  <li><strong>Hébergement et services cloud</strong> :
+    <ul>
+      <li>Des crédits gratuits chez des services cloud tels que <strong>DigitalOcean</strong>, <strong>Heroku</strong>, <strong>AWS</strong>, et <strong>Google Cloud Platform</strong>.</li>
+      <li>Hébergement de conteneurs et d’applications via <strong>GitHub Actions</strong> et des pipelines CI/CD intégrés.</li>
+    </ul>
+  </li>
+  <li><strong>Conception et développement web</strong> :
+    <ul>
+      <li>Accès à des outils de création et de design tels que <strong>Canva Pro</strong> pour la création graphique.</li>
+      <li><strong>Bootstrap Studio</strong> et <strong>Figma</strong> pour la conception de sites web et d’interfaces utilisateurs.</li>
+    </ul>
+  </li>
+  <li><strong>Outils d’apprentissage et de gestion de projet</strong> :
+    <ul>
+      <li>Plateformes éducatives comme <strong>Educative</strong> (qui propose des cours interactifs) et <strong>Datacamp</strong> pour apprendre les compétences en science des données.</li>
+      <li>Outils de gestion de projet et de collaboration tels que <strong>Trello</strong> et <strong>Notion</strong> pour organiser et suivre les tâches.</li>
+    </ul>
+  </li>
+  <li><strong>Autres outils</strong> : Par exemple, <strong>Namecheap</strong> offre des domaines gratuits pour l’hébergement de sites web.</li>
+</ul>
+
+<p>Exemples d’outils et services inclus :</p>
+<ul>
+  <li><strong>DigitalOcean</strong> : 100$ de crédits pour l’hébergement cloud.</li>
+  <li><strong>Heroku</strong> : Hébergement cloud gratuit avec fonctionnalités avancées.</li>
+  <li><strong>JetBrains</strong> : Accès gratuit aux outils JetBrains, tels que PyCharm, IntelliJ, WebStorm, etc.</li>
+  <li><strong>Namecheap</strong> : Un domaine gratuit <code class="language-plaintext highlighter-rouge">.me</code> et un certificat SSL.</li>
+  <li><strong>AWS Educate</strong> : Crédits pour l’utilisation d’AWS.</li>
+  <li><strong>Bootstrap Studio</strong> : Licence gratuite pour la création de sites web Bootstrap.</li>
+  <li><strong>Microsoft Azure</strong> : Accès gratuit à des services cloud avec Azure.</li>
+  <li><strong>Figma</strong> : Outil de conception d’interface collaborative.</li>
+  <li><strong>Educative.io</strong> : Cours interactifs gratuits sur des sujets technologiques.</li>
+  <li><strong>Notion</strong> : Outil de productivité gratuit pour les étudiants.</li>
+</ul>
+
+<ol>
+  <li><strong>Accès à GitHub Pro</strong>
+Le programme permet aux étudiants de bénéficier d’un abonnement gratuit à <strong>GitHub Pro</strong>. Les fonctionnalités incluent :
+    <ul>
+      <li><strong>Dépôts privés illimités</strong> : En tant qu’étudiant, vous pouvez créer autant de dépôts privés que vous le souhaitez pour travailler sur vos projets personnels ou universitaires.</li>
+      <li><strong>Outils de gestion de projet avancés</strong> : Suivez vos tâches, gérez des équipes, et obtenez des statistiques sur vos contributions grâce aux outils GitHub Pro.</li>
+      <li><strong>Accès à GitHub Actions et Packages</strong> : Utilisation de GitHub Actions pour automatiser vos workflows de CI/CD, et GitHub Packages pour héberger des packages privés.</li>
+    </ul>
+  </li>
+  <li><strong>Ressources d’apprentissage et de développement</strong>
+Le GitHub Student Developer Pack est un excellent moyen de <strong>développer des compétences</strong> en utilisant des outils de développement et des environnements de production professionnels. Voici quelques ressources d’apprentissage intégrées dans le Pack :</li>
+</ol>
+
+<ul>
+  <li><strong>Cours interactifs et certifications</strong> : Grâce à des plateformes comme <strong>Educative</strong>, <strong>Datacamp</strong>, et <strong>Codecademy</strong>, les étudiants peuvent suivre des cours sur des sujets variés comme le développement web, les algorithmes, la science des données, etc.</li>
+  <li><strong>Apprentissage du cloud</strong> : Avec des crédits AWS, Google Cloud et Azure, les étudiants peuvent apprendre à déployer des applications cloud, configurer des services d’hébergement et acquérir des compétences recherchées dans le monde professionnel.</li>
+  <li><strong>Participation à des communautés open-source</strong> : Les étudiants peuvent contribuer à des projets open-source directement via GitHub, développer leur portfolio et leur visibilité dans la communauté de développeurs.</li>
+</ul>
+
+<ol>
+  <li><strong>Développement de portfolio professionnel</strong>
+Un autre avantage majeur du programme GitHub pour les étudiants est la possibilité de développer et d’héberger un <strong>portfolio professionnel</strong> avec GitHub Pages. Cela permet aux étudiants de :
+    <ul>
+      <li><strong>Créer un site web personnel</strong> pour montrer leurs projets.</li>
+      <li><strong>Mettre en avant des contributions open-source</strong>.</li>
+      <li><strong>Partager des projets professionnels et académiques</strong> avec des employeurs potentiels ou des mentors.</li>
+    </ul>
+  </li>
+  <li><strong>Accès aux outils de collaboration et de gestion</strong>
+Pour les projets d’équipe, GitHub facilite la collaboration à travers des outils comme <strong>GitHub Classroom</strong> et <strong>GitHub Projects</strong>. Ces outils permettent aux étudiants de travailler sur des projets de groupe, de suivre des tâches, de gérer le versioning de code, et d’intégrer des workflows CI/CD.</li>
+</ol>
+
+<p>GitHub Classroom :
+GitHub Classroom est particulièrement utile pour les enseignants et les étudiants dans le cadre de projets académiques. Il permet aux enseignants de créer des <strong>devoirs basés sur des dépôts GitHub</strong> et d’évaluer les projets des étudiants facilement.</p>
+
+<ol>
+  <li><strong>Éligibilité et inscription</strong>
+Conditions d’éligibilité :
+Pour bénéficier de ces avantages, les étudiants doivent répondre à certaines conditions :
+    <ul>
+      <li><strong>Être inscrit dans un établissement d’enseignement</strong> (université, école, etc.).</li>
+      <li>Fournir un <strong>e-mail académique</strong> valide ou une preuve d’inscription (comme une carte d’étudiant).</li>
+    </ul>
+  </li>
+</ol>
+
+<p>Comment s’inscrire :
+	1. Rendez-vous sur la page du <strong>GitHub Student Developer Pack</strong> : <a href="https://education.github.com/pack">https://education.github.com/pack</a>.
+	2. Cliquez sur “Get your Pack”.
+	3. Vérifiez votre statut étudiant en fournissant une <strong>adresse e-mail académique</strong> ou une <strong>preuve d’inscription</strong> (une photo de votre carte d’étudiant par exemple).
+	4. Une fois validé, vous aurez accès aux outils et services inclus dans le Pack.</p>
+
+<ol>
+  <li><strong>Pourquoi utiliser GitHub Student Developer Pack ?</strong>
+Le GitHub Student Developer Pack est une excellente opportunité pour :
+    <ul>
+      <li><strong>Acquérir des compétences techniques</strong> en utilisant des outils professionnels.</li>
+      <li><strong>Créer un portfolio solide</strong> en ligne pour attirer l’attention des employeurs.</li>
+      <li><strong>Travailler sur des projets réels</strong> et se préparer au monde professionnel.</li>
+      <li><strong>Collaborer</strong> avec d’autres étudiants ou des contributeurs open-source.</li>
+    </ul>
+  </li>
+</ol>
+
+<p>Ce pack offre une <strong>valeur considérable</strong> aux étudiants, en rendant accessibles des outils et services normalement payants, tout en les aidant à développer des compétences pratiques et à s’immerger dans le monde du développement logiciel.</p>
+
+<h2 id="scénarii">Scénarii</h2>
+
+<p>Lorsque vous effectuez un <strong>push</strong> sur un dépôt GitHub, plusieurs scénarios peuvent survenir en fonction de l’état de votre dépôt local par rapport au dépôt distant. Voici les scénarios principaux, en fonction de si votre dépôt est <strong>à jour</strong>, <strong>en avance</strong> ou <strong>en retard</strong> par rapport au dépôt distant.</p>
+
+<ol>
+  <li><strong>Scénario 1 : Votre dépôt local est à jour avec le dépôt distant</strong>
+Dans ce cas, les branches locales et distantes sont synchronisées, c’est-à-dire qu’elles contiennent les mêmes commits. Le <code class="language-plaintext highlighter-rouge">push</code> se déroule alors sans problème, car il n’y a pas de divergence entre le dépôt local et le dépôt distant.</li>
+</ol>
+
+<p><strong>Commande :</strong></p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git push origin &lt;nom-branche&gt;
+</code></pre></div></div>
+
+<ol>
+  <li><strong>Scénario 2 : Votre dépôt local est en avance sur le dépôt distant</strong>
+Cela signifie que vous avez effectué des <strong>commits</strong> localement, mais que ces commits n’existent pas encore sur le dépôt distant. Dans ce cas, votre dépôt local a de nouvelles modifications que le dépôt distant n’a pas.</li>
+</ol>
+
+<p>Cas où le dépôt distant n’a pas changé :</p>
+<ul>
+  <li><strong>Résultat</strong> : Le <code class="language-plaintext highlighter-rouge">push</code> est simple et fonctionne correctement. Vos nouveaux commits seront ajoutés au dépôt distant.</li>
+</ul>
+
+<p>Cas où le dépôt distant a changé :</p>
+<ul>
+  <li><strong>Problème potentiel</strong> : Si des changements ont été apportés au dépôt distant, il est possible que Git refuse le <code class="language-plaintext highlighter-rouge">push</code>, car il y aurait un <strong>conflit</strong> entre les deux versions (locale et distante).</li>
+</ul>
+
+<p><strong>Message d’erreur typique :</strong></p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">!</span> <span class="o">[</span>rejected]        &lt;nom-branche&gt; -&gt; &lt;nom-branche&gt; <span class="o">(</span>non-fast-forward<span class="o">)</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>Solution</strong> : Vous devrez d’abord <strong>récupérer les modifications du dépôt distant</strong> avant de pouvoir pousser vos propres changements.</li>
+</ul>
+
+<p><strong>Commande :</strong></p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull <span class="nt">--rebase</span> origin &lt;nom-branche&gt;
+<span class="c"># Résolvez les conflits s'il y en a</span>
+git push origin &lt;nom-branche&gt;
+</code></pre></div></div>
+
+<ol>
+  <li><strong>Scénario 3 : Votre dépôt local est en retard par rapport au dépôt distant</strong>
+Votre dépôt local est “en retard” lorsqu’il manque des commits qui ont été ajoutés au dépôt distant par d’autres collaborateurs. Cela signifie que des modifications ont été faites sur le dépôt distant que vous n’avez pas encore récupérées.</li>
+</ol>
+
+<p>Cas où vous n’avez pas encore de nouveaux commits localement :</p>
+<ul>
+  <li><strong>Solution</strong> : Vous pouvez simplement faire un <code class="language-plaintext highlighter-rouge">pull</code> pour récupérer les commits distants.</li>
+</ul>
+
+<p><strong>Commande :</strong></p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull origin &lt;nom-branche&gt;
+</code></pre></div></div>
+<p>Cas où vous avez des commits locaux (en avance et en retard à la fois) :</p>
+<ul>
+  <li><strong>Problème</strong> : Vous ne pouvez pas effectuer de <code class="language-plaintext highlighter-rouge">push</code> tant que vous n’avez pas intégré les modifications distantes dans votre historique de commits local.</li>
+</ul>
+
+<p><strong>Solution</strong> : Faire un <strong>pull avec rebase</strong> pour intégrer les changements distants et placer vos commits locaux au-dessus.</p>
+
+<p><strong>Commande :</strong></p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull <span class="nt">--rebase</span> origin &lt;nom-branche&gt;
+<span class="c"># Résolvez les conflits s'il y en a</span>
+git push origin &lt;nom-branche&gt;
+</code></pre></div></div>
+
+<ol>
+  <li><strong>Scénario 4 : Conflits lors du pull</strong></li>
+</ol>
+
+<p>Lorsque vous tentez de faire un <code class="language-plaintext highlighter-rouge">git pull</code> (ou <code class="language-plaintext highlighter-rouge">git pull --rebase</code>), il peut y avoir des <strong>conflits</strong> si les mêmes fichiers ont été modifiés à la fois localement et sur le dépôt distant. Vous devrez résoudre ces conflits manuellement en choisissant quelles modifications garder.</p>
+
+<p><strong>Étapes pour résoudre un conflit :</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Git marquera les fichiers en conflit.  
+
+2. Ouvrez les fichiers pour voir les sections en conflit.  
+
+3. Modifiez manuellement le fichier pour résoudre le conflit.  
+
+4. Ajoutez les fichiers résolus (`git add`).  
+
+5. Continuez le rebase ou le merge (`git rebase --continue` ou `git merge --continue`).  
+
+6. Poussez ensuite vos modifications (`git push`).  
+</code></pre></div></div>
+
+<ol>
+  <li><strong>Scénario 5 : Force Push</strong></li>
+</ol>
+
+<p>Si vous avez réécrit l’historique des commits locaux, par exemple avec un <strong>rebase</strong> ou un <strong>reset</strong>, vous devrez utiliser un <strong>force push</strong> pour remplacer l’historique distant avec votre nouvel historique local.</p>
+
+<p><strong>Commande :</strong></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git push <span class="nt">--force</span> origin &lt;nom-branche&gt;
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Attention</strong> : Le <code class="language-plaintext highlighter-rouge">force push</code> peut être dangereux car il réécrit l’historique sur le dépôt distant, ce qui peut poser des problèmes aux autres collaborateurs.</p>
+</blockquote>
+
+<p>Résumé :</p>
+
+<ul>
+  <li>
+    <p><strong>Dépôt local à jour</strong> : Le <code class="language-plaintext highlighter-rouge">push</code> est simple et réussi.</p>
+  </li>
+  <li>
+    <p><strong>Dépôt local en avance</strong> : Si le dépôt distant n’a pas changé, le <code class="language-plaintext highlighter-rouge">push</code> est direct. Sinon, un <code class="language-plaintext highlighter-rouge">pull</code> est nécessaire.</p>
+  </li>
+  <li><strong>Dépôt local en retard</strong> : Il faut d’abord faire un <code class="language-plaintext highlighter-rouge">pull</code> pour récupérer les changements distants.</li>
+  <li>
+    <p><strong>Conflits</strong> : Ils doivent être résolus manuellement avant de pouvoir pousser.</p>
+  </li>
+  <li><strong>Force Push</strong> : Nécessaire si l’historique a été réécrit localement.</li>
+</ul>
+
+<p>Ces scénarios couvrent la plupart des situations que vous pouvez rencontrer lors d’un <code class="language-plaintext highlighter-rouge">git push</code> sur GitHub.</p>
+
+<blockquote>
+  <p>Si vous avez des questions plus spécifiques ou des scénarios en tête, n’hésitez pas à demander !</p>
+</blockquote>
+
+      </article><nav class="pager" aria-label="Pages voisines"><a class="pager-prev" href="4-UML-TP.html" rel="prev"><small>Précédent</small>UML Travaux Pratiques</a><a class="pager-next" href="6-Git-TP.html" rel="next"><small>Suivant</small>Git Travaux Pratiques</a></nav></main>
+
+    <footer class="footer">
+      <p>© 2024–2026 Bastien Baranoff · <a href="../../privacy.html">Confidentialité</a> · <button type="button" class="footer-button" data-consent-open>Gestion des cookies</button> · <a href="https://github.com/bbaranoff/bbaranoff.github.io" rel="noopener">Source</a> · rév. <a href="https://github.com/bbaranoff/bbaranoff.github.io/commit/53799e72402aee6145afe694f633b72c8672f3f9" rel="noopener">53799e7</a></p>
+    </footer>
+  </div><section class="consent" id="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+  <h2 class="consent-title" id="consent-title">Vos choix en matière de cookies</h2>
+  <p id="consent-text">Ce site fonctionne sans cookie. Avec votre accord, des services tiers peuvent en déposer pour mesurer l'audience et lire les vidéos intégrées. Vous pouvez changer d'avis à tout moment via «&nbsp;Gestion des cookies&nbsp;» en bas de page.</p>
+
+  <form class="consent-options" id="consent-options" hidden>
+    <label class="consent-option">
+      <input type="checkbox" checked disabled>
+      <span><strong>Fonctionnement du site</strong> — mémorisation de vos choix (stockage local, aucun traceur). Toujours actif.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="analytics">
+      <span><strong>Mesure d'audience</strong> — Google Analytics (Google Ireland Ltd) : pages vues et provenance, cookies <code>_ga</code> conservés 13 mois.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="video">
+      <span><strong>Vidéos</strong> — lecteur YouTube (Google Ireland Ltd) intégré aux cours et projets ; il peut déposer ses propres cookies.</span>
+    </label>
+  </form>
+
+  <div class="consent-actions">
+    <button type="button" class="btn" data-consent-action="refuse">Tout refuser</button>
+    <button type="button" class="btn" data-consent-action="accept">Tout accepter</button>
+    <button type="button" class="btn" data-consent-action="save" hidden>Enregistrer mes choix</button>
+  </div>
+  <p class="consent-more">
+    <button type="button" class="consent-link" data-consent-action="customize">Personnaliser</button>
+    <a href="../../privacy.html#cookies-et-traceurs">Politique de confidentialité</a>
+  </p>
+</section>
+<!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<style>#c3-cookies { top: 24px; bottom: auto; }</style>
+<!--/c3-cookies-->
+</body>
+</html>

@@ -1,0 +1,35 @@
+/* c3-me.css — the c54x.org dark theme (c3) over bbaranoff.github.io's own style sheet, for /me.
+   The site is built on tokens (assets/css/site.css, section 1): they are set here, for both colour schemes.
+   Linked after site.css by tools/build-me.sh. */
+html:root{
+  color-scheme: dark;
+  --bg:#001300; --surface:#0a1f08; --text:#ebedf0; --muted:#9fc9a8; --border:rgba(117,180,75,.35);
+  --accent:#75b44b; --accent-hover:#ffbc40; --accent-soft:rgba(117,180,75,.14); --code-bg:#0a1f08; --mark:#F28931;
+  --ink-bg:#001300; --ink-bg-2:#0a1f08; --ink-text:#ebedf0; --ink-muted:#9fc9a8; --ink-border:rgba(117,180,75,.35); --signal:#75b44b;
+  --note:#15ada3; --tip:#75b44b; --warning:#ffbc40; --danger:#F28931;
+  --tok-comment:#7EAE83; --tok-keyword:#15ada3; --tok-string:#ffbc40; --tok-number:#F28931; --tok-name:#ebedf0; --tok-tag:#75b44b;
+  --sans:"Hack","DejaVu Sans Mono",ui-monospace,monospace; --mono:"Hack","DejaVu Sans Mono",ui-monospace,monospace;
+  --radius:0px;
+}
+body{ background:#001300; }
+h1,h2,.prose h1,.prose h2,.prose .hero h1,.brand-text strong,.topbar-title,.nav-caption{
+  font-family:"Jersey 10","Hack",monospace!important; font-weight:400!important; letter-spacing:1px; line-height:1.02; }
+.prose h1{ font-size:clamp(2.4rem,1.8rem + 2.6vw,3.6rem); color:#75b44b; border-bottom:4px solid #75b44b; padding-bottom:.12em; }
+.prose h2{ font-size:clamp(1.8rem,1.4rem + 1.6vw,2.5rem); color:#75b44b; border:0; }
+.prose h2::after{ content:""; display:block; width:120px; height:6px; margin-top:8px; background:#15ada3; }
+.prose h3{ color:#15ada3; font-weight:700; }
+.prose strong{ color:#ffbc40; }
+.brand-text strong{ font-size:1.7rem; color:#75b44b; }
+.nav-caption{ font-size:1.25rem; color:#F28931!important; }
+.sidebar{ border-right:2px solid #75b44b; }
+.topbar{ border-bottom:4px solid #75b44b; }
+.prose .hero h1{ border:0; }
+.hero{ border:2px solid #75b44b; }
+.btn-primary,.hero .btn-primary{ background:#F28931!important; color:#001300!important; border-color:#F28931!important; box-shadow:5px 5px 0 #75b44b; font-weight:700; }
+.btn-primary:hover,.hero .btn-primary:hover{ background:#ffbc40!important; border-color:#ffbc40!important; }
+.prose mark,mark{ color:#001300; }
+.prose img{ border:2px solid #75b44b; }
+*,*::before,*::after{ border-radius:0!important; }
+::selection{ background:#75b44b; color:#001300; }
+.hero{ background:#0a1f08!important; background-image:none!important; }
+.prose h1 code{ font-size:.8em; background:transparent; border:0; color:#ffbc40; }

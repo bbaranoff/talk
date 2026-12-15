@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Cours GSM — l’attachement d’un mobile, étape par étape | Bastien Baranoff</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Cours GSM — l’attachement d’un mobile, étape par étape" />
+<meta name="author" content="Bastien Baranoff" />
+<meta property="og:locale" content="fr" />
+<meta name="description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<meta property="og:description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<link rel="canonical" href="3-GSM-etape-par-etape.html" />
+<meta property="og:url" content="https://bbaranoff.github.io/cours/telco/3-GSM-etape-par-etape.html" />
+<meta property="og:site_name" content="Bastien Baranoff" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Cours GSM — l’attachement d’un mobile, étape par étape" />
+<meta name="twitter:site" content="@bastienbaranoff" />
+<meta name="twitter:creator" content="@bastienbaranoff" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Bastien Baranoff"},"description":"Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa.","headline":"Cours GSM — l’attachement d’un mobile, étape par étape","url":"https://bbaranoff.github.io/cours/telco/3-GSM-etape-par-etape.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="theme-color" content="#001300">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=1796636920">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/c3-me.css?v=dbb1a89bdf">
+  <script>window.site = { baseurl: "/me", analyticsId: null };</script>
+  <script defer src="../../assets/js/site.js?v=1796636920"></script>
+  <script defer src="../../assets/js/consent.js?v=1796636920"></script>
+</head>
+<body>
+  <a class="skip-link" href="3-GSM-etape-par-etape.html#content">Aller au contenu</a>
+
+  <header class="topbar">
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="topbar-title" href="../../index.html">Bastien Baranoff</a>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="../../index.html">
+      <svg class="brand-mark" viewbox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"></rect><path d="M5 20h3l2-9 3 13 3-18 3 16 2-7 2 5h4"></path></svg>
+      <span class="brand-text"><strong>Bastien Baranoff</strong><small>SDR &amp; cybersécurité</small></span>
+    </a>
+    <form class="search" action="../../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher dans le site" autocomplete="off">
+    </form>
+    <nav class="nav" aria-label="Navigation principale"><ul class="nav-list">
+  <li><a href="../../index.html">Accueil</a></li>
+<li><a href="../../whoami.html">À propos</a></li>
+</ul>
+<a class="nav-caption" href="../index.html">Cours</a>
+  <ul class="nav-list">
+<li class="nav-group">
+          <a href="../methodes/index.html">Méthodes</a>
+          <ul class="nav-list">
+<li><a href="../methodes/1-Agile.html">Methodes Agiles</a></li>
+<li><a href="../methodes/2-Agile-TP.html">TP Agile</a></li>
+<li><a href="../methodes/3-UML.html">Introduction à l’UML</a></li>
+<li><a href="../methodes/4-UML-TP.html">UML Travaux Pratiques</a></li>
+<li><a href="../methodes/5-Git.html">Introduction à GIT</a></li>
+<li><a href="../methodes/6-Git-TP.html">Git Travaux Pratiques</a></li>
+</ul>
+        </li>
+<li class="nav-group">
+          <a href="index.html">Télécom &amp; SDR</a>
+          <ul class="nav-list">
+<li><a href="1-Lab-GSM-multiPLMN.html">Lab GSM multi-opérateur — osmo_egprs</a></li>
+<li><a href="2-QEMU-Calypso.html">Émulation du baseband Calypso — qemu-calypso</a></li>
+<li><a href="3-GSM-etape-par-etape.html" aria-current="page">Cours GSM — l’attachement d’un mobile, étape par étape</a></li>
+<li><a href="4-A5-1-cracking.html">Casser A5/1 — de la capture au Kc, à la main</a></li>
+</ul>
+        </li>
+</ul>
+<a class="nav-caption" href="../../projects/index.html">Projets</a>
+  <ul class="nav-list">
+<li><a href="../../projects/0-abstract_radio.html">Abstract — Attaques sur les protocoles radio</a></li>
+<li><a href="../../projects/cryptanalyse.html">Cryptanalyse — TEA1 &amp; DST80</a></li>
+<li><a href="../../projects/qemu-calypso.html">QEMU-Calypso</a></li>
+<li><a href="../../projects/radio_stuff.html">LoRa — Traqueur GPS via LoRaWAN</a></li>
+<li><a href="../../projects/telco.html">Redirection LTE / 5G-NSA → 2G</a></li>
+</ul>
+<a class="nav-caption" href="../../exemples/index.html">Exemples</a>
+  <ul class="nav-list"></ul>
+<a class="nav-caption" href="../../archives/index.html">Archives</a>
+  <ul class="nav-list"><li><a href="../../archives/To_Do.html">To Do : Build the portfolio</a></li></ul></nav>
+    
+
+
+
+
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs side" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/cours/">cours SDR <small>— le SDR Blackbook</small></a><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/qosmo/">qosmo <small>— le Calypso dans QEMU</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+<a class="sidebar-link" href="https://github.com/bbaranoff" rel="noopener">github.com/bbaranoff</a>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <div class="page">
+    <main class="content" id="content"><div class="page-meta">
+        <nav class="breadcrumbs" aria-label="Fil d'Ariane">
+          <a href="../../index.html">Accueil</a><a href="../index.html">Cours</a><a href="index.html">Télécom &amp; SDR</a><span aria-current="page">Cours GSM — l’attachement d’un mobile, étape par étape</span>
+        </nav><a class="edit-link" href="https://github.com/bbaranoff/bbaranoff.github.io/edit/main/cours/telco/3-GSM-etape-par-etape.md" rel="noopener">Modifier sur GitHub</a>
+</div>
+<article class="prose"><h1 id="cours-gsm--lattachement-dun-mobile-étape-par-étape">Cours GSM — l’attachement d’un mobile, étape par étape</h1>
+
+<blockquote>
+  <p>De la <strong>synchro radio</strong> au <strong>premier appel voix</strong>, chaque étape que franchit un
+téléphone GSM pour s’attacher à un réseau. Pour chacune : ce qui est
+<strong>nécessaire</strong>, puis <strong>deux cadres</strong> — la version <strong><code class="language-plaintext highlighter-rouge">shunt_legit</code></strong> (l’hôte
+démodule) et la version <strong>DSP natif</strong> (le vrai baseband Calypso), telles que
+<a href="2-QEMU-Calypso.html">qemu-calypso</a> les mesure.</p>
+</blockquote>
+
+<div class="callout callout-tip">
+  <p class="callout-title">Astuce</p>
+  <div class="callout-body">
+<p>Ce cours suit la séquence réelle mesurée sur le banc <code class="language-plaintext highlighter-rouge">shunt_legit</code> du 2026-08-24 :
+<code class="language-plaintext highlighter-rouge">synchro FB → synchro SB → sysinfo → camp → RACH → canal dédié → authentification
+→ chiffrement A5/1 → Location Update → appel voix → SMS</code>. À droite de chaque
+étape, l’état du <strong>mode natif</strong>, où le DSP fait lui-même le travail.</p>
+
+</div>
+</div>
+
+
+<div class="gsmviz">
+<style>
+.gsmviz{--gv-bg0:#0c0e1a;--gv-bg1:#151a34;--gv-panel:#181d38;--gv-panel2:#212748;--gv-ink:#eef1ff;--gv-mut:#9aa0c8;--gv-mut2:#6f76a6;--gv-line:rgba(255,255,255,.09);--gv-cyan:#33e1d0;--gv-violet:#8b7cff;--gv-pink:#ff5d84;--gv-amber:#f5b74a;--gv-green:#5ce6a1;--gv-mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  margin:26px 0 32px;padding:clamp(18px,2.6vw,30px);border-radius:20px;color:var(--gv-ink);
+  background:radial-gradient(900px 480px at 88% -20%,rgba(139,124,255,.18),transparent 60%),radial-gradient(760px 420px at 4% 120%,rgba(51,225,208,.14),transparent 60%),linear-gradient(160deg,var(--gv-bg0),var(--gv-bg1));
+  border:1px solid var(--gv-line);box-shadow:0 30px 90px -44px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden}
+.gsmviz::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;background-image:linear-gradient(var(--gv-line) 1px,transparent 1px),linear-gradient(90deg,var(--gv-line) 1px,transparent 1px);background-size:38px 38px;mask:radial-gradient(120% 120% at 50% 0,#000 28%,transparent 76%)}
+.gsmviz *{box-sizing:border-box}
+.gsmviz .gv-head{display:flex;align-items:center;gap:12px;position:relative;margin-bottom:6px}
+.gsmviz .gv-dot{width:11px;height:11px;border-radius:50%;background:var(--gv-cyan);box-shadow:0 0 18px var(--gv-cyan)}
+.gsmviz .gv-eyebrow{font:600 10px/1 var(--gv-mono);letter-spacing:.3em;text-transform:uppercase;color:var(--gv-mut)}
+.gsmviz .gv-title{font:800 clamp(20px,3.4vw,30px)/1.05 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.02em;margin:6px 0 2px;position:relative}
+.gsmviz .gv-title b{background:linear-gradient(92deg,var(--gv-cyan),var(--gv-violet) 60%,var(--gv-pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gsmviz .gv-sub{color:var(--gv-mut);font:500 13px/1.5 -apple-system,sans-serif;max-width:70ch;position:relative}
+.gsmviz .gv-bread{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:20px 0 6px;position:relative}
+.gsmviz .gv-pill{font:600 10px/1 var(--gv-mono);letter-spacing:.05em;color:var(--gv-mut);border:1px solid var(--gv-line);background:rgba(255,255,255,.02);border-radius:8px;padding:8px 11px;white-space:nowrap}
+.gsmviz .gv-pill b{color:var(--gv-ink)}
+.gsmviz .gv-pill.on{color:var(--gv-cyan);border-color:rgba(51,225,208,.4)}
+.gsmviz .gv-arr{color:var(--gv-mut2);font:700 12px/1 var(--gv-mono)}
+.gsmviz .gv-sec{margin-top:22px;position:relative}
+.gsmviz .gv-lab{font:600 10px/1 var(--gv-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--gv-mut);margin-bottom:11px}
+.gsmviz .gv-frame{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.gsmviz .gv-ts{border-radius:9px;padding:12px 6px 10px;text-align:center;background:linear-gradient(180deg,var(--gv-panel2),var(--gv-panel));border:1px solid var(--gv-line);transition:transform .18s}
+.gsmviz .gv-ts:hover{transform:translateY(-3px)}
+.gsmviz .gv-ts .n{font:700 12px/1 var(--gv-mono);color:var(--gv-mut)}
+.gsmviz .gv-ts .t{font:600 8px/1.3 var(--gv-mono);color:var(--gv-mut2);margin-top:6px;letter-spacing:.04em}
+.gsmviz .gv-ts.act{background:linear-gradient(180deg,rgba(139,124,255,.34),rgba(51,225,208,.10));border-color:rgba(139,124,255,.55)}
+.gsmviz .gv-ts.act .n{color:var(--gv-ink)}.gsmviz .gv-ts.act .t{color:var(--gv-cyan)}
+.gsmviz .gv-axis{display:flex;justify-content:space-between;color:var(--gv-mut2);font:500 10px/1 var(--gv-mono);margin-top:9px}
+.gsmviz .gv-burst{display:flex;height:54px;border-radius:9px;overflow:hidden;border:1px solid var(--gv-line)}
+.gsmviz .gv-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 10px/1 var(--gv-mono);color:#0c0e1a;min-width:0;padding:2px;text-align:center}
+.gsmviz .gv-seg small{font:600 8px/1 var(--gv-mono);opacity:.72}
+.gsmviz .gv-seg.tail{background:#3a4170;color:var(--gv-mut)}
+.gsmviz .gv-seg.data{background:linear-gradient(180deg,var(--gv-cyan),#1fb9ab)}
+.gsmviz .gv-seg.steal{background:var(--gv-pink)}
+.gsmviz .gv-seg.train{background:linear-gradient(180deg,var(--gv-violet),#6a5bff);color:#fff}
+.gsmviz .gv-seg.guard{background:repeating-linear-gradient(45deg,#2a2f52,#2a2f52 6px,#232848 6px,#232848 12px);color:var(--gv-mut)}
+.gsmviz .gv-cap{color:var(--gv-mut2);font:500 11px/1.5 var(--gv-mono);margin-top:10px}
+.gsmviz .gv-cap b{color:var(--gv-pink)}
+@media(max-width:620px){.gsmviz .gv-frame{grid-template-columns:repeat(4,1fr)}.gsmviz .gv-ts .t{display:none}.gsmviz .gv-seg small{display:none}.gsmviz .gv-seg{font-size:8px}}
+</style>
+<div class="gv-head">
+<span class="gv-dot"></span><span class="gv-eyebrow">Interface Um · couche physique</span>
+</div>
+<div class="gv-title">GSM <b>Timeslots &amp; Bursts</b>
+</div>
+<div class="gv-sub">Le temps est découpé en trames TDMA de 8 slots ; chaque slot porte un burst de 156,25 bits. C'est le terrain de jeu partagé par l'ARM et le DSP du baseband Calypso.</div>
+
+<div class="gv-bread">
+  <span class="gv-pill">Hyperframe <b>2 715 648</b></span><span class="gv-arr">›</span>
+  <span class="gv-pill">Superframe <b>1326</b></span><span class="gv-arr">›</span>
+  <span class="gv-pill">Multitrame <b>51 / 26</b></span><span class="gv-arr">›</span>
+  <span class="gv-pill on">Trame TDMA <b>8 slots</b></span><span class="gv-arr">›</span>
+  <span class="gv-pill">Timeslot <b>577 µs</b></span><span class="gv-arr">›</span>
+  <span class="gv-pill">Burst <b>156,25 bits</b></span>
+</div>
+
+<div class="gv-sec">
+  <div class="gv-lab">Trame TDMA · 8 timeslots · 4,615 ms</div>
+  <div class="gv-frame">
+    <div class="gv-ts act">
+<div class="n">TS0</div>
+<div class="t">FCCH·SCH·BCCH</div>
+</div>
+    <div class="gv-ts">
+<div class="n">TS1</div>
+<div class="t">SDCCH</div>
+</div>
+    <div class="gv-ts">
+<div class="n">TS2</div>
+<div class="t">TCH/F</div>
+</div>
+    <div class="gv-ts">
+<div class="n">TS3</div>
+<div class="t">TCH/F</div>
+</div>
+    <div class="gv-ts">
+<div class="n">TS4</div>
+<div class="t">TCH/F</div>
+</div>
+    <div class="gv-ts">
+<div class="n">TS5</div>
+<div class="t">TCH/F</div>
+</div>
+    <div class="gv-ts">
+<div class="n">TS6</div>
+<div class="t">TCH/F</div>
+</div>
+    <div class="gv-ts">
+<div class="n">TS7</div>
+<div class="t">PDCH</div>
+</div>
+  </div>
+  <div class="gv-axis">
+<span>0 µs</span><span>1 burst = 577 µs</span><span>4615 µs</span>
+</div>
+</div>
+
+<div class="gv-sec">
+  <div class="gv-lab">Normal Burst · 156,25 bits</div>
+  <div class="gv-burst">
+    <div class="gv-seg tail" style="flex:3">3<small>tail</small>
+</div>
+    <div class="gv-seg data" style="flex:57">57<small>data</small>
+</div>
+    <div class="gv-seg steal" style="flex:1"></div>
+    <div class="gv-seg train" style="flex:26">26<small>training</small>
+</div>
+    <div class="gv-seg steal" style="flex:1"></div>
+    <div class="gv-seg data" style="flex:57">57<small>data</small>
+</div>
+    <div class="gv-seg tail" style="flex:3">3<small>tail</small>
+</div>
+    <div class="gv-seg guard" style="flex:8.25">8.25<small>guard</small>
+</div>
+  </div>
+  <div class="gv-cap">tail 3 · data 57 · <b>stealing 1</b> · midamble 26 · <b>stealing 1</b> · data 57 · tail 3 · guard 8,25 — le <b>FCCH</b> (étape 1) est un burst de zéros ; le <b>SCH</b> (étape 2) porte le BSIC dans son midamble.</div>
+</div>
+</div>
+
+<h2 id="la-chaîne-complète-dun-coup-dœil">La chaîne complète, d’un coup d’œil</h2>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+    A["1 · Synchro FB&lt;br/&gt;fréquence"] --&gt; B["2 · Synchro SB / SCH&lt;br/&gt;temps + BSIC"]
+    B --&gt; C["3 · System Information&lt;br/&gt;BCCH"]
+    C --&gt; D["4 · Camp&lt;br/&gt;C1 / C2 / C3"]
+    D --&gt; E["5 · Accès RACH&lt;br/&gt;CHANNEL REQUEST"]
+    E --&gt; F["6 · Canal dédié&lt;br/&gt;Immediate Assignment → SDCCH"]
+    F --&gt; G["7 · Authentification&lt;br/&gt;COMP128v1"]
+    G --&gt; H["8 · Chiffrement&lt;br/&gt;A5/1"]
+    H --&gt; I["9 · Location Update Accept&lt;br/&gt;+ TMSI"]
+    I --&gt; J["10 · Appel voix&lt;br/&gt;TCH/F"]
+    I --&gt; K["11 · SMS&lt;br/&gt;MO / MT"]
+</div></div>
+
+
+<h3 id="état-par-étape--shunt-vs-natif">État par étape — shunt vs natif</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Étape</th>
+      <th style="text-align: center"><code class="language-plaintext highlighter-rouge">shunt_legit</code></th>
+      <th style="text-align: center">DSP natif</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Synchro FB</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">✅ <em>(résolu 2026-08-24)</em>
+</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Synchro SB / SCH</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">🔧 <em>mur actuel</em>
+</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>System Information</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⬜</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Camp (C3)</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⬜</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Accès RACH</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⬜</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Canal dédié (SDCCH)</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⬜</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Authentification</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⬜</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>Chiffrement A5/1</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⬜</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>Location Update Accept</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⬜</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>Appel voix TCH/F</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⬜</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>SMS MO / MT</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⬜</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>✅ mesuré · 🔧 en cours · ⬜ bloqué en aval du mur SCH (natif)</p>
+
+<hr>
+
+<h2 id="rappels-de-couche-physique-gsm">Rappels de couche physique GSM</h2>
+
+<p>Avant la première étape, le socle. Le GSM 900/1800 découpe le temps en <strong>trames
+TDMA</strong> de 8 slots, et empile ces trames en multitrames.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+    HF["Hyperframe · 2 715 648 trames TDMA (~3h28)"] --&gt; SF["Superframe · 1326 trames"]
+    SF --&gt; M51["Multitrame 51 (contrôle)&lt;br/&gt;FCCH · SCH · BCCH · CCCH · SDCCH"]
+    SF --&gt; M26["Multitrame 26 (trafic)&lt;br/&gt;TCH · SACCH"]
+    M51 --&gt; TF["Trame TDMA · 8 timeslots (4,615 ms)"]
+    M26 --&gt; TF
+    TF --&gt; TS["Timeslot · 1 burst (577 µs)"]
+</div></div>
+
+
+<p>Chaque <strong>timeslot</strong> transporte un <em>burst</em> de 156,25 bits. Les canaux logiques
+sont multiplexés sur ces slots :</p>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    subgraph Diffusion["Canaux de diffusion (downlink)"]
+        FCCH["FCCH · fréquence"]
+        SCH["SCH · synchro + BSIC"]
+        BCCH["BCCH · System Info"]
+    end
+    subgraph Commun["Canaux communs"]
+        RACH["RACH · accès (uplink)"]
+        AGCH["AGCH · assignation (downlink)"]
+        PCH["PCH · paging"]
+    end
+    subgraph Dedie["Canaux dédiés"]
+        SDCCH["SDCCH · signalisation"]
+        TCH["TCH/F · voix"]
+        SACCH["SACCH · mesures"]
+    end
+    Diffusion --&gt; Commun --&gt; Dedie
+</div></div>
+
+
+<p>Dans le baseband Calypso, cette couche 1 est justement ce que se partagent l’<strong>ARM</strong>
+(ordonnancement, protocole) et le <strong>DSP</strong> (démodulation, corrélation) :</p>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    RF["RF downlink&lt;br/&gt;I/Q"] --&gt; DSP["DSP C54x&lt;br/&gt;corrélation FB/SB, égalisation, Viterbi"]
+    DSP &lt;--&gt;|"API RAM 0xFFD00000"| ARM["ARM7&lt;br/&gt;L1 osmocom-bb : FBSB, RACH, mesures"]
+    ARM --&gt;|"L1CTL"| L23["Layer 2/3&lt;br/&gt;mobile : RR / MM / CC / SMS"]
+</div></div>
+
+
+<hr>
+
+<h2 id="étape-1--synchro-fb-frequency-burst">Étape 1 — Synchro FB (Frequency Burst)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Le mobile ne connaît a priori ni la fréquence exacte de
+la cellule ni sa base de temps. Le <strong>FCCH</strong> émet un <em>Frequency Burst</em> : un burst
+de tout-zéros qui, après modulation GMSK, produit une <strong>sinusoïde pure</strong> à
+<code class="language-plaintext highlighter-rouge">+67,7 kHz</code> de la porteuse. Le détecter cale l’<strong>AFC</strong> (correction de fréquence) et
+donne un premier point d’ancrage temporel.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant BTS
+    participant MS as MS (L1)
+    BTS-&gt;&gt;MS: FCCH (Frequency Burst = ton pur)
+    MS-&gt;&gt;MS: corrélation → offset de fréquence (AFC)
+    MS-&gt;&gt;MS: estime la position TDMA grossière
+    Note over MS: prêt à chercher le SCH
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code> (l’hôte démodule).</strong> ✅ Le FB est produit côté hôte et
+présenté à l’ARM par intercept de lecture. Le corrélateur <code class="language-plaintext highlighter-rouge">corr_iq.py</code> doit
+répondre <code class="language-plaintext highlighter-rouge">FCCH @1SPS PROPRE</code> (<code class="language-plaintext highlighter-rouge">dphi = +1,00 × π/2</code>). Compté <strong>11</strong> fois sur le run
+de référence. Le firmware ARM tourne pour de vrai — mais le DSP est court-circuité.</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ✅ <strong>Résolu le 2026-08-24.</strong> C’est désormais le <strong>vrai DSP
+mask-ROM</strong> qui acquiert le FB : <code class="language-plaintext highlighter-rouge">FBDET-WR 0x0000 -&amp;gt; 0x0001</code> mesuré <strong>437 fois</strong>,
+toutes écrites par la ROM à <code class="language-plaintext highlighter-rouge">PC=0x79e4</code>, <strong>sans aucune injection</strong>. L’ARM reçoit
+des <code class="language-plaintext highlighter-rouge">FB1 (…): TOA=39, Power=-52dBm, Angle=-1Hz</code> réels et variables, calcule son
+<code class="language-plaintext highlighter-rouge">fn_offset</code> et appelle <code class="language-plaintext highlighter-rouge">Synchronize_TDMA</code>.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-2--synchro-sb--sch-synchronization-burst">Étape 2 — Synchro SB / SCH (Synchronization Burst)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Une fois la fréquence calée, le <strong>SCH</strong> livre la synchro
+<strong>fine</strong> : le numéro de trame (FN) réduit et le <strong>BSIC</strong> (Base Station Identity
+Code). Sans SCH décodé, impossible de savoir <em>quand</em> on est dans l’hyperframe, donc
+impossible de lire le BCCH.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant BTS
+    participant MS as MS (L1)
+    BTS-&gt;&gt;MS: SCH (Synchronization Burst)
+    MS-&gt;&gt;MS: égalisation + décodage → BSIC + FN réduit
+    MS-&gt;&gt;MS: verrouillage de la base de temps TDMA
+    Note over MS: FN connu → peut lire le BCCH
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ Le SB est décodé par gr-gsm côté hôte. Mesuré
+<strong>22</strong> fois : <code class="language-plaintext highlighter-rouge">=&amp;gt; SB 0x0125011c: BSIC=7 fn=3805</code>. La base de temps est verrouillée,
+la lecture du BCCH peut commencer.</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-danger">
+  <p class="callout-title">Danger</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> 🔧 <strong>C’est le mur actuel.</strong> La tâche SB s’exécute, mesure
+un TOA plausible, écrit ses slots — mais <code class="language-plaintext highlighter-rouge">a_sch[0] = 0x8100</code>
+(<code class="language-plaintext highlighter-rouge">B_BLUD | B_SCH_CRC</code>), donc <code class="language-plaintext highlighter-rouge">prim_fbsb.c:181</code> abandonne, et surtout <code class="language-plaintext highlighter-rouge">a_sch[3]</code>
+sort <strong><code class="language-plaintext highlighter-rouge">0xf8d8</code>, constant sur 21/21 écritures</strong> alors que 10 contenus de burst
+distincts lui ont été présentés. <em>Un décodeur dont la sortie ne dépend pas de
+l’entrée ne décode pas.</em> Hypothèse principale : on alimente la <strong>sortie</strong> du
+démodulateur (<code class="language-plaintext highlighter-rouge">data[0x2a00]</code>) au lieu de son <strong>entrée</strong>. Tant que cette étape n’est
+pas franchie, tout ce qui suit reste ⬜ en natif.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-3--system-information-bcch">Étape 3 — System Information (BCCH)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Le <strong>BCCH</strong> diffuse en clair les <em>System Information</em>
+(SI 1 à 4 notamment) : identité de cellule (LAI = MCC/MNC/LAC + CI), paramètres de
+sélection (seuils C1/C2), organisation des canaux communs, voisines. Le mobile en a
+besoin pour décider s’il peut camper.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    BCCH["BCCH"] --&gt; SI1["SI 1 · fréquences RACH"]
+    BCCH --&gt; SI2["SI 2 · voisines BCCH"]
+    BCCH --&gt; SI3["SI 3 · LAI, paramètres cellule"]
+    BCCH --&gt; SI4["SI 4 · sélection, CBCH"]
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ <strong>16</strong> System Information lues, dont
+<code class="language-plaintext highlighter-rouge">New SYSTEM INFORMATION 4 (lai=001-01-1)</code>. Le mobile connaît la cellule.</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ⬜ En attente : les SI transitent par le CCCH, dont le
+décodage dépend de la synchro SCH (étape 2). Le test spécifique du natif est
+<code class="language-plaintext highlighter-rouge">native_twl</code>, qui <em>donne</em> la synchro au DSP pour poser la seule question « le DSP
+traite-t-il le SI ? » — critère : au moins une écriture <code class="language-plaintext highlighter-rouge">WATCH-ACD
+DSP-opcode-write</code> de son propre opcode.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-4--camp-sélection-de-cellule-c1--c2--c3">Étape 4 — Camp (sélection de cellule C1 / C2 / C3)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Le mobile évalue la <strong>qualité</strong> de la cellule : <code class="language-plaintext highlighter-rouge">C1</code>
+(critère de réception minimal, dérivé du RXLEV), <code class="language-plaintext highlighter-rouge">C2</code> (reselection) et vérifie
+<code class="language-plaintext highlighter-rouge">C3</code>. Si le compte est bon, il <strong>campe</strong> — état <code class="language-plaintext highlighter-rouge">C3 camped normally</code> — et devient
+joignable.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">stateDiagram-v2
+    [*] --&gt; Recherche
+    Recherche --&gt; Mesure: FB+SB+BCCH OK
+    Mesure --&gt; Camp: C1&gt;0 et C2/C3 OK
+    Camp --&gt; [*]: cell selection state = C3 camped normally
+    Mesure --&gt; Recherche: critère non tenu
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ <strong>15</strong> — <code class="language-plaintext highlighter-rouge">Going to camping (normal) ARFCN
+514(DCS)</code>, puis <code class="language-plaintext highlighter-rouge">cell selection state: C3 camped normally</code>. Le <strong>RXLEV serving</strong> est
+mesuré (<code class="language-plaintext highlighter-rouge">RLA_C -53 dBm</code>, C1/C2 &gt; 0).</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ⬜ Le <strong>RXLEV serving est déjà ✅ en natif</strong>, mais le camp
+(C3) reste bloqué tant que le SCH n’est pas décodé (étape 2). La brique manque en
+amont, pas ici.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-5--accès-rach-channel-request">Étape 5 — Accès RACH (CHANNEL REQUEST)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Pour parler au réseau, le mobile émet un burst d’accès
+sur le <strong>RACH</strong> (uplink) : un <code class="language-plaintext highlighter-rouge">CHANNEL REQUEST</code> court, avec une cause
+d’établissement (ici <em>Location Update</em>) et une référence aléatoire. Il applique le
+<strong>slotted-ALOHA</strong> — retransmission après un délai aléatoire en cas de collision.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant MS
+    participant BTS
+    MS-&gt;&gt;BTS: RACH · CHANNEL REQUEST (cause=LU, ref aléatoire)
+    Note over MS,BTS: si collision → backoff aléatoire → retransmission
+    BTS--&gt;&gt;MS: (traité en étape 6)
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ <strong>3</strong> — <code class="language-plaintext highlighter-rouge">CHANNEL REQUEST: 00 (Location Update with
+NECI)</code>. L’uplink du mobile émulé atteint la BTS.</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ⬜ En aval du mur SCH.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-6--canal-dédié-immediate-assignment--sdcch">Étape 6 — Canal dédié (Immediate Assignment → SDCCH)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> La BTS répond sur l’<strong>AGCH</strong> par un <code class="language-plaintext highlighter-rouge">IMMEDIATE
+ASSIGNMENT</code> qui déplace le mobile de l’accès commun vers un <strong>SDCCH</strong> — un canal
+dédié où va se dérouler toute la signalisation (auth, chiffrement, LU).</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant MS
+    participant BTS
+    participant BSC
+    MS-&gt;&gt;BTS: RACH (étape 5)
+    BTS-&gt;&gt;BSC: CHANNEL REQUIRED
+    BSC-&gt;&gt;BTS: CHANNEL ACTIVATION (SDCCH)
+    BTS-&gt;&gt;MS: AGCH · IMMEDIATE ASSIGNMENT (SDCCH/TS)
+    Note over MS,BSC: le dialogue passe désormais sur le SDCCH
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ <strong>7</strong> établissements de canal dédié. Le SDCCH est
+monté, la signalisation de couche 3 peut commencer.</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ⬜ En aval du mur SCH.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-7--authentification-comp128v1">Étape 7 — Authentification (COMP128v1)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Le réseau défie le mobile : il envoie un <code class="language-plaintext highlighter-rouge">AUTHENTICATION
+REQUEST</code> avec un <strong>RAND</strong> de 128 bits. La SIM calcule <code class="language-plaintext highlighter-rouge">A3/A8(RAND, Ki)</code> — ici
+<strong>COMP128v1</strong> — et renvoie <strong>SRES</strong> (32 bits) dans <code class="language-plaintext highlighter-rouge">AUTHENTICATION RESPONSE</code>, tout
+en dérivant la clé de session <strong>Kc</strong> (64 bits) utilisée ensuite pour le
+chiffrement.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant MS
+    participant MSC
+    participant HLR
+    MSC-&gt;&gt;HLR: demande de tuples (GSUP)
+    HLR--&gt;&gt;MSC: RAND / SRES / Kc (A3A8 = COMP128v1, Ki)
+    MSC-&gt;&gt;MS: AUTHENTICATION REQUEST (RAND)
+    MS-&gt;&gt;MS: SRES, Kc = COMP128v1(RAND, Ki)
+    MS-&gt;&gt;MSC: AUTHENTICATION RESPONSE (SRES)
+    Note over MSC: SRES attendu == SRES reçu ?
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ <strong>3</strong> cycles <code class="language-plaintext highlighter-rouge">AUTHENTICATION REQUEST/RESPONSE</code>,
+<code class="language-plaintext highlighter-rouge">gsup:rx:auth_tuples = 10</code>, <code class="language-plaintext highlighter-rouge">algo 2G = COMP128v1</code>,
+<code class="language-plaintext highlighter-rouge">Ki = 00112233445566778899aabbccdd0101</code>. La <strong>signature COMP128v1 est lisible dans
+le Kc</strong> : <code class="language-plaintext highlighter-rouge">f7 3a 48 77 98 59 5c 00</code> — l’octet final nul et les deux bits de poids
+faible du précédent à zéro trahissent les <strong>54 bits utiles sur 64</strong> (faiblesse
+connue de COMP128v1).</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ⬜ En aval du mur SCH.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-8--chiffrement-a51">Étape 8 — Chiffrement A5/1</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Muni de <strong>Kc</strong>, le réseau ordonne le chiffrement de la
+voie radio : <code class="language-plaintext highlighter-rouge">CIPHERING MODE COMMAND (algo=A5/1)</code>. Le mobile bascule sa couche 1 en
+A5/1 et confirme par <code class="language-plaintext highlighter-rouge">CIPHERING MODE COMPLETE</code>. À partir de là, l’air est chiffré.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant MS
+    participant BSC
+    BSC-&gt;&gt;MS: CIPHERING MODE COMMAND (sc=1, algo=A5/1)
+    MS-&gt;&gt;MS: active A5/1 avec Kc (dérivé étape 7)
+    MS-&gt;&gt;BSC: CIPHERING MODE COMPLETE
+    Note over MS,BSC: voie radio chiffrée
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ <strong>7 × <code class="language-plaintext highlighter-rouge">CIPHERING MODE COMMAND (sc=1, algo=A5/1
+cr=1)</code></strong> + 7 × <code class="language-plaintext highlighter-rouge">COMPLETE</code>. Côté BSC : <code class="language-plaintext highlighter-rouge">encryption a5 1</code>. Le chiffrement est bien
+actif sur l’interface air.</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ⬜ En aval du mur SCH.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-9--location-update-accept--tmsi">Étape 9 — Location Update Accept (+ TMSI)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Signalisation authentifiée et chiffrée, le réseau
+accepte l’enregistrement : <code class="language-plaintext highlighter-rouge">LOCATION UPDATING ACCEPT</code>, met à jour le VLR/HLR et
+réalloue un <strong>TMSI</strong> (identité temporaire) pour ne plus exposer l’IMSI en clair.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant MS
+    participant MSC
+    participant HLR
+    MS-&gt;&gt;MSC: LOCATION UPDATING REQUEST
+    MSC-&gt;&gt;HLR: UPDATE LOCATION (GSUP)
+    HLR--&gt;&gt;MSC: INSERT SUBSCRIBER DATA / ACK
+    MSC-&gt;&gt;MS: LOCATION UPDATING ACCEPT (lai=001-01-1)
+    MSC-&gt;&gt;MS: TMSI REALLOCATION COMMAND
+    MS-&gt;&gt;MSC: TMSI REALLOCATION COMPLETE
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ <strong>1</strong> — <code class="language-plaintext highlighter-rouge">LOCATION UPDATING ACCEPT (lai=001-01-1)</code>,
+TMSI réalloué (ex. <code class="language-plaintext highlighter-rouge">0719E3FE</code>). Le mobile est <strong>enregistré</strong> et joignable.</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ⬜ En aval du mur SCH. C’est l’étape charnière : en natif,
+c’est elle qui <strong>expire</strong> (<code class="language-plaintext highlighter-rouge">T3211</code>) quand on lance par la mauvaise porte, faute de
+la chaîne complète.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-10--appel-voix-tchf">Étape 10 — Appel voix (TCH/F)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Pour la voix, le réseau bascule le mobile sur un
+<strong>TCH/F</strong> (Traffic Channel Full-rate). La signalisation d’appel <strong>CC</strong> (Call
+Control) déroule <code class="language-plaintext highlighter-rouge">SETUP → CALL PROCEEDING → ALERTING → CONNECT</code>, puis le codec
+plein débit (<strong>FR</strong>) transporte l’audio via RTP/MGW.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant A as 10001 (appelant)
+    participant NET as MSC / MGW
+    participant B as 10002 (appelé)
+    A-&gt;&gt;NET: SETUP
+    NET-&gt;&gt;B: SETUP
+    B-&gt;&gt;NET: CALL CONFIRMED
+    B-&gt;&gt;NET: ALERTING
+    NET-&gt;&gt;A: ALERTING
+    B-&gt;&gt;NET: CONNECT
+    NET-&gt;&gt;A: CONNECT
+    A-&gt;&gt;NET: CONNECT ACK
+    Note over A,B: état ACTIVE · audio codec FR (GAPK)
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ Appel <strong>10001 ↔ 10002</strong> abouti — les machines à
+états CC des deux côtés atteignent <code class="language-plaintext highlighter-rouge">ACTIVE</code>, audio <strong>GAPK codec <code class="language-plaintext highlighter-rouge">fr</code></strong> dans les
+deux sens. Les deux abonnés sont sur <strong>deux cellules distinctes</strong> (un QEMU Calypso,
+un faketrx) : c’est un vrai appel inter-cellules.</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ⬜ En aval du mur SCH.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="étape-11--sms-mo--mt">Étape 11 — SMS (MO / MT)</h2>
+
+<p><strong>Ce qui est nécessaire.</strong> Le SMS voyage sur la signalisation (SDCCH/SACCH), pas sur
+un canal voix. <strong>MO</strong> (Mobile Originated) : le mobile émet un <code class="language-plaintext highlighter-rouge">SMS-SUBMIT</code> remonté
+au SMSC ; <strong>MT</strong> (Mobile Terminated) : le SMSC pousse un <code class="language-plaintext highlighter-rouge">SMS-DELIVER</code> vers le
+mobile. Chaque sens est acquitté (<code class="language-plaintext highlighter-rouge">CP-ACK</code>, <code class="language-plaintext highlighter-rouge">RP-ACK</code>).</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant MS
+    participant MSC
+    participant SMSC
+    Note over MS,SMSC: MO — mobile → réseau
+    MS-&gt;&gt;MSC: CP-DATA (SMS-SUBMIT)
+    MSC-&gt;&gt;SMSC: MO-forwardSM
+    SMSC--&gt;&gt;MSC: RP-ACK
+    MSC--&gt;&gt;MS: CP-ACK
+    Note over MS,SMSC: MT — réseau → mobile
+    SMSC-&gt;&gt;MSC: MT-forwardSM (SMS-DELIVER)
+    MSC-&gt;&gt;MS: CP-DATA
+    MS--&gt;&gt;MSC: RP-ACK
+</div></div>
+
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Cadre 1 — <code class="language-plaintext highlighter-rouge">shunt_legit</code>.</strong> ✅ Les <strong>deux sens, 0 erreur</strong>. La boîte de réception
+du mobile (<code class="language-plaintext highlighter-rouge">~/.osmocom/bb/sms.txt</code>) contient bien les messages MO et MT.</p>
+
+</div>
+</div>
+
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Cadre 2 — DSP natif.</strong> ⬜ En aval du mur SCH.</p>
+
+</div>
+</div>
+
+
+<hr>
+
+<h2 id="synthèse">Synthèse</h2>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    subgraph SHUNT["shunt_legit — ✅ de bout en bout"]
+        direction TB
+        s1["FB"] --&gt; s2["SB"] --&gt; s3["SI"] --&gt; s4["camp"] --&gt; s5["RACH"] --&gt; s6["SDCCH"] --&gt; s7["auth"] --&gt; s8["A5/1"] --&gt; s9["LU"] --&gt; s10["voix + SMS"]
+    end
+    subgraph NATIF["DSP natif — la frontière du réel"]
+        direction TB
+        n1["FB ✅&lt;br/&gt;2026-08-24"] --&gt; n2["SB / SCH 🔧&lt;br/&gt;mur actuel"] --&gt; n3["reste ⬜"]
+    end
+</div></div>
+
+
+<p>Le mode <code class="language-plaintext highlighter-rouge">shunt_legit</code> <strong>prouve la pile complète</strong> (le firmware ARM tourne
+réellement), mais gr-gsm démodule : il ne dit rien du DSP. Le mode <code class="language-plaintext highlighter-rouge">native</code>
+<strong>dit la vérité sur l’acquisition</strong> — et il vient de franchir le <strong>FB</strong>. La
+prochaine victoire, c’est le <strong>SCH</strong>.</p>
+
+<hr>
+
+<p><em>Modules liés : <a href="1-Lab-GSM-multiPLMN.html">7 — Lab GSM multi-opérateur</a> ·
+<a href="2-QEMU-Calypso.html">8 — Émulation du baseband Calypso</a>.</em></p>
+
+      </article><nav class="pager" aria-label="Pages voisines"><a class="pager-prev" href="2-QEMU-Calypso.html" rel="prev"><small>Précédent</small>Émulation du baseband Calypso — qemu-calypso</a><a class="pager-next" href="4-A5-1-cracking.html" rel="next"><small>Suivant</small>Casser A5/1 — de la capture au Kc, à la main</a></nav></main>
+
+    <footer class="footer">
+      <p>© 2024–2026 Bastien Baranoff · <a href="../../privacy.html">Confidentialité</a> · <button type="button" class="footer-button" data-consent-open>Gestion des cookies</button> · <a href="https://github.com/bbaranoff/bbaranoff.github.io" rel="noopener">Source</a> · rév. <a href="https://github.com/bbaranoff/bbaranoff.github.io/commit/53799e72402aee6145afe694f633b72c8672f3f9" rel="noopener">53799e7</a></p>
+    </footer>
+  </div><section class="consent" id="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+  <h2 class="consent-title" id="consent-title">Vos choix en matière de cookies</h2>
+  <p id="consent-text">Ce site fonctionne sans cookie. Avec votre accord, des services tiers peuvent en déposer pour mesurer l'audience et lire les vidéos intégrées. Vous pouvez changer d'avis à tout moment via « Gestion des cookies » en bas de page.</p>
+
+  <form class="consent-options" id="consent-options" hidden>
+    <label class="consent-option">
+      <input type="checkbox" checked disabled>
+      <span><strong>Fonctionnement du site</strong> — mémorisation de vos choix (stockage local, aucun traceur). Toujours actif.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="analytics">
+      <span><strong>Mesure d'audience</strong> — Google Analytics (Google Ireland Ltd) : pages vues et provenance, cookies <code>_ga</code> conservés 13 mois.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="video">
+      <span><strong>Vidéos</strong> — lecteur YouTube (Google Ireland Ltd) intégré aux cours et projets ; il peut déposer ses propres cookies.</span>
+    </label>
+  </form>
+
+  <div class="consent-actions">
+    <button type="button" class="btn" data-consent-action="refuse">Tout refuser</button>
+    <button type="button" class="btn" data-consent-action="accept">Tout accepter</button>
+    <button type="button" class="btn" data-consent-action="save" hidden>Enregistrer mes choix</button>
+  </div>
+  <p class="consent-more">
+    <button type="button" class="consent-link" data-consent-action="customize">Personnaliser</button>
+    <a href="../../privacy.html#cookies-et-traceurs">Politique de confidentialité</a>
+  </p>
+</section>
+<script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "default" });
+  </script><!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<style>#c3-cookies { top: 24px; bottom: auto; }</style>
+<!--/c3-cookies-->
+</body>
+</html>

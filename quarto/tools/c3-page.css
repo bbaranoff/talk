@@ -1,0 +1,47 @@
+/* c3-page.css — the c54x.org dark theme (c3) for the standalone pandoc pages: dm, tp, fight.
+   Linked after each page's own <style>, with !important, so it overrides the pandoc defaults
+   (and, on fight, the Google-fonts look). Palette and type match /about and the deck. */
+:root{
+  --dark:#001300; --neutral:#ebedf0; --primary:#75b44b;
+  --teal:#15ada3; --amber:#ffbc40; --soft:#9fc9a8;
+}
+html{color:var(--neutral)!important;background:var(--dark)!important}
+body{
+  background:var(--dark)!important;color:var(--neutral)!important;
+  font-family:"Hack","DejaVu Sans Mono",monospace!important;
+  max-width:62em!important;line-height:1.55;
+  margin:0 auto!important;padding:3vh 3vw 7vh!important;
+}
+@media(max-width:600px){body{padding:3vh 4vw 7vh!important;font-size:0.95em}}
+a{color:var(--primary)!important;text-decoration:none;border-bottom:2px solid var(--teal)}
+a:hover{color:var(--amber)!important;border-color:var(--amber)!important}
+a:visited{color:var(--primary)!important}
+h1,h2,h3,h4,h5,h6{font-family:"Jersey 10","Hack",monospace!important;color:var(--primary)!important;font-weight:400!important;letter-spacing:1px;line-height:1.05}
+h1{font-size:2.8em;margin:.2em 0 .3em}
+h2{font-size:1.8em;margin:1.6em 0 .3em}
+h2::after{content:"";display:block;width:120px;height:6px;margin-top:10px;background:var(--teal)}
+h3{font-size:1.35em}
+p{margin:.8em 0}
+strong,b{color:var(--amber)!important}
+em{color:var(--primary)!important}
+code{color:var(--amber)!important;font-family:"Hack",monospace!important}
+pre{background:rgba(117,180,75,.07)!important;border-left:3px solid var(--teal)!important;padding:1em!important;overflow:auto}
+pre code{color:var(--neutral)!important}
+blockquote{border-left:2px solid var(--teal)!important;color:var(--soft)!important;margin:1em 0 1em 1.5em;padding-left:1em}
+hr{background:var(--teal)!important;border:none!important;height:2px}
+table{border-collapse:collapse;width:100%}
+th{color:var(--soft)!important;border-bottom:2px solid var(--teal)!important;text-align:left;padding:6px 16px 6px 0}
+td{color:var(--neutral)!important;padding:6px 16px 6px 0;border:0}
+tbody{border-top:1px solid rgba(117,180,75,.3)!important;border-bottom:1px solid rgba(117,180,75,.3)!important}
+tr+tr td{border-top:1px solid rgba(117,180,75,.18)!important}
+li{margin:.25em 0}
+img,svg{max-width:100%;height:auto}
+/* the pages' own tinted boxes (dm, fight: purple-grey) brought back to the palette */
+blockquote{background:rgba(117,180,75,.07)!important;padding:8px 16px!important;margin:1.2em 0!important}
+:not(pre)>code{background:rgba(117,180,75,.10)!important;border-radius:0!important}
+pre{border-radius:0!important;border-top:0!important;border-right:0!important;border-bottom:0!important}
+pre code{background:none!important}
+th{background:transparent!important}
+th,td{border-left:0!important;border-right:0!important}
+h2{border-bottom:0!important}
+h3{color:var(--teal)!important;font-family:"Hack",monospace!important;font-weight:700!important;font-size:1.15em}

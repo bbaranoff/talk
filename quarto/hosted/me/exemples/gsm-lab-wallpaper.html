@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSM Lab — Wallpaper</title>
+<style>
+  :root{
+    --bg0:#0c0e1a; --bg1:#141830; --panel:#181d38; --panel2:#1f2547;
+    --ink:#eef1ff; --muted:#9aa0c8; --line:rgba(255,255,255,.08);
+    --cyan:#33e1d0; --violet:#8b7cff; --amber:#f5b74a; --pink:#ff5d84; --green:#5ce6a1;
+    --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans); color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 82% -10%, rgba(139,124,255,.14), transparent 60%),
+      radial-gradient(1000px 620px at 8% 108%, rgba(51,225,208,.12), transparent 60%),
+      linear-gradient(160deg, rgba(12,14,26,.58), rgba(18,22,44,.74)),
+      url('ig-bg.jpg') center/cover no-repeat fixed;
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:clamp(16px,4vw,56px); overflow-x:hidden;
+  }
+  .poster{
+    width:min(1100px,100%); background:linear-gradient(180deg,rgba(24,29,56,.72),rgba(16,20,42,.72));
+    border:1px solid var(--line); border-radius:26px; padding:clamp(22px,3.4vw,46px);
+    box-shadow:0 40px 120px -40px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter:blur(6px); position:relative; overflow:hidden;
+  }
+  /* faint grid */
+  .poster::before{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:42px 42px; mask:radial-gradient(120% 120% at 50% 0,#000 30%,transparent 78%);
+  }
+  .top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; position:relative}
+  .brand{display:flex; align-items:center; gap:14px}
+  .dot{width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 22px var(--cyan);animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+  .eyebrow{font:600 11px/1 var(--mono); letter-spacing:.32em; color:var(--muted); text-transform:uppercase}
+  .chip{font:600 11px/1 var(--mono); letter-spacing:.12em; color:var(--cyan);
+    border:1px solid rgba(51,225,208,.35); border-radius:999px; padding:8px 12px; white-space:nowrap}
+  h1{font-size:clamp(40px,8vw,88px); line-height:.94; letter-spacing:-.03em; margin:22px 0 6px; font-weight:800}
+  h1 .g{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .sub{color:var(--muted); font-size:clamp(14px,2.1vw,19px); max-width:60ch}
+  .sub b{color:var(--ink); font-weight:600}
+
+  /* ---- TDMA frame ribbon ---- */
+  .fig{margin:30px 0 6px; position:relative}
+  .fig h2{font:600 11px/1 var(--mono); letter-spacing:.24em; color:var(--muted); text-transform:uppercase; margin-bottom:12px}
+  .frame{display:grid; grid-template-columns:repeat(8,1fr); gap:6px}
+  .ts{position:relative; border-radius:10px; padding:14px 8px 12px; text-align:center;
+    background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line);
+    transition:transform .2s}
+  .ts:hover{transform:translateY(-3px)}
+  .ts .n{font:700 13px/1 var(--mono); color:var(--muted)}
+  .ts .t{font:600 9px/1.3 var(--mono); color:#6f76a6; margin-top:7px; letter-spacing:.06em}
+  .ts.act{background:linear-gradient(180deg,rgba(139,124,255,.34),rgba(51,225,208,.10)); border-color:rgba(139,124,255,.55)}
+  .ts.act .n{color:var(--ink)} .ts.act .t{color:var(--cyan)}
+  .axis{display:flex; justify-content:space-between; color:#6f76a6; font:500 10px/1 var(--mono); margin-top:9px; letter-spacing:.05em}
+
+  /* ---- Normal burst anatomy ---- */
+  .burst{display:flex; height:56px; border-radius:10px; overflow:hidden; border:1px solid var(--line)}
+  .seg{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:#0c0e1a;
+    font:700 10px/1 var(--mono); min-width:0; padding:2px}
+  .seg small{font:600 9px/1 var(--mono); opacity:.72}
+  .seg.tail{background:#3a4170; color:var(--muted)}
+  .seg.data{background:linear-gradient(180deg,var(--cyan),#1fb9ab)}
+  .seg.steal{background:var(--pink)}
+  .seg.train{background:linear-gradient(180deg,var(--violet),#6a5bff); color:#fff}
+  .seg.guard{background:repeating-linear-gradient(45deg,#2a2f52,#2a2f52 6px,#232848 6px,#232848 12px); color:var(--muted)}
+  .caption{color:#6f76a6; font:500 11px/1.5 var(--mono); margin-top:10px}
+
+  /* ---- signal strip ---- */
+  .wave{width:100%; height:60px; margin-top:26px; display:block}
+
+  .foot{display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:30px;
+    border-top:1px solid var(--line); padding-top:18px; flex-wrap:wrap}
+  .tags{display:flex; gap:8px; flex-wrap:wrap}
+  .tag{font:600 10px/1 var(--mono); letter-spacing:.08em; color:var(--muted);
+    border:1px solid var(--line); border-radius:7px; padding:7px 10px}
+  .tag.on{color:var(--green); border-color:rgba(92,230,161,.4)}
+  .url{font:600 12px/1 var(--mono); color:var(--muted)}
+  .url b{color:var(--cyan)}
+  @media(max-width:620px){
+    .frame{grid-template-columns:repeat(4,1fr)}
+    .seg{font-size:8px} .seg small{display:none}
+    .ts .t{display:none}
+  }
+</style>
+</head>
+<body>
+  <main class="poster">
+    <div class="top">
+      <div class="brand"><span class="dot"></span><span class="eyebrow">Software Defined Radio · Um Interface</span></div>
+      <span class="chip">ARFCN 514 · DCS 1800</span>
+    </div>
+
+    <h1><span class="g">GSM&nbsp;LAB</span></h1>
+    <p class="sub">Un réseau 2G complet, <b>sans matériel</b> — baseband <b>Calypso</b> émulé,
+      cœur <b>Osmocom</b>, de la synchro radio à l'appel voix chiffré en <b>A5/1</b>.</p>
+
+    <section class="fig">
+      <h2>Trame TDMA · 8 timeslots · 4,615 ms</h2>
+      <div class="frame">
+        <div class="ts act"><div class="n">TS0</div><div class="t">FCCH·SCH·BCCH</div></div>
+        <div class="ts"><div class="n">TS1</div><div class="t">SDCCH</div></div>
+        <div class="ts"><div class="n">TS2</div><div class="t">TCH/F</div></div>
+        <div class="ts"><div class="n">TS3</div><div class="t">TCH/F</div></div>
+        <div class="ts"><div class="n">TS4</div><div class="t">TCH/F</div></div>
+        <div class="ts"><div class="n">TS5</div><div class="t">TCH/F</div></div>
+        <div class="ts"><div class="n">TS6</div><div class="t">TCH/F</div></div>
+        <div class="ts"><div class="n">TS7</div><div class="t">PDCH</div></div>
+      </div>
+      <div class="axis"><span>0 µs</span><span>1 burst = 577 µs</span><span>4615 µs</span></div>
+    </section>
+
+    <section class="fig">
+      <h2>Normal Burst · 156,25 bits</h2>
+      <div class="burst">
+        <div class="seg tail"  style="flex:3">3<small>tail</small></div>
+        <div class="seg data"  style="flex:57">57<small>data</small></div>
+        <div class="seg steal" style="flex:1"></div>
+        <div class="seg train" style="flex:26">26<small>training</small></div>
+        <div class="seg steal" style="flex:1"></div>
+        <div class="seg data"  style="flex:57">57<small>data</small></div>
+        <div class="seg tail"  style="flex:3">3<small>tail</small></div>
+        <div class="seg guard" style="flex:8.25">8.25<small>guard</small></div>
+      </div>
+      <p class="caption">tail 3 · data 57 · <span style="color:var(--pink)">stealing 1</span> · midamble 26 · <span style="color:var(--pink)">stealing 1</span> · data 57 · tail 3 · guard 8,25</p>
+    </section>
+
+    <svg class="wave" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#33e1d0"/><stop offset="1" stop-color="#8b7cff"/></linearGradient>
+      </defs>
+      <path d="M0,30 Q25,4 50,30 T100,30 T150,30 T200,30 T250,30 T300,30 T350,30 T400,30 T450,30 T500,30 T550,30 T600,30 T650,30 T700,30 T750,30 T800,30 T850,30 T900,30 T950,30 T1000,30"
+            fill="none" stroke="url(#wg)" stroke-width="2.5" opacity=".9"/>
+    </svg>
+
+    <footer class="foot">
+      <div class="tags">
+        <span class="tag">IMSI 001-01</span>
+        <span class="tag on">A5/1 ✓</span>
+        <span class="tag on">COMP128v1 ✓</span>
+        <span class="tag">TMSI</span>
+        <span class="tag on">TCH/F · GAPK fr</span>
+      </div>
+      <div class="url"><b>bbaranoff</b>.github.io</div>
+    </footer>
+  </main>
+<!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<style>#c3-cookies { top: 24px; bottom: auto; }</style>
+<!--/c3-cookies-->
+</body>
+</html>

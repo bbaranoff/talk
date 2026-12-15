@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TP banc GSM sans radio (4 h)</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow:wght@400;600&family=IBM+Plex+Mono&display=swap">
+  <style>
+  html{background:#131018}
+  :root{--ink:#131018;--bone:#efe6d2;--dim:#a99f8d;--sun:#e0653a;--moon:#a9b7de;--line:rgba(239,230,210,.14)}
+  body{margin:0 auto;max-width:860px;padding:32px 20px 80px;background:var(--ink);color:var(--bone);
+   font:17px/1.6 "Barlow",-apple-system,"Segoe UI",sans-serif}
+  h1{font-family:Rye,serif;color:var(--sun);font-weight:400;line-height:1.2}
+  h2{font-family:Rye,serif;font-weight:400;border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:2.2em}
+  h3{color:var(--moon)}
+  a{color:var(--moon)}
+  code,pre{font-family:"IBM Plex Mono",monospace;font-size:.88em}
+  code{background:#1f1a26;padding:1px 5px;border-radius:3px}
+  pre{background:#1c1822;border:1px solid var(--line);padding:12px 14px;overflow-x:auto;border-radius:4px}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:#1f1a26}
+  blockquote{margin:1.2em 0;padding:8px 16px;border-left:3px solid var(--sun);background:#1c1822;color:var(--bone)}
+  blockquote p{margin:.4em 0}
+  hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+  body{max-width:860px;padding:32px 20px 80px}</style>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/c3-page.css?v=2b87b30d91">
+</head>
+<body>
+<h1 id="tp--un-réseau-gsm-complet-sur-un-seul-pc-sans-radio-4-h">TP : un
+réseau GSM complet sur un seul PC, sans radio (4 h)</h1>
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/fight/">FIGHT <small>— l'arène A5/1</small></a><a href="/cours/fr/2G/gsm-basics.html">cours GSM <small>— les bases, dans le cours</small></a><a href="/qosmo/">qosmo <small>— le Calypso dans QEMU</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/talk/">le talk <small>— les slides du 40C3</small></a></nav><!--/c3-refs-->
+
+
+
+
+
+<p><em><a href="https://c54x.org/tp/en/">English version</a></em> ·
+<strong>Votre variante, avec vos propres valeurs aléatoires : <a
+href="https://c54x.org/tp/gen_seed/">c54x.org/tp/gen_seed</a></strong></p>
+<p>Ce TP utilise les paquets du PPA <code>ppa:pl4ystore/ppa</code>. Sur
+un seul ordinateur, on monte :</p>
+<ul>
+<li>un réseau Osmocom complet : STP, HLR, MGW, MSC, BSC et BTS ;</li>
+<li>une interface air simulée ;</li>
+<li>un téléphone Calypso émulé : son DSP TI C54x tourne dans un
+émulateur, son ARM dans QEMU, et il exécute la vraie couche 1
+d'OsmocomBB.</li>
+</ul>
+<p>On finit par passer un appel, échanger des SMS, regarder l'air comme
+avec une radio, et casser l'authentification exprès.</p>
+<h2 id="objectifs">Objectifs</h2>
+<p>À la fin du TP, vous savez :</p>
+<ol type="1">
+<li>installer le banc à partir du PPA, et dire ce que fait chaque paquet
+;</li>
+<li>démarrer le réseau, puis le téléphone, un élément à la fois, et
+vérifier chaque étape ;</li>
+<li>suivre une inscription (Location Update) du côté du téléphone et du
+côté du réseau ;</li>
+<li>passer un appel et envoyer un SMS entre deux téléphones ;</li>
+<li>lire la voie descendante avec gr-gsm et Wireshark ;</li>
+<li>dire ce que fait le réseau d'un téléphone dont la clé Ki est fausse,
+et pourquoi.</li>
+</ol>
+<h2 id="prérequis">Prérequis</h2>
+<ul>
+<li>Ubuntu 24.04 (noble), sur une machine physique ou une VM : 4 cœurs,
+8 Go de RAM, 15 Go libres.</li>
+<li>Un compte avec <code>sudo</code>, et un accès à Internet pour
+l'installation.</li>
+<li>Savoir utiliser un terminal, <code>tmux</code> et
+<code>telnet</code>. Avoir des notions de GSM : cellule, IMSI, Ki,
+MSC/HLR.</li>
+<li>Wireshark : il n'est pas dans le PPA, on l'installe à l'étape
+3.</li>
+</ul>
+<h2 id="déroulé">Déroulé</h2>
+<table>
+<thead>
+<tr>
+<th>Heure</th>
+<th>Partie</th>
+<th>Durée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00</td>
+<td>1. Installation</td>
+<td>30 min</td>
+</tr>
+<tr>
+<td>0:30</td>
+<td>2. Le réseau Osmocom</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>1:15</td>
+<td>3. Le téléphone et son inscription</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>2:00</td>
+<td><em>Pause</em></td>
+<td>15 min</td>
+</tr>
+<tr>
+<td>2:15</td>
+<td>4. Appel, deuxième téléphone, SMS</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>3:00</td>
+<td>5. L'air : gr-gsm, Wireshark, osmo-gtk</td>
+<td>35 min</td>
+</tr>
+<tr>
+<td>3:35</td>
+<td>6. Casser l'authentification</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td>3:50</td>
+<td>7. Tout en une commande, et bilan</td>
+<td>10 min</td>
+</tr>
+<tr>
+<td>fin</td>
+<td>8. La fiche de relevés, puis le dernier flag</td>
+<td>à rendre</td>
+</tr>
+</tbody>
+</table>
+<p>La partie 8 est une <strong>fiche de relevés</strong>. Remplissez-la
+au fil des parties 2 à 6, en notant les valeurs que
+<strong>votre</strong> banc affiche, et rendez-la à la fin. Ses réponses
+ne se trouvent dans aucune documentation : elles se lisent sur le
+banc.</p>
+<p>Dans ce texte, <code>$</code> désigne une commande à taper dans le
+shell et <code>&gt;</code> une commande à taper dans un VTY Osmocom
+(ouvert avec telnet).</p>
+<hr />
+<h2 id="1-installation-30-min">1. Installation (30 min)</h2>
+<h3 id="11-le-dépôt-et-les-paquets">1.1 Le dépôt et les paquets</h3>
+<pre><code>$ sudo apt install -y curl
+$ sudo add-apt-repository -y ppa:pl4ystore/ppa
+$ sudo apt update &amp;&amp; sudo apt install -y osmo-banc-repo
+$ sudo apt update &amp;&amp; sudo apt install -y operator-full</code></pre>
+<p>L'ordre compte. <code>osmo-banc-repo</code> ajoute le dépôt apt
+d'Osmocom (<code>osmocom:/latest</code>). Sans lui, apt installe les
+paquets Osmocom plus anciens d'Ubuntu, et le banc ne fonctionne pas avec
+eux.</p>
+<p>Quel paquet choisir :</p>
+<table>
+<thead>
+<tr>
+<th>Paquet</th>
+<th>Ce qu'il installe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>operator-dsp</code></td>
+<td>le banc seul : réseau, interface, DSP, QEMU, mobile, PBX</td>
+</tr>
+<tr>
+<td><code>operator-grgsm</code></td>
+<td>le banc sans le DSP émulé, avec gr-gsm à la place</td>
+</tr>
+<tr>
+<td><code>operator-full</code></td>
+<td>les deux : <strong>c'est celui du TP</strong></td>
+</tr>
+<tr>
+<td><code>operator-ppa</code></td>
+<td>tout le PPA, y compris <code>osmo-gtk</code>,
+<code>operator-tools</code> et les modules <code>osmo-banc-*</code></td>
+</tr>
+</tbody>
+</table>
+<p>Si <code>osmo-gtk</code> n'est pas installé (il ne l'est pas avec
+<code>operator-full</code>), installez-le pour la partie 5 :
+<code>sudo apt install -y osmo-gtk</code>.</p>
+<h3 id="12-les-deux-fichiers-quaucun-paquet-ne-peut-livrer">1.2 Les deux
+fichiers qu'aucun paquet ne peut livrer</h3>
+<p>Ces deux fichiers ne peuvent pas être redistribués dans un paquet. On
+les télécharge une fois :</p>
+<pre><code>$ sudo dspcon --dl-rom-web      # la ROM masque du DSP TI (version 3606, publiée par FreeCalypso)
+$ sudo qosmocon --dl-l1-web     # le firmware couche 1 d&#39;OsmocomBB (layer1.highram.bin)</code></pre>
+<h3 id="13-vérifier-linstallation">1.3 Vérifier l'installation</h3>
+<pre><code>$ operator-full status</code></pre>
+<blockquote>
+<p><strong>Question 1.</strong> Pour chaque commande suivante, indiquez
+le paquet qui la fournit et son rôle : <code>interface</code>,
+<code>osmocom</code>, <code>dspcon</code>, <code>qosmocon</code>,
+<code>mobile</code>, <code>pbx</code>, <code>grgsm</code>. Aidez-vous de
+<code>dpkg -S $(command -v &lt;commande&gt;)</code> et de
+<code>&lt;commande&gt; --help</code>.</p>
+</blockquote>
+<hr />
+<h2 id="2-le-réseau-osmocom-45-min">2. Le réseau Osmocom (45 min)</h2>
+<h3 id="21-lair-puis-le-cœur-de-réseau">2.1 L'air, puis le cœur de
+réseau</h3>
+<p>On peut les démarrer dans n'importe quel ordre : si l'interface n'est
+pas encore là, la BTS l'attend.</p>
+<pre><code>$ sudo interface stop; sudo osmocom stop; sudo pbx stop      # on part d&#39;un banc propre
+$ sudo interface
+$ sudo osmocom
+$ sudo osmocom status</code></pre>
+<p><code>interface</code> est l'air du banc. Elle comprend trois
+éléments :</p>
+<ul>
+<li>un pont entre <code>osmo-bts-trx</code> et le DSP émulé ;</li>
+<li>un multiplexeur de rafales par slot de temps ;</li>
+<li>une radio qui sert le même air en I/Q sur <code>rtl_tcp</code>, pour
+gr-gsm.</li>
+</ul>
+<p>Commandes utiles :</p>
+<pre><code>$ interface show        # chaque valeur effective, avec sa provenance
+$ interface status
+$ osmocom list          # les modules du réseau</code></pre>
+<h3 id="22-les-vty">2.2 Les VTY</h3>
+<p>Chaque élément du réseau a une console (VTY), joignable en telnet
+:</p>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Élément</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4239</td>
+<td>osmo-stp</td>
+</tr>
+<tr>
+<td>4241</td>
+<td>osmo-bts-trx</td>
+</tr>
+<tr>
+<td>4242</td>
+<td>osmo-bsc</td>
+</tr>
+<tr>
+<td>4243</td>
+<td>osmo-mgw</td>
+</tr>
+<tr>
+<td>4254</td>
+<td>osmo-msc</td>
+</tr>
+<tr>
+<td>4258</td>
+<td>osmo-hlr</td>
+</tr>
+</tbody>
+</table>
+<pre><code>$ telnet 127.0.0.1 4242
+&gt; enable
+&gt; show bts 0
+&gt; show network</code></pre>
+<blockquote>
+<p><strong>Question 2.</strong> Quel est le PLMN (MCC-MNC) du réseau ?
+Quel ARFCN utilise la cellule ? La BTS est-elle connectée au BSC (OML et
+RSL) ?</p>
+</blockquote>
+<h3 id="23-le-hlr-et-ses-abonnés">2.3 Le HLR et ses abonnés</h3>
+<pre><code>$ telnet 127.0.0.1 4258
+&gt; enable
+&gt; subscriber imsi 001010001000001 show</code></pre>
+<p>L'IMSI, le MSISDN et la clé Ki sont fixés par le plan du banc :</p>
+<ul>
+<li>IMSI : <code>001 01 0001 00000N</code>, pour le téléphone N ;</li>
+<li>Ki : <code>00112233445566778899aabbccdd</code> suivi de N sur un
+octet, puis de l'opérateur sur un octet ;</li>
+<li>MSISDN : <code>100100 + N</code>.</li>
+</ul>
+<p>Le téléphone 1 a donc l'IMSI <code>001010001000001</code>, le Ki
+<code>…dd0101</code> et le numéro <code>100101</code>.</p>
+<blockquote>
+<p><strong>Question 3.</strong> Quel algorithme d'authentification est
+associé à l'abonné ? Comparez l'IMSI et le Ki enregistrés dans le HLR
+avec ceux de la SIM du téléphone, dans
+<code>/root/.osmocom/bb/mobile.cfg</code> (section
+<code>test-sim</code>).</p>
+</blockquote>
+<hr />
+<h2 id="3-le-téléphone-et-son-inscription-45-min">3. Le téléphone et son
+inscription (45 min)</h2>
+<p>Il faut trois terminaux, un par programme. Lancez-les dans cet ordre
+:</p>
+<pre><code>$ sudo dspcon               # terminal A : le DSP (c54x_exe sur la ROM masque)
+$ sudo qosmocon             # terminal B : l&#39;ARM (QEMU Calypso), qui charge layer1.highram.bin
+$ sudo mobile -c /root/.osmocom/bb/mobile.cfg     # terminal C : la couche 2/3 OsmocomBB</code></pre>
+<p>Ce que l'on doit voir :</p>
+<ul>
+<li><strong>dspcon</strong> : <code>DSP ready</code>, puis le moment où
+qosmocon se connecte. qosmocon prend le DSP à chaud : il peut démarrer
+avant ou après dspcon.</li>
+<li><strong>qosmocon</strong> : le firmware se charge, puis la couche 1
+démarre.</li>
+<li><strong>mobile</strong> : la recherche de réseau, puis la sélection
+de la cellule, puis la mise à jour de localisation.</li>
+</ul>
+<p>Suivez l'état du téléphone dans son VTY :</p>
+<pre><code>$ telnet 127.0.0.1 4247
+&gt; enable
+&gt; show ms
+&gt; show subscriber 1
+&gt; show cell 1</code></pre>
+<p>Le téléphone est inscrit quand <code>show ms</code> indique un
+service <strong>normal</strong>.</p>
+<h3 id="31-la-même-inscription-côté-réseau">3.1 La même inscription,
+côté réseau</h3>
+<pre><code>$ sudo tail -f /var/log/osmocom/osmo-msc.log</code></pre>
+<p>Pendant que le téléphone s'inscrit, relevez dans ce journal :</p>
+<ul>
+<li>la Location Update Request ;</li>
+<li>l'authentification (challenge, puis réponse) ;</li>
+<li>le chiffrement, s'il est configuré ;</li>
+<li>l'attribution du TMSI ;</li>
+<li>la Location Update Accept.</li>
+</ul>
+<h3 id="32-la-même-inscription-en-paquets">3.2 La même inscription, en
+paquets</h3>
+<p>Le mobile et la BTS envoient leurs trames en GSMTAP sur l'UDP 4729
+:</p>
+<pre><code>$ sudo apt install -y wireshark
+$ sudo wireshark -k -i lo -f &quot;udp port 4729&quot; &amp;</code></pre>
+<p>Pour rejouer l'inscription, redémarrez <code>mobile</code> (Ctrl-C,
+puis relancez-le).</p>
+<blockquote>
+<p><strong>Question 4.</strong> Dans Wireshark, retrouvez dans l'ordre :
+le SI3 de la cellule, le RACH (Channel Request), l'Immediate Assignment,
+la Location Updating Request, l'Authentication Request et sa réponse
+(s'il y en a : relevez alors le RAND et le SRES), puis la Location
+Updating Accept. Sur quel canal logique passe chacun de ces messages
+?</p>
+</blockquote>
+<blockquote>
+<p><strong>Question 5.</strong> Pourquoi le téléphone, une fois inscrit,
+s'identifie-t-il avec un TMSI plutôt qu'avec son IMSI ? Que verrait un
+attaquant qui écoute l'air ?</p>
+</blockquote>
+<hr />
+<h2 id="pause-15-min">Pause (15 min)</h2>
+<hr />
+<h2 id="4-appel-deuxième-téléphone-sms-45-min">4. Appel, deuxième
+téléphone, SMS (45 min)</h2>
+<h3 id="41-un-appel-vers-le-service-décho">4.1 Un appel vers le service
+d'écho</h3>
+<pre><code>$ sudo pbx            # Asterisk et osmo-sip-connector, après osmocom
+$ telnet 127.0.0.1 4247
+&gt; enable
+&gt; call 1 600</code></pre>
+<p>Le numéro 600 est l'écho d'Asterisk : ce que dit le téléphone lui
+revient. Pour raccrocher : <code>&gt; call 1 hangup</code>.</p>
+<blockquote>
+<p><strong>Question 6.</strong> Suivez l'appel dans
+<code>osmo-msc.log</code> (CC SETUP, CALL PROCEEDING, ALERTING,
+CONNECT). Par quels éléments passe la voix entre le téléphone et
+Asterisk ? Pensez à osmo-mgw.</p>
+</blockquote>
+<h3 id="42-un-deuxième-téléphone">4.2 Un deuxième téléphone</h3>
+<p>L'interface peut accueillir d'autres téléphones à chaud. Chacun a son
+propre DSP, sa propre socket L1CTL, sa propre SIM et son propre abonné
+dans le HLR :</p>
+<pre><code>$ sudo interface instance 2 abonne      # crée l&#39;abonné 001010001000002 (Ki …dd0201, numéro 100102)
+$ sudo interface instance 2 dspcon      # terminal D
+$ sudo interface instance 2 qosmocon    # terminal E
+$ sudo interface instance 2 mobile      # terminal F
+$ sudo interface instance 2             # l&#39;état de l&#39;instance 2</code></pre>
+<p>Le VTY du téléphone 2 est sur le port <code>4347</code> : 4247, plus
+100 par instance supplémentaire.</p>
+<blockquote>
+<p><strong>Question 7.</strong> Vérifiez dans le HLR
+(<code>subscriber imsi 001010001000002 show</code>) que l'abonné existe
+et que son Ki est bien celui de la configuration générée,
+<code>/tmp/interface/mobile_instance2.cfg</code>.</p>
+</blockquote>
+<h3 id="43-un-sms-du-téléphone-1-vers-le-téléphone-2">4.3 Un SMS du
+téléphone 1 vers le téléphone 2</h3>
+<pre><code>$ telnet 127.0.0.1 4247
+&gt; enable
+&gt; sms 1 100102 Bonjour depuis le telephone 1</code></pre>
+<p>Le SMS doit apparaître dans le terminal F.</p>
+<blockquote>
+<p><strong>Question 8.</strong> Un SMS utilise-t-il un canal de trafic
+(TCH) ? Retrouvez dans Wireshark le canal qui le transporte (SDCCH, SAPI
+3) et les messages CP-DATA / RP-DATA.</p>
+</blockquote>
+<blockquote>
+<p><strong>Pour aller plus loin.</strong> Appelez le téléphone 2 depuis
+le téléphone 1 (<code>call 1 100102</code>), puis décrochez dans le VTY
+du téléphone 2 (<code>call 1 answer</code>).</p>
+</blockquote>
+<hr />
+<h2 id="5-lair--gr-gsm-wireshark-osmo-gtk-35-min">5. L'air : gr-gsm,
+Wireshark, osmo-gtk (35 min)</h2>
+<p>L'interface sert l'air en I/Q, comme le ferait une clé RTL-SDR.
+gr-gsm s'en sert donc exactement comme d'une vraie radio :</p>
+<pre><code>$ grgsm                         # la radio, la cellule, les outils trouvés
+$ grgsm capture -T 5 air.cfile  # 5 s d&#39;I/Q de la voie descendante
+$ grgsm decode air.cfile        # BCCH du slot 0 ; sortie GSMTAP visible dans Wireshark
+$ grgsm livemon                 # en continu, en GSMTAP sur l&#39;UDP 4729</code></pre>
+<blockquote>
+<p><strong>Question 9.</strong> Avec <code>grgsm livemon</code> et
+Wireshark, observez le paging du téléphone 2 pendant qu'on l'appelle.
+Quelle identité porte le Paging Request : IMSI ou TMSI ?</p>
+</blockquote>
+<h3 id="51-osmo-gtk">5.1 osmo-gtk</h3>
+<pre><code>$ osmo-gtk</code></pre>
+<p>Parcourez les onglets :</p>
+<ul>
+<li><strong>Air</strong> : la constellation et l'I/Q ;</li>
+<li><strong>Trames</strong> : la trame TDMA ;</li>
+<li><strong>Core</strong> et <strong>L23</strong> : le réseau et le
+téléphone ;</li>
+<li><strong>Journaux</strong> : les journaux de chaque étape.</li>
+</ul>
+<blockquote>
+<p><strong>Question 10.</strong> Sur la constellation, à quoi ressemble
+une rafale GMSK ? Pourquoi le module du signal est-il constant ?</p>
+</blockquote>
+<hr />
+<h2 id="6-casser-lauthentification-15-min">6. Casser l'authentification
+(15 min)</h2>
+<p>Dans le HLR, remplacez la clé du téléphone 2 par une clé fausse :</p>
+<pre><code>$ telnet 127.0.0.1 4258
+&gt; enable
+&gt; subscriber imsi 001010001000002 update aud2g comp128v1 ki 00000000000000000000000000000000</code></pre>
+<p>Ensuite, redémarrez le mobile du téléphone 2 <strong>sans</strong> le
+reprovisionner. Dans le terminal F : Ctrl-C, puis :</p>
+<pre><code>$ sudo interface instance 2 mobile -c /tmp/interface/mobile_instance2.cfg</code></pre>
+<p>Attention : <code>interface instance 2 mobile</code> sans argument
+remet le bon Ki dans le HLR avant de démarrer.</p>
+<blockquote>
+<p><strong>Question 11.</strong> Que montre <code>show ms</code> sur le
+VTY 4347 ? Qu'indique <code>osmo-msc.log</code> ? Le réseau accepte-t-il
+le téléphone ? Expliquez ce que vous observez avec les mots RAND, SRES
+et Kc. Cherchez la réponse dans
+<code>/etc/osmocom/osmo-msc.cfg</code>.</p>
+</blockquote>
+<p>Pour exiger l'authentification le temps d'un essai, sans toucher au
+fichier, passez par le VTY du MSC. Relancez ensuite le mobile du
+téléphone 2 de la même façon, puis observez :</p>
+<pre><code>$ telnet 127.0.0.1 4254
+&gt; enable
+&gt; configure terminal
+&gt; network
+&gt; authentication required
+&gt; end</code></pre>
+<p>Remettez ensuite <code>authentication optional</code> de la même
+façon.</p>
+<p>Remettez la bonne clé :</p>
+<pre><code>$ sudo interface instance 2 abonne</code></pre>
+<hr />
+<h2 id="7-tout-en-une-commande-et-bilan-10-min">7. Tout en une commande,
+et bilan (10 min)</h2>
+<p>Arrêtez le téléphone 2 (Ctrl-C dans les terminaux F, E, puis D), puis
+le téléphone 1 (C, B, A). Relancez ensuite le banc complet en une seule
+commande :</p>
+<pre><code>$ sudo osmo-all stop
+$ sudo osmo-all pbx tmux        # interface, osmocom, pbx, dspcon, qosmocon, mobile dans un tmux</code></pre>
+<p>Les variantes :</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Ce qu'elle change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--rom-free</code></td>
+<td>le DSP exécute la ROM libre, qui vocode elle-même</td>
+</tr>
+<tr>
+<td><code>--no-rom</code></td>
+<td>pas de DSP : la couche 1 est celle de gr-gsm</td>
+</tr>
+<tr>
+<td><code>ccch_scan</code></td>
+<td><code>ccch_scan</code> remplace <code>mobile</code></td>
+</tr>
+<tr>
+<td><code>grgsm</code></td>
+<td>lance aussi <code>grgsm livemon</code></td>
+</tr>
+</tbody>
+</table>
+<p>Pour arrêter : <code>sudo osmo-all stop</code>.</p>
+<blockquote>
+<p><strong>Bilan.</strong> Dessinez la chaîne complète, du micro du
+téléphone jusqu'à Asterisk. Indiquez pour chaque maillon le programme,
+le paquet qui le fournit et le protocole utilisé (L1CTL, sockets du DSP,
+rafales TRX en UDP, Abis/IP, A/SCCPlite ou AoIP, GSUP, MNCC/SIP,
+RTP).</p>
+</blockquote>
+<hr />
+<h2 id="8-la-fiche-de-relevés">8. La fiche de relevés</h2>
+<p>Chaque réponse est une valeur lue sur <strong>votre</strong> banc :
+un VTY, <code>osmo-msc.log</code>, Wireshark (GSMTAP, UDP 4729) ou une
+capture Abis
+(<code>sudo tcpdump -i lo -w abis.pcap 'tcp port 3002 or tcp port 3003'</code>).
+Indiquez pour chaque valeur <strong>où</strong> vous l'avez lue. Une
+valeur sans sa source ne compte pas.</p>
+<p><strong>Format de rendu.</strong> Remplissez la fiche vierge <a
+href="https://c54x.org/tp/fiche.txt">fiche.txt</a> : une ligne par
+valeur, <code>clé = valeur ; source</code>. Par exemple
+<code>R1.ci_hex = 0x1234 ; show cell 1</code> (valeur inventée). Les
+messages s'écrivent en majuscules, les listes séparées par des virgules
+; pour R11, le sens se note par <code>&gt;</code> (MS→réseau, après le
+nom) ou <code>&lt;</code> (réseau→MS, avant le nom).</p>
+<h3 id="81-la-cellule">8.1 La cellule</h3>
+<ul>
+<li><strong>R1.</strong> Le CGI complet affiché par <code>show ms</code>
+(MCC-MNC-LAC-CI). Donnez le Cell ID en hexadécimal <strong>et</strong>
+en décimal.</li>
+<li><strong>R2.</strong> Le <code>rx-lev</code>, le <code>min-db</code>
+et le <code>max-pwr</code> affichés par <code>show cell 1</code>.</li>
+<li><strong>R3.</strong> Dans le SI3 diffusé sur le BCCH, relevez T3212,
+BS_PA_MFRMS, CCCH_CONF et RXLEV_ACCESS_MIN. Combien de minutes vaut
+T3212 ? Quel <code>min-db</code> correspond à RXLEV_ACCESS_MIN ?
+Comparez avec R2.</li>
+</ul>
+<h3 id="82-laccès-et-le-canal-dédié">8.2 L'accès et le canal dédié</h3>
+<ul>
+<li><strong>R4.</strong> Dans l'Immediate Assignment qui suit le premier
+RACH, relevez : le type de canal, le slot de temps (TN), le sous-canal,
+la TSC, l'ARFCN et le Timing Advance. Le SI3 annonce-t-il un SDCCH
+combiné sur le TS0 ? Sur quel slot le réseau a-t-il pourtant placé le
+SDCCH ?</li>
+<li><strong>R5.</strong> Relevez la valeur RA (en hexadécimal) du RACH
+de chacune de ces procédures : la mise à jour de localisation, l'appel
+vers le 600, l'envoi du SMS, la réponse au paging. Pour chacune, donnez
+les 3 ou 4 premiers bits et la cause d'établissement qu'ils codent.</li>
+</ul>
+<h3 id="83-linscription">8.3 L'inscription</h3>
+<ul>
+<li><strong>R6.</strong> Quel LAI porte la toute première Location
+Updating Request du téléphone 1 ? Pourquoi cette valeur ?</li>
+<li><strong>R7.</strong> Quels messages le réseau envoie-t-il entre la
+Location Updating Request et la Location Updating Accept, dans votre
+configuration d'origine ? Y a-t-il une Authentication Request ? Un
+Cipher Mode Command ? Citez les deux lignes de <code>osmo-msc.cfg</code>
+qui l'expliquent.</li>
+<li><strong>R8.</strong> Relevez l'IMEISV envoyé par le téléphone 1,
+puis par le téléphone 2. Qu'en concluez-vous ? Quelle conséquence pour
+un réseau qui filtre les terminaux par IMEI ?</li>
+<li><strong>R9.</strong> Le TMSI attribué au téléphone 1 : relevez-le
+dans la Location Updating Accept, puis dans
+<code>show subscriber 1</code>. Combien de temps s'écoule entre le RACH
+et la Location Updating Accept ?</li>
+</ul>
+<h3 id="84-lappel-et-le-sms">8.4 L'appel et le SMS</h3>
+<ul>
+<li><strong>R10.</strong> Sur quel canal (type et slot) passe le SETUP
+de l'appel vers le 600 ? Sur quel slot est le TCH/F après l'Assignment
+Command ?</li>
+<li><strong>R11.</strong> Écrivez la suite des messages CC de l'appel,
+dans l'ordre et avec leur sens (MS→réseau ou réseau→MS). Quel message
+d'un appel « de manuel » manque ? Pourquoi, avec le 600 ?</li>
+<li><strong>R12.</strong> Pour le SMS : quelle valeur de « CM service
+type » porte la CM Service Request ? Sur quel SAPI passent les CP-DATA ?
+Quelle identité le téléphone 2 met-il dans sa Paging Response ? Est-ce
+la même que dans R9 pour le téléphone 2 ?</li>
+</ul>
+<h3 id="85-le-ki-faux">8.5 Le Ki faux</h3>
+<ul>
+<li><strong>R13.</strong> Avec la configuration d'origine et le Ki faux
+(partie 6) : le téléphone 2 obtient-il un nouveau TMSI ? Lequel ?</li>
+<li><strong>R14.</strong> Avec <code>authentication required</code> et
+le Ki faux : relevez le RAND de l'Authentication Request. Le téléphone
+envoie-t-il une Authentication Response ? Combien de secondes séparent
+l'Authentication Request du Location Updating Reject ? Quel octet de
+cause porte le Reject (en hexadécimal) ? Calculez le SRES que le HLR
+attendait pour ce RAND, avec COMP128v1 et le Ki faux
+(<code>osmo-auc-gen -2 -a comp128v1 -k &lt;Ki&gt; -r &lt;RAND&gt;</code>,
+paquet <code>libosmocore-utils</code>).</li>
+<li><strong>R15.</strong> Refaites R14 avec le <strong>bon</strong> Ki :
+relevez le nouveau RAND, calculez le SRES attendu avec le Ki du plan
+(<code>…dd0201</code>). Le résultat change-t-il ? Que pouvez-vous en
+déduire sur la SIM de test d'OsmocomBB, ou sur la voie montante du banc
+?</li>
+</ul>
+<h3 id="86-les-identités">8.6 Les identités</h3>
+<ul>
+<li><strong>R16.</strong> L'IMSI et le MSISDN du téléphone 1, puis ceux
+du téléphone 2. De quel numéro vient le SMS reçu par le téléphone 2
+(<code>/root/.osmocom/bb/sms.txt</code>) ?</li>
+</ul>
+<hr />
+<h2 id="9-le-dernier-flag">9. Le dernier flag</h2>
+<p>Les solutions sont derrière un mot de passe, ici : <strong><a
+href="https://c54x.org/resultats/flag.md">https://c54x.org/resultats/flag.md</a></strong></p>
+<p>Pour les ouvrir, il faut soit trouver le mot de passe, soit trouver
+un autre chemin jusqu'au fichier des solutions. Les deux sont
+possibles.</p>
+<hr />
+<h2 id="annexe-a--où-regarder-quand-ça-ne-marche-pas">Annexe A : où
+regarder quand ça ne marche pas</h2>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Où regarder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dspcon</code> dit que la ROM est absente</td>
+<td><code>sudo dspcon --dl-rom-web</code></td>
+</tr>
+<tr>
+<td><code>qosmocon</code> dit que le firmware est absent</td>
+<td><code>sudo qosmocon --dl-l1-web</code></td>
+</tr>
+<tr>
+<td>la BTS attend</td>
+<td>l'interface ne tourne pas : <code>sudo interface</code>, puis
+<code>interface status</code></td>
+</tr>
+<tr>
+<td>le téléphone reste en recherche de réseau</td>
+<td><code>/tmp/interface/pont.log</code>, puis
+<code>sudo osmocom status</code></td>
+</tr>
+<tr>
+<td>« Network forbidden » ou refus d'authentification</td>
+<td>l'authentification est exigée et le Ki du HLR n'est pas celui de la
+SIM (partie 6)</td>
+</tr>
+<tr>
+<td>l'appel vers le 600 échoue</td>
+<td><code>sudo pbx status</code> ; pbx doit être lancé
+<strong>après</strong> osmocom</td>
+</tr>
+<tr>
+<td>journaux du réseau</td>
+<td><code>/var/log/osmocom/osmo-{bsc,msc,hlr}.log</code></td>
+</tr>
+<tr>
+<td>journaux d'osmo-all</td>
+<td><code>/tmp/osmo-all/*.log</code>,
+<code>sudo osmo-all attach</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="annexe-b--les-paquets-utilisés">Annexe B : les paquets
+utilisés</h2>
+<table>
+<thead>
+<tr>
+<th>Paquet</th>
+<th>Commande</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>osmo-banc-repo</code></td>
+<td></td>
+<td>dépôt apt d'Osmocom et sa clé</td>
+</tr>
+<tr>
+<td><code>osmo-banc-operator</code></td>
+<td><code>osmocom</code></td>
+<td>les services du réseau et leurs configurations</td>
+</tr>
+<tr>
+<td><code>osmo-banc-interface</code></td>
+<td><code>interface</code></td>
+<td>l'air simulé : pont, multiplexeur, radio rtl_tcp, instances</td>
+</tr>
+<tr>
+<td><code>c54x-exe</code></td>
+<td><code>dspcon</code></td>
+<td>le DSP TI C54x émulé</td>
+</tr>
+<tr>
+<td><code>qosmo</code></td>
+<td><code>qosmocon</code></td>
+<td>l'ARM Calypso dans QEMU</td>
+</tr>
+<tr>
+<td><code>osmocom-bb-host</code></td>
+<td><code>mobile</code>, <code>ccch_scan</code></td>
+<td>couches 2/3 d'OsmocomBB</td>
+</tr>
+<tr>
+<td><code>osmo-banc-pbx</code></td>
+<td><code>pbx</code></td>
+<td>Asterisk et osmo-sip-connector</td>
+</tr>
+<tr>
+<td><code>gr-gsm</code>, <code>grgsm-exe</code></td>
+<td><code>grgsm</code></td>
+<td>gr-gsm sur l'air du banc</td>
+</tr>
+<tr>
+<td><code>osmo-all</code></td>
+<td><code>osmo-all</code></td>
+<td>tout le banc dans un tmux</td>
+</tr>
+<tr>
+<td><code>osmo-gtk</code></td>
+<td><code>osmo-gtk</code></td>
+<td>l'interface graphique</td>
+</tr>
+<tr>
+<td><code>operator-full</code></td>
+<td><code>operator-full</code></td>
+<td>installation et état du banc</td>
+</tr>
+</tbody>
+</table>
+<!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<!--/c3-cookies-->
+</body>
+</html>

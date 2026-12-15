@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Cryptanalyse — TEA1 &amp; DST80 | Bastien Baranoff</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Cryptanalyse — TEA1 &amp; DST80" />
+<meta name="author" content="Bastien Baranoff" />
+<meta property="og:locale" content="fr" />
+<meta name="description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<meta property="og:description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<link rel="canonical" href="cryptanalyse.html" />
+<meta property="og:url" content="https://bbaranoff.github.io/projects/cryptanalyse.html" />
+<meta property="og:site_name" content="Bastien Baranoff" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Cryptanalyse — TEA1 &amp; DST80" />
+<meta name="twitter:site" content="@bastienbaranoff" />
+<meta name="twitter:creator" content="@bastienbaranoff" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Bastien Baranoff"},"description":"Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa.","headline":"Cryptanalyse — TEA1 &amp; DST80","url":"https://bbaranoff.github.io/projects/cryptanalyse.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="theme-color" content="#001300">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/site.css?v=1796636920">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="../assets/css/c3-me.css?v=dbb1a89bdf">
+  <script>window.site = { baseurl: "/me", analyticsId: null };</script>
+  <script defer src="../assets/js/site.js?v=1796636920"></script>
+  <script defer src="../assets/js/consent.js?v=1796636920"></script>
+</head>
+<body>
+  <a class="skip-link" href="cryptanalyse.html#content">Aller au contenu</a>
+
+  <header class="topbar">
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="topbar-title" href="../index.html">Bastien Baranoff</a>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="../index.html">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M5 20h3l2-9 3 13 3-18 3 16 2-7 2 5h4"/></svg>
+      <span class="brand-text"><strong>Bastien Baranoff</strong><small>SDR &amp; cybersécurité</small></span>
+    </a>
+    <form class="search" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher dans le site" autocomplete="off">
+    </form>
+    <nav class="nav" aria-label="Navigation principale"><ul class="nav-list">
+  <li><a href="../index.html">Accueil</a></li><li><a href="../whoami.html">À propos</a></li></ul><a class="nav-caption" href="../cours/index.html">Cours</a>
+  <ul class="nav-list"><li class="nav-group">
+          <a href="../cours/methodes/index.html">Méthodes</a>
+          <ul class="nav-list"><li><a href="../cours/methodes/1-Agile.html">Methodes Agiles</a></li><li><a href="../cours/methodes/2-Agile-TP.html">TP Agile</a></li><li><a href="../cours/methodes/3-UML.html">Introduction à l’UML</a></li><li><a href="../cours/methodes/4-UML-TP.html">UML Travaux Pratiques</a></li><li><a href="../cours/methodes/5-Git.html">Introduction à GIT</a></li><li><a href="../cours/methodes/6-Git-TP.html">Git Travaux Pratiques</a></li></ul>
+        </li><li class="nav-group">
+          <a href="../cours/telco/index.html">Télécom &amp; SDR</a>
+          <ul class="nav-list"><li><a href="../cours/telco/1-Lab-GSM-multiPLMN.html">Lab GSM multi-opérateur — osmo_egprs</a></li><li><a href="../cours/telco/2-QEMU-Calypso.html">Émulation du baseband Calypso — qemu-calypso</a></li><li><a href="../cours/telco/3-GSM-etape-par-etape.html">Cours GSM — l’attachement d’un mobile, étape par étape</a></li><li><a href="../cours/telco/4-A5-1-cracking.html">Casser A5/1 — de la capture au Kc, à la main</a></li></ul>
+        </li></ul><a class="nav-caption" href="index.html">Projets</a>
+  <ul class="nav-list"><li><a href="0-abstract_radio.html">Abstract — Attaques sur les protocoles radio</a></li><li><a href="cryptanalyse.html" aria-current="page">Cryptanalyse — TEA1 &amp; DST80</a></li><li><a href="qemu-calypso.html">QEMU-Calypso</a></li><li><a href="radio_stuff.html">LoRa — Traqueur GPS via LoRaWAN</a></li><li><a href="telco.html">Redirection LTE / 5G-NSA → 2G</a></li></ul><a class="nav-caption" href="../exemples/index.html">Exemples</a>
+  <ul class="nav-list"></ul><a class="nav-caption" href="../archives/index.html">Archives</a>
+  <ul class="nav-list"><li><a href="../archives/To_Do.html">To Do : Build the portfolio</a></li></ul></nav>
+    
+
+
+
+
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs side" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/cours/">cours SDR <small>— le SDR Blackbook</small></a><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/qosmo/">qosmo <small>— le Calypso dans QEMU</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+<a class="sidebar-link" href="https://github.com/bbaranoff" rel="noopener">github.com/bbaranoff</a>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <div class="page">
+    <main class="content" id="content"><div class="page-meta">
+        <nav class="breadcrumbs" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil</a><a href="index.html">Projets</a><span aria-current="page">Cryptanalyse — TEA1 &amp; DST80</span>
+        </nav><a class="edit-link" href="https://github.com/bbaranoff/bbaranoff.github.io/edit/main/projects/cryptanalyse.md" rel="noopener">Modifier sur GitHub</a></div><article class="prose"><h1 id="cryptanalyse--tea1--dst80">Cryptanalyse — TEA1 &amp; DST80</h1>
+
+<blockquote>
+  <p>Deux chiffrements du monde réel ramenés à un <strong>brute-force GPU pratique</strong> :
+<strong>TEA1</strong> (radio professionnelle TETRA) et <strong>DST80</strong> (clés de voiture / RFID).
+Voir aussi <a href="../cours/telco/4-A5-1-cracking.html">Casser A5/1</a> et la
+<a href="0-abstract_radio.html">vue d’ensemble des attaques radio</a>.</p>
+</blockquote>
+
+<div class="callout callout-danger">
+  <p class="callout-title">Danger</p>
+  <div class="callout-body">
+<p><strong>Cadre légal.</strong> Ces outils sont fournis à des fins <strong>éducatives et de recherche en
+cybersécurité</strong>. Intercepter ou décoder des communications, ou cloner un
+transpondeur, <strong>sans autorisation</strong> est illégal dans la plupart des juridictions.
+L’utilisateur est seul responsable de l’usage qu’il en fait.</p>
+
+</div>
+</div>
+
+
+<hr />
+
+<h1 id="tea1--brute-force-de-clé-opencl">TEA1 — brute-force de clé (OpenCL)</h1>
+
+<p>Outil de recherche de clé pour <strong>TEA1</strong>, l’un des chiffrements de la radio
+professionnelle <strong>TETRA</strong>. Il exploite la puissance parallèle du <strong>GPU</strong> via
+<strong>OpenCL</strong> pour parcourir l’intégralité de l’espace de clé <strong>32 bits</strong> en un temps
+record.
+Dépôt : <a href="https://github.com/bbaranoff/tea1-cracker"><code class="language-plaintext highlighter-rouge">tea1-cracker</code></a>.</p>
+
+<h2 id="principe--attaque-à-texte-clair-connu-kpa">Principe — attaque à texte clair connu (KPA)</h2>
+
+<p>TEA1 est un chiffrement <strong>de flux</strong> : <code class="language-plaintext highlighter-rouge">chiffré = clair ⊕ keystream</code>. Si l’on dispose
+d’un fragment du flux chiffré <strong>et</strong> que l’on connaît (ou devine) le clair
+correspondant, on isole le <strong>keystream</strong> ; le cracker teste alors les clés
+candidates jusqu’à reproduire ce keystream.</p>
+
+<ul>
+  <li><strong>Reconstruction de l’IV</strong> — <code class="language-plaintext highlighter-rouge">build_iv</code> reconstitue le vecteur d’initialisation à
+partir des paramètres de trame (timeslot, frame number, direction…).</li>
+  <li><strong>Parallélisation GPU</strong> — l’espace de clés est découpé en <em>batches</em> ; le kernel
+OpenCL teste des milliers de clés simultanément.</li>
+  <li><strong>Validation 64 bits</strong> — au lieu de 32 bits, le script vérifie <strong>64 bits</strong> de
+keystream pour éliminer les collisions (« fausses alertes ») et garantir que la
+clé trouvée est l’unique bonne clé.</li>
+</ul>
+
+<h2 id="utilisation">Utilisation</h2>
+
+<p>Prérequis : un <strong>GPU compatible OpenCL</strong>, Python 3 (<code class="language-plaintext highlighter-rouge">pyopencl</code>, <code class="language-plaintext highlighter-rouge">numpy</code>).</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python crack_tea1.py &lt;TN&gt; &lt;HN&gt; &lt;MN&gt; &lt;FN&gt; &lt;SN&gt; &lt;Direction&gt; &lt;Keystream_Hex&gt;
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">TN</code> <code class="language-plaintext highlighter-rouge">HN</code> <code class="language-plaintext highlighter-rouge">MN</code> <code class="language-plaintext highlighter-rouge">FN</code> <code class="language-plaintext highlighter-rouge">SN</code> — numéros de trames et slots (Time / Hyper / Macro /
+Frame numbers).</li>
+  <li><code class="language-plaintext highlighter-rouge">Direction</code> — <code class="language-plaintext highlighter-rouge">0</code> (uplink) ou <code class="language-plaintext highlighter-rouge">1</code> (downlink).</li>
+  <li><code class="language-plaintext highlighter-rouge">Keystream_Hex</code> — les 16 premiers caractères hexadécimaux du keystream extrait.</li>
+</ul>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python tea1_opencl_crack.py 1 110 30 06 1 0 0BE7FE9AE1EA459F866919C9E2EA1E11A77A4493D658A419...
+</code></pre></div></div>
+
+<h2 id="impact--limites">Impact &amp; limites</h2>
+
+<ul>
+  <li><strong>Vitesse</strong> — tout l’espace 32 bits en quelques <strong>minutes</strong> (voire secondes) sur
+un GPU milieu de gamme, contre plusieurs heures sur CPU.</li>
+  <li><strong>Sécurité</strong> — avec seulement ~<strong>32 bits</strong> d’entropie effective (faiblesse de
+classe <em>backdoor</em>, cf. <em>TETRA:BURST</em>), TEA1 ne résiste pas à une analyse
+computationnelle moderne.</li>
+  <li><strong>Limite</strong> — il faut identifier au moins <strong>8 octets</strong> de clair connu (en-têtes
+LLC / IP) pour extraire le keystream.</li>
+</ul>
+
+<hr />
+
+<h1 id="dst80--reversing--brute-force-opencl">DST80 — reversing &amp; brute-force (OpenCL)</h1>
+
+<p><strong>🎥 PoC — TEA1</strong></p>
+
+<iframe data-consent-src="https://www.youtube-nocookie.com/embed/39nY4-2f3ts" title="PoC" width="560" height="315" style="width:min(560px,100%);aspect-ratio:16/9;height:auto;border:0;border-radius:10px;margin:.4rem 0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" loading="lazy"></iframe>
+
+<p>Récupération des clés <strong>TI DST80</strong> (<em>Digital Signature Transponder</em> — immobiliseurs
+et clés mains-libres automobile / RFID) via <strong>OpenCL</strong>. Démontre comment des
+faiblesses d’architecture et des <strong>constantes constructeur</strong> ramènent la marge
+théorique de <strong>80 bits</strong> à un brute-force <strong>pratique</strong>.
+Dépôt : <a href="https://github.com/bbaranoff/dst80_reversing"><code class="language-plaintext highlighter-rouge">dst80_reversing</code></a> —
+d’après <a href="https://tches.iacr.org/index.php/TCHES/article/view/8546"><em>Dismantling DST80</em> (Wouters et al., IACR TCHES 2020)</a>.</p>
+
+<h2 id="pourquoi-cest-cassable">Pourquoi c’est cassable</h2>
+
+<p>La clé de 80 bits est scindée en deux moitiés de 40 bits — <strong>KL</strong> (Key Left) et
+<strong>KR</strong> (Key Right). Mais l’entropie réellement déployée est bien moindre :</p>
+
+<ul>
+  <li><strong>Contrainte de symétrie</strong> — souvent <code class="language-plaintext highlighter-rouge">KR = complément inversé de KL</code> : l’espace
+est <strong>divisé par deux</strong>.</li>
+  <li><strong>Constantes constructeur</strong> — sur les 80 bits, ~<strong>32 bits</strong> sont des constantes
+fixes propres au fabricant.</li>
+  <li><strong>Espace réduit</strong> — en combinant, la complexité tombe à ~<strong>2³²</strong> (selon les
+constantes connues).</li>
+</ul>
+
+<h3 id="stratégie-en-paliers-méthode-iacr">Stratégie en paliers (méthode IACR)</h3>
+
+<ol>
+  <li><strong>Constantes inconnues</strong> — sur un GPU d’entrée (RTX 3050 Ti), retrouver une clé
+complète avec un octet inconnu prend ~<strong>300 min (5 h)</strong>.</li>
+  <li><strong>Constantes connues</strong> — l’espace tombe à ~<strong>1 min</strong>.</li>
+  <li><strong>Changement de constructeur</strong> — on ré-extrait les constantes <strong>une</strong> fois, puis
+retour à ~1 min par clé.</li>
+</ol>
+
+<p><strong>Matériel</strong> — GPU OpenCL (NVIDIA / AMD / Intel) ; testé sur RTX 3050 Ti à
+~<strong>35 Mkeys/s</strong>.</p>
+
+<h2 id="scripts">Scripts</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Fichier</th>
+      <th>Rôle</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dst80_fast.py</code></td>
+      <td>recherche rapide avec octet constructeur fixe (<code class="language-plaintext highlighter-rouge">0x2f</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dst80_constructor.py</code></td>
+      <td>passe deux octets constructeur (<code class="language-plaintext highlighter-rouge">m2</code>, <code class="language-plaintext highlighter-rouge">m1</code>) en arguments</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dst80_reverse.py</code></td>
+      <td>recherche pleine (jusqu’à 5 octets) pour identifier les constantes inconnues</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dst80_constants.py</code></td>
+      <td>récupère les <strong>constantes constructeur</strong> à partir d’un <strong>numéro de série</strong> connu — espace 2²⁴</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">generate.py</code></td>
+      <td>générateur de <strong>signature 24 bits</strong> (dérive KR depuis KL)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*.cl</code></td>
+      <td>kernels OpenCL (simulation du chiffre DST80)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="utilisation-1">Utilisation</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install</span> <span class="nt">-r</span> requirements.txt
+
+<span class="c"># recherche rapide (suffixe constructeur connu 0x2f)</span>
+python dst80_fast.py &lt;c1&gt; &lt;t1&gt; &lt;c2&gt; &lt;t2&gt;
+
+<span class="c"># octets constructeur connus (ex. d1 2f)</span>
+python dst80_constructor.py &lt;c1&gt; &lt;t1&gt; &lt;c2&gt; &lt;t2&gt; d1 2f
+
+<span class="c"># découverte pleine (5 octets variables)</span>
+python dst80_reverse.py &lt;c1&gt; &lt;t1&gt; &lt;c2&gt; &lt;t2&gt; 4228250625
+</code></pre></div></div>
+
+<h3 id="générateur-de-signature">Générateur de signature</h3>
+
+<p><code class="language-plaintext highlighter-rouge">generate.py</code> calcule la <strong>réponse 24 bits</strong> d’un défi DST80, en dérivant
+automatiquement <strong>KR</strong> depuis <strong>KL</strong> (<code class="language-plaintext highlighter-rouge">KR</code> = inverse octet par octet de <code class="language-plaintext highlighter-rouge">KL</code>) :</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python generate.py --kl 0xdeadbeef00 --challenge 0xcafebabe00
+  Key Left (KL)    0xdeadbeef00
+  Key Right (KR)   0xff10415221
+  Challenge        0xcafebabe00
+  SIGNATURE (RES)  0xaeecc2
+</code></pre></div></div>
+
+<p>Récupération de clé à <strong>deux défis</strong> (RTX 4090, ~26 s sur 2³²) :</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python dst80_reverse.py 0xcafebabe00 0xaeecc2 0xcafebabe01 0x6a1bfc 4228250625
+Bruteforcing with GPU : NVIDIA GeForce RTX 4090 Laptop GPU
+100%|██████████████████████| 4228250625/4228250625 [00:26&lt;00:00, 157150855 keys/s]
+1 MATCH TROUVÉ : kl=0xdeadbeef00, kr=0xff10415221
+</code></pre></div></div>
+
+<h3 id="récupération-des-constantes-numéro-de-série-connu">Récupération des constantes (numéro de série connu)</h3>
+
+<p><code class="language-plaintext highlighter-rouge">dst80_constants.py</code> est l’étape d’<strong>extraction des constantes</strong> de l’attaque en
+paliers — la contrepartie logicielle d’un dump par <em>firmware glitching</em>. Contrairement
+aux autres scripts, il ne suppose <strong>pas</strong> la diagonale <code class="language-plaintext highlighter-rouge">KR = revcomp(KL)</code> : il prend
+le <strong>numéro de série</strong> du transpondeur (lisible publiquement) comme entrée fixe et
+brute-force uniquement les <strong>constantes constructeur</strong>, dérivant KL et KR via
+<code class="language-plaintext highlighter-rouge">derive_keys(serial, c0, c1, c2)</code>. Comme l’entropie d’un schéma dérivé du numéro de
+série vit entièrement dans ces constantes, l’espace s’effondre à <strong>2²⁴</strong> (~0,1 s sur
+RTX 4090). Une fois les constantes connues, tout transpondeur du même constructeur
+se calcule <strong>directement</strong> depuis son numéro de série — plus aucun brute-force.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python dst80_constants.py &lt;serial&gt; &lt;c1&gt; &lt;t1&gt; &lt;c2&gt; &lt;t2&gt;
+<span class="c"># espace par défaut : 2^24 (3 octets de constante) — passer 4294967296 pour 2^32</span>
+</code></pre></div></div>
+
+<div class="callout callout-warning">
+  <p class="callout-title">Attention</p>
+  <div class="callout-body">
+<p><strong>Vous devez fournir la dérivation.</strong> Le bloc <code class="language-plaintext highlighter-rouge">derive_keys()</code> de
+<code class="language-plaintext highlighter-rouge">dst80_constants.cl</code> est livré comme <strong>placeholder illustratif</strong> et ne correspond à
+aucun constructeur réel. Remplacez-le par la vraie fonction de diversification de
+clé rétro-conçue du fabricant cible (Wouters et al., <em>Dismantling DST80</em>, IACR TCHES
+2020) avant tout usage sur des captures réelles. Validez d’abord le harnais de bout
+en bout : générez deux paires défi/réponse depuis un numéro de série + des
+constantes connus, puis confirmez que le script retrouve <strong>exactement</strong> ces
+constantes.</p>
+
+</div>
+</div>
+
+
+<p><strong>🎥 PoC — DST80</strong></p>
+
+<iframe data-consent-src="https://www.youtube-nocookie.com/embed/aXoWpTccLAk" title="PoC" width="560" height="315" style="width:min(560px,100%);aspect-ratio:16/9;height:auto;border:0;border-radius:10px;margin:.4rem 0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" loading="lazy"></iframe>
+
+
+      </article><nav class="pager" aria-label="Pages voisines"><a class="pager-prev" href="0-abstract_radio.html" rel="prev"><small>Précédent</small>Abstract — Attaques sur les protocoles radio</a><a class="pager-next" href="qemu-calypso.html" rel="next"><small>Suivant</small>QEMU-Calypso</a></nav></main>
+
+    <footer class="footer">
+      <p>© 2024–2026 Bastien Baranoff · <a href="../privacy.html">Confidentialité</a> · <button type="button" class="footer-button" data-consent-open>Gestion des cookies</button> · <a href="https://github.com/bbaranoff/bbaranoff.github.io" rel="noopener">Source</a> · rév. <a href="https://github.com/bbaranoff/bbaranoff.github.io/commit/53799e72402aee6145afe694f633b72c8672f3f9" rel="noopener">53799e7</a></p>
+    </footer>
+  </div><section class="consent" id="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+  <h2 class="consent-title" id="consent-title">Vos choix en matière de cookies</h2>
+  <p id="consent-text">Ce site fonctionne sans cookie. Avec votre accord, des services tiers peuvent en déposer pour mesurer l'audience et lire les vidéos intégrées. Vous pouvez changer d'avis à tout moment via «&nbsp;Gestion des cookies&nbsp;» en bas de page.</p>
+
+  <form class="consent-options" id="consent-options" hidden>
+    <label class="consent-option">
+      <input type="checkbox" checked disabled>
+      <span><strong>Fonctionnement du site</strong> — mémorisation de vos choix (stockage local, aucun traceur). Toujours actif.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="analytics">
+      <span><strong>Mesure d'audience</strong> — Google Analytics (Google Ireland Ltd) : pages vues et provenance, cookies <code>_ga</code> conservés 13 mois.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="video">
+      <span><strong>Vidéos</strong> — lecteur YouTube (Google Ireland Ltd) intégré aux cours et projets ; il peut déposer ses propres cookies.</span>
+    </label>
+  </form>
+
+  <div class="consent-actions">
+    <button type="button" class="btn" data-consent-action="refuse">Tout refuser</button>
+    <button type="button" class="btn" data-consent-action="accept">Tout accepter</button>
+    <button type="button" class="btn" data-consent-action="save" hidden>Enregistrer mes choix</button>
+  </div>
+  <p class="consent-more">
+    <button type="button" class="consent-link" data-consent-action="customize">Personnaliser</button>
+    <a href="../privacy.html#cookies-et-traceurs">Politique de confidentialité</a>
+  </p>
+</section>
+<!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<style>#c3-cookies { top: 24px; bottom: auto; }</style>
+<!--/c3-cookies-->
+</body>
+</html>

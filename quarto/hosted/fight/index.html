@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="keywords" content="FIGHT, CTF, attaque défense, red team,
+blue team, A5/1, A5/1 cracking, Kraken, deka, SHA256, flag, capture the
+flag, GSM, GSM security, IMSI catcher, rogue base station,
+osmo-operator, OsmocomBB, Osmocom, SRLabs, Karsten Nohl, Sylvain Munaut,
+gr-gsm, SDR, forge IQ, baseband, 2G, Calypso, c54x, 27C3, CCC, pentest,
+telco, MP3 leak, exfiltration, IMSI, TMSI, HLR" />
+  <meta name="description" content="FIGHT (incoming) : arène attaque/défense A5/1 sur banc GSM émulé. Deux camps — attaquants qui cassent A5/1 pour voler un message MP3 (flag = SHA256(message.mp3)), et opérateur qui doit prouver la détection (capture+horodatage+IMSI) ou bloquer le mobile malveillant à son comportement. Pour Nohl, à l'extinction de la 2G française." />
+  <title>FIGHT — l'arène A5/1 (INCOMING)</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow:wght@400;600&family=IBM+Plex+Mono&display=swap">
+  <style>
+  html{background:#131018}
+  :root{--ink:#131018;--bone:#efe6d2;--dim:#a99f8d;--sun:#e0653a;--moon:#a9b7de;--line:rgba(239,230,210,.14)}
+  body{margin:0 auto;max-width:860px;padding:32px 20px 80px;background:var(--ink);color:var(--bone);
+   font:17px/1.6 "Barlow",-apple-system,"Segoe UI",sans-serif}
+  h1{font-family:Rye,serif;color:var(--sun);font-weight:400;line-height:1.2}
+  h2{font-family:Rye,serif;font-weight:400;border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:2.2em}
+  h3{color:var(--moon)}
+  a{color:var(--moon)}
+  code,pre{font-family:"IBM Plex Mono",monospace;font-size:.88em}
+  code{background:#1f1a26;padding:1px 5px;border-radius:3px}
+  pre{background:#1c1822;border:1px solid var(--line);padding:12px 14px;overflow-x:auto;border-radius:4px}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:#1f1a26}
+  blockquote{margin:1.2em 0;padding:8px 16px;border-left:3px solid var(--sun);background:#1c1822;color:var(--bone)}
+  blockquote p{margin:.4em 0}
+  hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+  body{max-width:860px;padding:32px 20px 80px}</style>
+  <style>
+  .incoming{display:inline-block;margin-left:.4em;padding:.12em .6em;font:600 .42em/1.4 "IBM Plex Mono",monospace;
+    letter-spacing:.12em;color:#131018;background:#e0613a;border-radius:3px;vertical-align:middle;
+    animation:pulse 1.8s ease-in-out infinite;}
+  .incoming-foot{margin-top:2em;padding:.8em 1em;border:1px dashed #e0613a;border-radius:6px;
+    color:#e0613a;font-family:"IBM Plex Mono",monospace;letter-spacing:.04em;text-align:center;
+    animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  </style>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/c3-page.css?v=2b87b30d91">
+</head>
+<body>
+<h1 id="fight--larène--incoming">FIGHT — l'arène
+<span class="incoming">◉ INCOMING</span></h1>
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/cours/fr/2G/a51.html">cours A5/1 <small>— le chapitre du cours</small></a><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+
+
+
+
+
+<p><em>Le TP t'a appris le réseau. Le DM t'a appris à casser A5/1. Ici,
+tu le fais <strong>contre quelqu'un</strong>, en direct, sur le même
+banc. Deux joueurs, deux camps, un seul secret.</em></p>
+<blockquote>
+<p><strong>Teaser.</strong> <code>c54x.org/fight</code> n'est pas encore
+ouvert — voici la règle du jeu. L'arène arrive.</p>
+</blockquote>
+<hr />
+<h2 id="le-secret--un-mp3-un-flag">Le secret : un MP3, un flag</h2>
+<p>Pendant la partie, un <strong>message vocal</strong> circule dans un
+appel chiffré sur le banc : un fichier <code>message.mp3</code>. Tout le
+jeu tient en une égalité :</p>
+<pre><code>flag = SHA256(message.mp3)</code></pre>
+<p>Celui qui finit par <strong>tenir le MP3 exact</strong> tient le flag
+— ses 64 hexas. On ne peut pas le deviner : il faut <strong>avoir
+reconstitué l'audio bit pour bit</strong>. Le sha256 est donc à la fois
+la <strong>preuve</strong> (seul celui qui a le fichier le produit) et
+la <strong>monnaie</strong> de la partie : les deux camps courent après
+le même nombre, pour des raisons opposées.</p>
+<hr />
+<h2 id="deux-camps">Deux camps</h2>
+<h3 id="red_circle-les-attaquants--voler-le-message">🔴 Les attaquants —
+<em>voler le message</em></h3>
+<p>Un <strong>mobile malveillant parmi les abonnés légitimes</strong> —
+et c'est une <strong>règle du jeu, pas un déguisement</strong> : vous
+devez être un <strong>IMSI réellement enregistré sur le réseau du
+banc</strong>. Pourquoi ? parce que l'arène <strong>n'émet aucune
+onde</strong> : le canal n'existe que <strong>dans le banc</strong>, via
+l'I/Q forgé <strong>partagé</strong>. Il n'y a pas de « capture depuis
+l'extérieur » — pour accéder au canal, vous synchroniser et lire le
+trafic, il faut être <strong>attaché au réseau</strong>, sur le banc. Un
+attaquant resté <strong>100 % passif ou non enregistré est hors
+règles</strong> (et, de fait, sans aucune porte d'entrée sur le
+canal).</p>
+<p>Votre mission, avec tout ce que vous savez faire
+(<code>c54x.org/tp</code>, <code>c54x.org/dm</code>) :</p>
+<ol type="1">
+<li><strong>vous attacher au réseau</strong> — un IMSI de plus en
+apparence (<strong>obligatoire</strong>, voir ci-dessus) ;</li>
+<li><strong>capturer</strong> l'appel chiffré qui porte le message
+;</li>
+<li><strong>casser A5/1</strong> (capture → SI5 → keystream →
+Kraken/deka → <code>find_kc</code> → Kc) ;</li>
+<li><strong>déchiffrer le TCH</strong> et <strong>reconstruire
+<code>message.mp3</code></strong> ;</li>
+<li>calculer <code>SHA256(message.mp3)</code> et le
+<strong>soumettre</strong>.</li>
+</ol>
+<p><strong>Si vous avez le MP3, vous avez gagné.</strong> Mais puisque
+vous êtes <strong>forcément attaché</strong>, vous n'êtes jamais un
+fantôme : chaque burst capté, chaque Location Update anormal, chaque
+silence suspect vous <strong>expose</strong> — l'opérateur vous
+regarde.</p>
+<h3 id="large_blue_circle-lopérateur--protéger-le-réseau">🔵 L'opérateur
+— <em>protéger le réseau</em></h3>
+<p>Vous tenez <code>osmo-operator</code> : vous voyez <strong>tout le
+trafic</strong>, tous les abonnés, toute la signalisation.
+<strong>Attention : le message transite par votre propre MGW — vous
+connaissez déjà son <code>SHA256</code> dès la seconde zéro.</strong>
+Poster le hash ne prouve donc <em>rien</em> : votre manche se gagne à la
+<strong>détection</strong>, pas au secret. Deux façons (l'une suffit)
+:</p>
+<ul>
+<li><strong>Détecter et <em>prouver</em> la fuite.</strong> Montrer que
+l'appel a été <strong>intercepté puis déchiffré</strong> par un abonné,
+en produisant les <strong>trois ensemble</strong> : la <strong>capture
+chiffrée interceptée</strong> (celle qu'a prise l'attaquant),
+l'<strong>horodatage du leak</strong>, et l'<strong>IMSI
+coupable</strong>. Le hash seul ne compte pas — c'est cette preuve de
+détection qui vous donne la manche.</li>
+<li><strong>Bloquer le méchant.</strong> Vous repérez le <strong>mobile
+malveillant au milieu des autres</strong>, rien qu'à son
+<strong>comportement</strong>, et vous le <strong>coupez</strong>
+(bannissement de l'IMSI au HLR, éjection) <strong>avant</strong> que le
+MP3 ne sorte.</li>
+</ul>
+<hr />
+<h2 id="comment-lopérateur-démasque-le-méchant">Comment l'opérateur
+démasque le méchant</h2>
+<p>Puisque l'attaquant <strong>doit</strong> être attaché (règle du camp
+🔴), il n'est jamais un pur fantôme : il laisse forcément des traces. Un
+sniffer ne se comporte pas comme un abonné normal. Les signaux qui le
+trahissent :</p>
+<ul>
+<li>il <strong>écoute</strong> beaucoup et <strong>n'établit</strong>
+presque jamais d'appel légitime ;</li>
+<li>des <strong>Location Updates</strong> répétés, un IMSI qui
+<strong>reste accroché</strong> sans trafic utile ;</li>
+<li>une <strong>authentification</strong> qui coince ou se rejoue au
+mauvais moment ;</li>
+<li>une corrélation entre son activité et une <strong>capture
+passive</strong> du canal (timing, fenêtres d'écoute) ;</li>
+<li>il s'intéresse au <strong>mauvais canal au mauvais moment</strong> —
+pile quand le message passe.</li>
+</ul>
+<p>Le défi de l'opérateur : <strong>distinguer</strong> ce mobile d'un
+abonné maladroit, <strong>sans couper tout le monde</strong>. Bloquer le
+mauvais IMSI, c'est perdre un client ; laisser le bon filer, c'est
+perdre le secret.</p>
+<hr />
+<h2 id="la-course--qui-prouve-quoi">La course — qui prouve quoi</h2>
+<p>Le <code>SHA256(message.mp3)</code> reste le <strong>flag de
+l'attaquant</strong> : le produire prouve qu'il a vraiment le MP3. Mais
+l'opérateur, lui, <strong>connaît déjà ce hash</strong> (le message
+passe par sa MGW) — sa manche ne se gagne donc pas au hash, mais à la
+<strong>détection</strong>. Chaque camp doit produire <em>autre
+chose</em> :</p>
+<table>
+<thead>
+<tr>
+<th>camp</th>
+<th>ce qu'il doit produire</th>
+<th>gagne si…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🔴 Attaquant</td>
+<td>le <code>SHA256(message.mp3)</code></td>
+<td>il le soumet (il a vraiment le MP3) <strong>avant</strong> d'être
+coupé</td>
+</tr>
+<tr>
+<td>🔵 Opérateur</td>
+<td>la <strong>capture chiffrée interceptée + l'horodatage du leak +
+l'IMSI coupable</strong> (les trois) — <strong>ou</strong> le
+<strong>blocage</strong> du mobile à temps</td>
+<td>il <strong>prouve la détection</strong> <strong>ou</strong> coupe le
+méchant avant l'exfiltration</td>
+</tr>
+</tbody>
+</table>
+<p>Pas de demi-mesure : le flag attaquant est <strong>vérifiable au
+hash</strong> (comme le Kc du DM l'était au <code>COMP128</code>), et la
+victoire opérateur est <strong>vérifiable à la preuve</strong> (capture
++ instant + IMSI). On ne bluffe ni l'un ni l'autre.</p>
+<hr />
+<h2 id="sentraîner-dabord">S'entraîner d'abord</h2>
+<ul>
+<li><strong><code>c54x.org/tp</code></strong> — le réseau : interface,
+IMSI, authentification, chiffrement. (En salle.)</li>
+<li><strong><code>c54x.org/dm</code></strong> — casser A5/1 de la
+capture au Kc, puis déchiffrer l'appel. (À la maison.)</li>
+<li><strong><code>c54x.org/fight</code></strong> — tout ça, <strong>en
+direct, contre un adversaire qui réagit.</strong></li>
+</ul>
+<blockquote>
+<p><strong>Cadre.</strong> Arène fermée, sur un banc que les deux
+joueurs contrôlent, <strong>sans aucune émission RF</strong> (I/Q
+forgé). Pédagogique et légal : on rejoue, entre soi, une attaque
+publique depuis 2009 — au moment précis où la 2G française s'éteint.</p>
+</blockquote>
+<hr />
+<p class="incoming-foot">◉ <strong>INCOMING</strong> — l'arène ouvre bientôt. D'ici là : entraîne-toi sur le DM.</p>
+<!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<!--/c3-cookies-->
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>LoRa — Traqueur GPS via LoRaWAN | Bastien Baranoff</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="LoRa — Traqueur GPS via LoRaWAN" />
+<meta name="author" content="Bastien Baranoff" />
+<meta property="og:locale" content="fr" />
+<meta name="description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<meta property="og:description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<link rel="canonical" href="radio_stuff.html" />
+<meta property="og:url" content="https://bbaranoff.github.io/projects/radio_stuff.html" />
+<meta property="og:site_name" content="Bastien Baranoff" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="LoRa — Traqueur GPS via LoRaWAN" />
+<meta name="twitter:site" content="@bastienbaranoff" />
+<meta name="twitter:creator" content="@bastienbaranoff" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Bastien Baranoff"},"description":"Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa.","headline":"LoRa — Traqueur GPS via LoRaWAN","url":"https://bbaranoff.github.io/projects/radio_stuff.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="theme-color" content="#001300">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/site.css?v=1796636920">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="../assets/css/c3-me.css?v=dbb1a89bdf">
+  <script>window.site = { baseurl: "/me", analyticsId: null };</script>
+  <script defer src="../assets/js/site.js?v=1796636920"></script>
+  <script defer src="../assets/js/consent.js?v=1796636920"></script>
+</head>
+<body>
+  <a class="skip-link" href="radio_stuff.html#content">Aller au contenu</a>
+
+  <header class="topbar">
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="topbar-title" href="../index.html">Bastien Baranoff</a>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="../index.html">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M5 20h3l2-9 3 13 3-18 3 16 2-7 2 5h4"/></svg>
+      <span class="brand-text"><strong>Bastien Baranoff</strong><small>SDR &amp; cybersécurité</small></span>
+    </a>
+    <form class="search" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher dans le site" autocomplete="off">
+    </form>
+    <nav class="nav" aria-label="Navigation principale"><ul class="nav-list">
+  <li><a href="../index.html">Accueil</a></li><li><a href="../whoami.html">À propos</a></li></ul><a class="nav-caption" href="../cours/index.html">Cours</a>
+  <ul class="nav-list"><li class="nav-group">
+          <a href="../cours/methodes/index.html">Méthodes</a>
+          <ul class="nav-list"><li><a href="../cours/methodes/1-Agile.html">Methodes Agiles</a></li><li><a href="../cours/methodes/2-Agile-TP.html">TP Agile</a></li><li><a href="../cours/methodes/3-UML.html">Introduction à l’UML</a></li><li><a href="../cours/methodes/4-UML-TP.html">UML Travaux Pratiques</a></li><li><a href="../cours/methodes/5-Git.html">Introduction à GIT</a></li><li><a href="../cours/methodes/6-Git-TP.html">Git Travaux Pratiques</a></li></ul>
+        </li><li class="nav-group">
+          <a href="../cours/telco/index.html">Télécom &amp; SDR</a>
+          <ul class="nav-list"><li><a href="../cours/telco/1-Lab-GSM-multiPLMN.html">Lab GSM multi-opérateur — osmo_egprs</a></li><li><a href="../cours/telco/2-QEMU-Calypso.html">Émulation du baseband Calypso — qemu-calypso</a></li><li><a href="../cours/telco/3-GSM-etape-par-etape.html">Cours GSM — l’attachement d’un mobile, étape par étape</a></li><li><a href="../cours/telco/4-A5-1-cracking.html">Casser A5/1 — de la capture au Kc, à la main</a></li></ul>
+        </li></ul><a class="nav-caption" href="index.html">Projets</a>
+  <ul class="nav-list"><li><a href="0-abstract_radio.html">Abstract — Attaques sur les protocoles radio</a></li><li><a href="cryptanalyse.html">Cryptanalyse — TEA1 &amp; DST80</a></li><li><a href="qemu-calypso.html">QEMU-Calypso</a></li><li><a href="radio_stuff.html" aria-current="page">LoRa — Traqueur GPS via LoRaWAN</a></li><li><a href="telco.html">Redirection LTE / 5G-NSA → 2G</a></li></ul><a class="nav-caption" href="../exemples/index.html">Exemples</a>
+  <ul class="nav-list"></ul><a class="nav-caption" href="../archives/index.html">Archives</a>
+  <ul class="nav-list"><li><a href="../archives/To_Do.html">To Do : Build the portfolio</a></li></ul></nav>
+    
+
+
+
+
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs side" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/cours/">cours SDR <small>— le SDR Blackbook</small></a><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/qosmo/">qosmo <small>— le Calypso dans QEMU</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+<a class="sidebar-link" href="https://github.com/bbaranoff" rel="noopener">github.com/bbaranoff</a>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <div class="page">
+    <main class="content" id="content"><div class="page-meta">
+        <nav class="breadcrumbs" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil</a><a href="index.html">Projets</a><span aria-current="page">LoRa — Traqueur GPS via LoRaWAN</span>
+        </nav><a class="edit-link" href="https://github.com/bbaranoff/bbaranoff.github.io/edit/main/projects/radio_stuff.md" rel="noopener">Modifier sur GitHub</a></div><article class="prose"><h1 id="lora--traqueur-gps-via-lorawan">LoRa — Traqueur GPS via LoRaWAN</h1>
+
+<blockquote>
+  <p>Un objet connecté <strong>Raspberry Pi + GPS + HAT LoRa Dragino</strong> qui remonte sa
+position en <strong>LoRaWAN</strong> jusqu’à <strong>The Things Network (TTN)</strong>, visualisée en direct
+sur <strong>Cayenne</strong> — portée kilométrique, consommation minime.</p>
+</blockquote>
+
+<p><a href="assets/uml.png"><img src="assets/uml.png" alt="Diagramme UML" /></a></p>
+
+<h2 id="architecture">Architecture</h2>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    GPS["GPS (gpsd)"] --&gt; RPI["Raspberry Pi&lt;br/&gt;+ HAT LoRa Dragino"]
+    RPI --&gt;|"LoRaWAN (OTAA)"| GW["Passerelle Dragino"]
+    GW --&gt;|"UDP 1700"| TTN["The Things Network&lt;br/&gt;eu1.cloud.thethings.network"]
+    TTN --&gt;|"intégration"| CAY["Cayenne&lt;br/&gt;(carte GPS live)"]
+</div></div>
+
+
+<p>Image ISO prête à l’emploi :
+<a href="https://drive.google.com/file/d/1YTdmb8JlvePSKiniwBKYyqXx-m-NhzIe/view">Google Drive</a>.</p>
+
+<h2 id="1-la-passerelle-dragino--ttn">1. La passerelle Dragino → TTN</h2>
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Astuce réseau (UPVD).</strong> Le port <strong>1700</strong> (passerelle → TTN) est souvent bloqué
+par les pare-feux d’établissement. La passerelle Dragino est donc connectée à
+Internet <strong>via WiFi</strong> (partage de connexion smartphone), qui laisse passer le 1700.</p>
+
+</div>
+</div>
+
+
+<ol>
+  <li>Alimenter la passerelle (USB-C 5 V / 2 A) → un réseau WiFi <code class="language-plaintext highlighter-rouge">dragino-XXXXXX</code>
+apparaît ; s’y connecter (mot de passe <code class="language-plaintext highlighter-rouge">dragino+dragino</code>).</li>
+  <li>Ouvrir <code class="language-plaintext highlighter-rouge">http://10.130.1.1</code> (identifiants par défaut <code class="language-plaintext highlighter-rouge">root</code> / <code class="language-plaintext highlighter-rouge">dragino</code>) et
+connecter la Dragino, en <strong>client WiFi</strong>, à votre box ou partage smartphone.</li>
+  <li>Relever le <strong>Gateway EUI</strong> (onglet LoRa), choisir <strong>TTN v3</strong> et le serveur
+<strong><code class="language-plaintext highlighter-rouge">eu1.cloud.thethings.network</code></strong>.</li>
+</ol>
+
+<p><a href="assets/WiFi_Dragino.png"><img src="assets/WiFi_Dragino.png" alt="WiFi Dragino" /></a>
+<a href="assets/config_gw_ttn.png"><img src="assets/config_gw_ttn.png" alt="Config passerelle TTN" /></a></p>
+
+<p>Côté TTN, créer la passerelle avec ce <strong>Gateway EUI</strong>, un ID unique, et le serveur
+<code class="language-plaintext highlighter-rouge">eu1.cloud.thethings.network</code>. La passerelle est alors connectée au réseau LoRaWAN.</p>
+
+<p><a href="assets/config_ttn_gw.png"><img src="assets/config_ttn_gw.png" alt="Passerelle connectée" /></a></p>
+
+<h2 id="2-lobjet-connecté--raspberry-pi">2. L’objet connecté — Raspberry Pi</h2>
+
+<h3 id="21-carte-sd">2.1 Carte SD</h3>
+
+<p>Avec <strong>Raspberry Pi Imager</strong> (<code class="language-plaintext highlighter-rouge">sudo snap install rpi-imager</code>), écrire <strong>Debian
+Bullseye</strong> ; dans les options, activer <strong>SSH</strong> (<code class="language-plaintext highlighter-rouge">pi</code> / <code class="language-plaintext highlighter-rouge">raspberry</code>), le <strong>WiFi</strong> et
+le hostname <code class="language-plaintext highlighter-rouge">raspberry.local</code>.</p>
+
+<p><a href="assets/choose_os.png"><img src="assets/choose_os.png" alt="Choix OS" /></a>
+<a href="assets/options_sd_rpi.png"><img src="assets/options_sd_rpi.png" alt="Options SD" /></a></p>
+
+<p>Trouver le Pi sur le réseau puis s’y connecter :</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap 192.168.1.1-254 <span class="nt">-p</span> 22          <span class="c"># ou : sudo arp -a</span>
+ssh pi@raspberrypi.local
+</code></pre></div></div>
+
+<h3 id="22-paquets--gps">2.2 Paquets &amp; GPS</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>apt update <span class="o">&amp;&amp;</span> <span class="nb">sudo </span>apt upgrade
+<span class="nb">sudo </span>apt <span class="nb">install </span>git device-tree-compiler python3-crypto python3-nmea2 <span class="se">\</span>
+  python3-rpi.gpio python3-serial python3-spidev python3-configobj <span class="se">\</span>
+  gpsd libgps-dev gpsd-clients python3-pip
+pip3 <span class="nb">install </span>simplecayennelpp
+git clone https://github.com/bbaranoff/libgps <span class="o">&amp;&amp;</span> <span class="nb">cd </span>libgps <span class="o">&amp;&amp;</span> make <span class="o">&amp;&amp;</span> <span class="nb">sudo </span>make <span class="nb">install</span> <span class="o">&amp;&amp;</span> <span class="nb">sudo </span>ldconfig
+</code></pre></div></div>
+
+<p>Configurer <strong>gpsd</strong> (<code class="language-plaintext highlighter-rouge">/etc/default/gpsd</code>) sur le port série, puis activer l’UART et
+le SPI dans <code class="language-plaintext highlighter-rouge">/boot/config.txt</code> :</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code># /etc/default/gpsd
+START_DAEMON="true"
+DEVICES="/dev/ttyAMA0"
+GPSD_OPTIONS="-n"
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code># /boot/config.txt
+enable_uart=1
+dtoverlay=miniuart-bt
+dtoverlay=spi-gpio-cs
+</code></pre></div></div>
+
+<p>Compiler l’overlay SPI du HAT Dragino :</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/computenodes/dragino <span class="o">&amp;&amp;</span> <span class="nb">cd </span>dragino/overlay
+dtc -@ <span class="nt">-I</span> dts <span class="nt">-O</span> dtb <span class="nt">-o</span> spi-gpio-cs.dtbo spi-gpio-cs-overlay.dts
+<span class="nb">sudo cp </span>spi-gpio-cs.dtbo /boot/overlays/ <span class="o">&amp;&amp;</span> <span class="nb">sudo </span>reboot
+</code></pre></div></div>
+
+<h3 id="23-script-démission--gps--cayennelpp--lorawan">2.3 Script d’émission — GPS → CayenneLPP → LoRaWAN</h3>
+
+<p><code class="language-plaintext highlighter-rouge">test_cayenne.py</code> lit la position via <strong>gpsd</strong>, l’emballe au format <strong>CayenneLPP</strong>,
+et l’émet en LoRaWAN :</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">gpsd</span><span class="p">,</span> <span class="n">binascii</span>
+<span class="kn">from</span> <span class="nn">dragino</span> <span class="kn">import</span> <span class="n">Dragino</span>
+<span class="kn">from</span> <span class="nn">simplecayennelpp</span> <span class="kn">import</span> <span class="n">CayenneLPP</span>
+
+<span class="n">gpsd</span><span class="p">.</span><span class="n">connect</span><span class="p">()</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">gpsd</span><span class="p">.</span><span class="n">get_current</span><span class="p">()</span>
+<span class="n">lpp</span> <span class="o">=</span> <span class="n">CayenneLPP</span><span class="p">();</span> <span class="n">lpp</span><span class="p">.</span><span class="n">addGPS</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">p</span><span class="p">.</span><span class="n">lat</span><span class="p">,</span> <span class="n">p</span><span class="p">.</span><span class="n">lon</span><span class="p">,</span> <span class="n">p</span><span class="p">.</span><span class="n">alt</span><span class="p">)</span>
+<span class="n">payload</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">lpp</span><span class="p">.</span><span class="n">getBuffer</span><span class="p">())</span>
+
+<span class="n">D</span> <span class="o">=</span> <span class="n">Dragino</span><span class="p">(</span><span class="s">"/home/pi/dragino/dragino.ini"</span><span class="p">)</span>
+<span class="n">D</span><span class="p">.</span><span class="n">join</span><span class="p">()</span>
+<span class="k">while</span> <span class="ow">not</span> <span class="n">D</span><span class="p">.</span><span class="n">registered</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"Waiting for JOIN ACCEPT"</span><span class="p">);</span> <span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">D</span><span class="p">.</span><span class="n">send_bytes</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>          <span class="c1"># position envoyée
+</span></code></pre></div></div>
+
+<p>Planifié chaque minute par <code class="language-plaintext highlighter-rouge">cron</code> (<code class="language-plaintext highlighter-rouge">* * * * * /home/pi/gpscron</code>).</p>
+
+<h3 id="24-clés-lorawan-otaa">2.4 Clés LoRaWAN (OTAA)</h3>
+
+<p>Dans <code class="language-plaintext highlighter-rouge">/home/pi/dragino/dragino.ini</code>, mode <strong>OTAA</strong> avec <strong>DevEUI / AppEUI / AppKey</strong>
+(clé à <strong>haute entropie</strong>, attention à l’ordre MSB/LSB entre le Pi et TTN) :</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="py">auth_mode</span> <span class="p">=</span> <span class="s">otaa</span>
+<span class="py">deveui</span> <span class="p">=</span> <span class="s">0xFF,0xFE,0xFD,0xFC,0xFC,0xFD,0xFE,0xFF</span>
+<span class="py">appeui</span> <span class="p">=</span> <span class="s">0x70,0xB3,0xD5,0x00,0x00,0xD5,0xB3,0x70</span>
+<span class="py">appkey</span> <span class="p">=</span> <span class="s">0x3D,0x83,0xC3,0x16,0x2C,0xAD,0x44,0xB7,0xB0,0x50,0x6C,0x3C,0xA1,0x54,0x36,0xB7</span>
+<span class="py">spreading_factor</span> <span class="p">=</span> <span class="s">7</span>
+</code></pre></div></div>
+
+<h2 id="3-enregistrer-lend-device-sur-ttn">3. Enregistrer l’end-device sur TTN</h2>
+
+<p>Application → <em>Create</em>, puis <em>End devices</em> → <strong>+ Add</strong>, en reportant les mêmes
+<strong>DevEUI / AppEUI / AppKey</strong>. Choisir le format <strong>CayenneLPP</strong>.</p>
+
+<p><a href="assets/add_enddevice.png"><img src="assets/add_enddevice.png" alt="Ajout end-device" /></a>
+<a href="assets/register_enddevice.png"><img src="assets/register_enddevice.png" alt="Enregistrement" /></a>
+<a href="assets/format_cayenne.png"><img src="assets/format_cayenne.png" alt="Format Cayenne" /></a></p>
+
+<div class="callout callout-tip">
+  <p class="callout-title">Astuce</p>
+  <div class="callout-body">
+<p><strong>Faire accrocher le GPS.</strong> Mettre le Pi à l’heure (<code class="language-plaintext highlighter-rouge">sudo ntpdate fr.pool.ntp.org</code>),
+le sortir en extérieur, <strong>retirer le jumper Tx</strong> de la Dragino et attendre le <strong>fix
+3D</strong> (LED verte clignotante), puis <strong>remettre le jumper Tx</strong>.</p>
+
+</div>
+</div>
+
+
+<p>Les trames remontent alors sur TTN :</p>
+
+<p><a href="assets/coordonnees_ttn.png"><img src="assets/coordonnees_ttn.png" alt="Coordonnées TTN" /></a></p>
+
+<h2 id="4-visualiser-sur-cayenne">4. Visualiser sur Cayenne</h2>
+
+<p>Sur <a href="https://mydevices.com/">mydevices.com</a>, créer un compte Cayenne, sélectionner
+<strong>The Things Network</strong>, ajouter un <strong>Dragino RPi Hat</strong> avec son <strong>DevEUI</strong>.</p>
+
+<p><a href="assets/add_new_cayenne.png"><img src="assets/add_new_cayenne.png" alt="Ajout Cayenne" /></a>
+<a href="assets/dragino_cayenne.png"><img src="assets/dragino_cayenne.png" alt="Dragino Cayenne" /></a>
+<a href="assets/gps_live.png"><img src="assets/gps_live.png" alt="GPS live" /></a></p>
+
+<p><strong>Position GPS en direct sur la carte.</strong> 🛰️</p>
+
+<p>→ Dépôts : <a href="https://github.com/bbaranoff/ttn-gps"><code class="language-plaintext highlighter-rouge">ttn-gps</code></a> ·
+<a href="https://github.com/bbaranoff/lora"><code class="language-plaintext highlighter-rouge">lora</code></a> (install ChirpStack + ThingsBoard) ·
+<a href="https://github.com/bbaranoff/libgps"><code class="language-plaintext highlighter-rouge">libgps</code></a>.</p>
+
+<h1 id="ads-b--recevoir-les-avions">ADS-B — recevoir les avions</h1>
+
+<blockquote>
+  <p><strong>ADS-B</strong> (Automatic Dependent Surveillance–Broadcast) : chaque avion <strong>diffuse
+en clair</strong> sa position à <strong>1090 MHz</strong>, sans authentification ni chiffrement. Un
+simple SDR suffit pour tout recevoir — et la même ouverture rend, en principe,
+l’<strong>injection d’aéronefs fantômes</strong> possible.</p>
+</blockquote>
+
+<p><a href="assets/avion.png"><img src="assets/avion.png" alt="Avion" /></a></p>
+
+<h2 id="recevoir">Recevoir</h2>
+
+<p>Avec une <strong>RTL-SDR</strong> (~10 €) et <strong>dump1090</strong> :</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># décodage Mode S / ADS-B + carte temps réel (http://localhost:8080)</span>
+dump1090 <span class="nt">--interactive</span> <span class="nt">--net</span>
+<span class="c"># antenne accordée 1090 MHz ; un filtre SAW améliore nettement la portée</span>
+</code></pre></div></div>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+    A["Avions"] --&gt;|"1090 MHz (en clair)"| SDR["RTL-SDR"]
+    SDR --&gt; D["dump1090"]
+    D --&gt; M["carte temps réel"]
+</div></div>
+
+
+<p>Les trames décodées livrent l’<strong>ICAO</strong> (identifiant 24 bits), l’indicatif,
+l’altitude, la vitesse, le cap et la <strong>position</strong> (encodée en CPR) — tracés en
+direct sur une carte, à la manière d’un Flightradar maison.</p>
+
+<h2 id="le-point-de-sécurité">Le point de sécurité</h2>
+
+<p>L’ADS-B remplace peu à peu le radar secondaire, mais <strong>rien n’authentifie</strong>
+l’émetteur :</p>
+
+<ul>
+  <li><strong>écoute</strong> passive triviale (surveillance du ciel local sans aucun accès) ;</li>
+  <li><strong>spoofing</strong> — injecter des trames d’aéronefs inexistants est réalisable avec un
+SDR émetteur ; à ne démontrer qu’en <strong>laboratoire / bande de test</strong>, jamais sur
+l’air réel.</li>
+</ul>
+
+<p>→ Outils : <a href="https://github.com/flightaware/dump1090"><code class="language-plaintext highlighter-rouge">dump1090</code></a> ·
+<a href="https://github.com/bbaranoff/software-defined-radio">software-defined-radio</a>. Vue
+d’ensemble : <a href="0-abstract_radio.html">Abstract radio</a>.</p>
+
+      </article><nav class="pager" aria-label="Pages voisines"><a class="pager-prev" href="qemu-calypso.html" rel="prev"><small>Précédent</small>QEMU-Calypso</a><a class="pager-next" href="telco.html" rel="next"><small>Suivant</small>Redirection LTE / 5G-NSA → 2G</a></nav></main>
+
+    <footer class="footer">
+      <p>© 2024–2026 Bastien Baranoff · <a href="../privacy.html">Confidentialité</a> · <button type="button" class="footer-button" data-consent-open>Gestion des cookies</button> · <a href="https://github.com/bbaranoff/bbaranoff.github.io" rel="noopener">Source</a> · rév. <a href="https://github.com/bbaranoff/bbaranoff.github.io/commit/53799e72402aee6145afe694f633b72c8672f3f9" rel="noopener">53799e7</a></p>
+    </footer>
+  </div><section class="consent" id="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+  <h2 class="consent-title" id="consent-title">Vos choix en matière de cookies</h2>
+  <p id="consent-text">Ce site fonctionne sans cookie. Avec votre accord, des services tiers peuvent en déposer pour mesurer l'audience et lire les vidéos intégrées. Vous pouvez changer d'avis à tout moment via «&nbsp;Gestion des cookies&nbsp;» en bas de page.</p>
+
+  <form class="consent-options" id="consent-options" hidden>
+    <label class="consent-option">
+      <input type="checkbox" checked disabled>
+      <span><strong>Fonctionnement du site</strong> — mémorisation de vos choix (stockage local, aucun traceur). Toujours actif.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="analytics">
+      <span><strong>Mesure d'audience</strong> — Google Analytics (Google Ireland Ltd) : pages vues et provenance, cookies <code>_ga</code> conservés 13 mois.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="video">
+      <span><strong>Vidéos</strong> — lecteur YouTube (Google Ireland Ltd) intégré aux cours et projets ; il peut déposer ses propres cookies.</span>
+    </label>
+  </form>
+
+  <div class="consent-actions">
+    <button type="button" class="btn" data-consent-action="refuse">Tout refuser</button>
+    <button type="button" class="btn" data-consent-action="accept">Tout accepter</button>
+    <button type="button" class="btn" data-consent-action="save" hidden>Enregistrer mes choix</button>
+  </div>
+  <p class="consent-more">
+    <button type="button" class="consent-link" data-consent-action="customize">Personnaliser</button>
+    <a href="../privacy.html#cookies-et-traceurs">Politique de confidentialité</a>
+  </p>
+</section>
+<script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "default" });
+  </script><!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<style>#c3-cookies { top: 24px; bottom: auto; }</style>
+<!--/c3-cookies-->
+</body>
+</html>

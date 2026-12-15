@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Introduction à l’UML | Bastien Baranoff</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Introduction à l’UML" />
+<meta name="author" content="Bastien Baranoff" />
+<meta property="og:locale" content="fr" />
+<meta name="description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<meta property="og:description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<link rel="canonical" href="3-UML.html" />
+<meta property="og:url" content="https://bbaranoff.github.io/cours/methodes/3-UML.html" />
+<meta property="og:site_name" content="Bastien Baranoff" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Introduction à l’UML" />
+<meta name="twitter:site" content="@bastienbaranoff" />
+<meta name="twitter:creator" content="@bastienbaranoff" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Bastien Baranoff"},"description":"Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa.","headline":"Introduction à l’UML","url":"https://bbaranoff.github.io/cours/methodes/3-UML.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="theme-color" content="#001300">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=1796636920">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/c3-me.css?v=dbb1a89bdf">
+  <script>window.site = { baseurl: "/me", analyticsId: null };</script>
+  <script defer src="../../assets/js/site.js?v=1796636920"></script>
+  <script defer src="../../assets/js/consent.js?v=1796636920"></script>
+</head>
+<body>
+  <a class="skip-link" href="3-UML.html#content">Aller au contenu</a>
+
+  <header class="topbar">
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="topbar-title" href="../../index.html">Bastien Baranoff</a>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="../../index.html">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M5 20h3l2-9 3 13 3-18 3 16 2-7 2 5h4"/></svg>
+      <span class="brand-text"><strong>Bastien Baranoff</strong><small>SDR &amp; cybersécurité</small></span>
+    </a>
+    <form class="search" action="../../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher dans le site" autocomplete="off">
+    </form>
+    <nav class="nav" aria-label="Navigation principale"><ul class="nav-list">
+  <li><a href="../../index.html">Accueil</a></li><li><a href="../../whoami.html">À propos</a></li></ul><a class="nav-caption" href="../index.html">Cours</a>
+  <ul class="nav-list"><li class="nav-group">
+          <a href="index.html">Méthodes</a>
+          <ul class="nav-list"><li><a href="1-Agile.html">Methodes Agiles</a></li><li><a href="2-Agile-TP.html">TP Agile</a></li><li><a href="3-UML.html" aria-current="page">Introduction à l’UML</a></li><li><a href="4-UML-TP.html">UML Travaux Pratiques</a></li><li><a href="5-Git.html">Introduction à GIT</a></li><li><a href="6-Git-TP.html">Git Travaux Pratiques</a></li></ul>
+        </li><li class="nav-group">
+          <a href="../telco/index.html">Télécom &amp; SDR</a>
+          <ul class="nav-list"><li><a href="../telco/1-Lab-GSM-multiPLMN.html">Lab GSM multi-opérateur — osmo_egprs</a></li><li><a href="../telco/2-QEMU-Calypso.html">Émulation du baseband Calypso — qemu-calypso</a></li><li><a href="../telco/3-GSM-etape-par-etape.html">Cours GSM — l’attachement d’un mobile, étape par étape</a></li><li><a href="../telco/4-A5-1-cracking.html">Casser A5/1 — de la capture au Kc, à la main</a></li></ul>
+        </li></ul><a class="nav-caption" href="../../projects/index.html">Projets</a>
+  <ul class="nav-list"><li><a href="../../projects/0-abstract_radio.html">Abstract — Attaques sur les protocoles radio</a></li><li><a href="../../projects/cryptanalyse.html">Cryptanalyse — TEA1 &amp; DST80</a></li><li><a href="../../projects/qemu-calypso.html">QEMU-Calypso</a></li><li><a href="../../projects/radio_stuff.html">LoRa — Traqueur GPS via LoRaWAN</a></li><li><a href="../../projects/telco.html">Redirection LTE / 5G-NSA → 2G</a></li></ul><a class="nav-caption" href="../../exemples/index.html">Exemples</a>
+  <ul class="nav-list"></ul><a class="nav-caption" href="../../archives/index.html">Archives</a>
+  <ul class="nav-list"><li><a href="../../archives/To_Do.html">To Do : Build the portfolio</a></li></ul></nav>
+    
+
+
+
+
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs side" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/cours/">cours SDR <small>— le SDR Blackbook</small></a><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/qosmo/">qosmo <small>— le Calypso dans QEMU</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+<a class="sidebar-link" href="https://github.com/bbaranoff" rel="noopener">github.com/bbaranoff</a>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <div class="page">
+    <main class="content" id="content"><div class="page-meta">
+        <nav class="breadcrumbs" aria-label="Fil d'Ariane">
+          <a href="../../index.html">Accueil</a><a href="../index.html">Cours</a><a href="index.html">Méthodes</a><span aria-current="page">Introduction à l’UML</span>
+        </nav><a class="edit-link" href="https://github.com/bbaranoff/bbaranoff.github.io/edit/main/cours/methodes/3-UML.md" rel="noopener">Modifier sur GitHub</a></div><article class="prose"><h1 id="introduction-à-luml">Introduction à l’UML</h1>
+
+<p><strong>Comprendre le langage de modélisation unifié</strong></p>
+
+<h2 id="introduction">Introduction</h2>
+
+<p><strong>Qu’est-ce que l’UML ?</strong></p>
+
+<p>L’UML, ou Unified Modeling Language, est un langage de modélisation graphique destiné à visualiser, spécifier, construire et documenter les artefacts d’un système. Il est largement utilisé dans le développement logiciel pour représenter la structure et le comportement d’un système de manière standardisée.</p>
+
+<p><strong>Importance dans le développement logiciel</strong></p>
+
+<p>L’UML joue un rôle crucial dans le développement de logiciels modernes en facilitant la communication entre les différentes parties prenantes, telles que les développeurs, les analystes et les clients. En fournissant des représentations visuelles, il aide à la compréhension des systèmes complexes et permet de clarifier les exigences fonctionnelles et non fonctionnelles.</p>
+
+<h2 id="historique">Historique</h2>
+
+<p><strong>Origines de l’UML</strong></p>
+
+<p>L’UML a été développé dans les années 1990 par trois pionniers de l’ingénierie logicielle : Grady Booch, Ivar Jacobson et James Rumbaugh. Ce langage est le fruit de la fusion de plusieurs méthodes de modélisation orientée objet existantes.</p>
+
+<p><strong>Évolution et standardisation</strong></p>
+
+<p>Le premier standard UML 1.0 a été publié en 1997 par l’Object Management Group (OMG). Depuis lors, UML a évolué pour intégrer des améliorations, notamment avec l’introduction de UML 2.x, qui a élargi la notation et amélioré la sémantique, rendant le langage plus puissant et accessible.</p>
+
+<h2 id="objectifs-de-luml">Objectifs de l’UML</h2>
+
+<p><strong>Visualisation</strong></p>
+
+<p>L’un des principaux objectifs de l’UML est de permettre la création de représentations graphiques des systèmes. Ces visualisations rendent la structure et le comportement d’un système plus clairs et compréhensibles pour tous les intervenants.</p>
+
+<p><strong>Spécification</strong></p>
+
+<p>UML fournit également un moyen précis de définir les composants d’un système et leurs interactions. Cela permet de s’assurer que toutes les parties prenantes ont une compréhension commune des exigences et des fonctionnalités.</p>
+
+<p><strong>Documentation</strong></p>
+
+<p>Enfin, UML offre une documentation standardisée qui peut être utilisée tout au long du cycle de vie du développement. Cette documentation facilite la maintenance et l’évolution des systèmes logiciels.</p>
+
+<h2 id="types-de-diagrammes-uml">Types de diagrammes UML</h2>
+
+<p><strong>Présentation des 14 types de diagrammes</strong></p>
+
+<p>UML comprend 14 types de diagrammes, divisés en deux catégories principales :</p>
+
+<ul>
+  <li>
+    <p><strong>Diagrammes structurels</strong> :</p>
+
+    <ul>
+      <li>
+        <p>Diagramme de classes</p>
+      </li>
+      <li>
+        <p>Diagramme d’objets</p>
+      </li>
+      <li>
+        <p>Diagramme de composants</p>
+      </li>
+      <li>
+        <p>Diagramme de déploiement</p>
+      </li>
+      <li>
+        <p>Diagramme de package</p>
+      </li>
+      <li>
+        <p>Diagramme de profil</p>
+      </li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Diagrammes comportementaux</strong> :</p>
+
+    <ul>
+      <li>
+        <p>Diagramme de cas d’utilisation</p>
+      </li>
+      <li>
+        <p>Diagramme de séquence</p>
+      </li>
+      <li>
+        <p>Diagramme de collaboration</p>
+      </li>
+      <li>
+        <p>Diagramme d’activités</p>
+      </li>
+      <li>
+        <p>Diagramme d’états</p>
+      </li>
+      <li>
+        <p>Diagramme de timing</p>
+      </li>
+      <li>
+        <p>Diagramme d’interaction</p>
+      </li>
+      <li>
+        <p>Diagramme d’interaction générale</p>
+      </li>
+    </ul>
+
+    <p>Ces diagrammes offrent différentes perspectives sur le système et sont utilisés en fonction des besoins spécifiques du projet.</p>
+  </li>
+</ul>
+
+<h3 id="diagrammes-structurels">Diagrammes structurels</h3>
+
+<h4 id="description-générale-des-diagrammes-structurels">Description générale des diagrammes structurels</h4>
+
+<p>Les diagrammes structurels jouent un rôle fondamental dans la modélisation d’un système en mettant l’accent sur sa structure statique. Contrairement aux diagrammes comportementaux qui se concentrent sur les interactions et les dynamiques, les diagrammes structurels se focalisent sur les composants et leurs relations à un moment donné.</p>
+
+<h4 id="principales-caractéristiques-des-diagrammes-structurels">Principales caractéristiques des diagrammes structurels</h4>
+
+<ol>
+  <li>
+    <p><strong>Représentation des composants :</strong> Ils permettent de visualiser les différents composants d’un système, tels que les classes, les objets, les modules, et comment ils s’assemblent.</p>
+  </li>
+  <li>
+    <p><strong>Relations :</strong> Les diagrammes montrent les relations entre les composants, comme l’héritage, l’association et la composition. Cela permet de comprendre comment les différentes parties d’un système sont interconnectées.</p>
+  </li>
+  <li>
+    <p><strong>Statique vs. dynamique :</strong> Ils fournissent une vue statique du système, en opposant les interactions qui peuvent se produire à un moment donné. Cela est essentiel pour la conception et l’analyse des systèmes.</p>
+  </li>
+  <li>
+    <p><strong>Architecture du système :</strong> Les diagrammes structurels aident à décrire l’architecture d’un système, en mettant en lumière la disposition physique des objets et leur organisation.</p>
+  </li>
+</ol>
+
+<h4 id="types-de-diagrammes-structurels">Types de diagrammes structurels</h4>
+
+<p>Les diagrammes structurels comprennent principalement :</p>
+
+<ul>
+  <li>
+    <p><strong>Diagrammes de classes :</strong> Montrent les classes du système et leurs relations.</p>
+  </li>
+  <li>
+    <p><strong>Diagrammes d’objets :</strong> Illustrent des instances de classes à un moment donné.</p>
+  </li>
+  <li>
+    <p><strong>Diagrammes de composants :</strong> Représentent les composants logiciels et leurs interfaces.</p>
+  </li>
+  <li>
+    <p><strong>Diagrammes de déploiement :</strong> Dépeignent l’architecture physique d’un système, y compris le matériel et les logiciels.</p>
+  </li>
+</ul>
+
+<h4 id="diagramme-de-classes">Diagramme de Classes</h4>
+
+<p>Description du Diagramme</p>
+
+<p>Dans cet exemple :</p>
+
+<ul>
+  <li><strong>Classe “Personne”</strong> :
+    <ul>
+      <li>Attributs : <code class="language-plaintext highlighter-rouge">nom</code>, <code class="language-plaintext highlighter-rouge">âge</code></li>
+      <li>Méthodes : <code class="language-plaintext highlighter-rouge">sePresenter()</code></li>
+    </ul>
+  </li>
+  <li><strong>Classe “Étudiant”</strong> (qui hérite de “Personne”) :
+    <ul>
+      <li>Attributs : <code class="language-plaintext highlighter-rouge">numéroEtudiant</code></li>
+      <li>Méthodes : <code class="language-plaintext highlighter-rouge">s'inscrire()</code></li>
+    </ul>
+  </li>
+  <li><strong>Relation d’héritage</strong> : L’étudiant est une spécialisation de la classe Personne, ce qui signifie qu’il hérite des attributs et méthodes de la classe Personne.</li>
+</ul>
+
+<p>Exemple de Diagramme de Classes</p>
+
+<p>Imaginons un système de gestion de bibliothèque avec les classes suivantes : <strong>Livre</strong>, <strong>Auteur</strong>, et <strong>Emprunteur</strong>.</p>
+
+<p>Description des classes :</p>
+
+<ul>
+  <li><strong>Classe “Livre”</strong>
+    <ul>
+      <li>Attributs :
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">titre: String</code></li>
+          <li><code class="language-plaintext highlighter-rouge">isbn: String</code></li>
+          <li><code class="language-plaintext highlighter-rouge">annéePublication: int</code></li>
+        </ul>
+      </li>
+      <li>Méthodes :
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">emprunter(emprunteur: Emprunteur): void</code></li>
+          <li><code class="language-plaintext highlighter-rouge">retourner(): void</code></li>
+        </ul>
+      </li>
+      <li><strong>Classe “Auteur”</strong></li>
+      <li>Attributs :
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">nom: String</code></li>
+          <li><code class="language-plaintext highlighter-rouge">dateNaissance: Date</code></li>
+        </ul>
+      </li>
+      <li>Méthodes :
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">écrireLivre(titre: String): Livre</code></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><strong>Classe “Emprunteur”</strong>
+    <ul>
+      <li>Attributs :
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">nom: String</code></li>
+          <li><code class="language-plaintext highlighter-rouge">numéroEmprunteur: String</code></li>
+        </ul>
+      </li>
+      <li>Méthodes :
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">demanderLivre(livre: Livre): void</code></li>
+          <li><code class="language-plaintext highlighter-rouge">retournerLivre(livre: Livre): void</code></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<p>Relations :</p>
+
+<ul>
+  <li>
+    <p>Un <strong>Livre</strong> peut avoir un ou plusieurs <strong>Auteurs</strong>.</p>
+  </li>
+  <li>
+    <p>Un <strong>Emprunteur</strong> peut emprunter plusieurs <strong>Livres</strong>.</p>
+  </li>
+</ul>
+
+<div class="mermaid-wrap"><div class="mermaid">classDiagram
+
+class Livre {
+  +String titre
+  +String isbn
+  +int annéePublication
+  +emprunter(emprunteur: Emprunteur): void
+  +retourner(): void
+}
+
+class Auteur {
+  +String nom
+  +Date dateNaissance
+  +écrireLivre(titre: String): Livre
+}
+
+class Emprunteur {
+  +String nom
+  +String numéroEmprunteur
+  +demanderLivre(livre: Livre): void
+  +retournerLivre(livre: Livre): void
+}
+
+</div></div>
+
+
+<p>Explication de la syntaxe :</p>
+
+<ul>
+  <li>
+    <table>
+      <tbody>
+        <tr>
+          <td>**[Livre</td>
+          <td>…]** : Représentation de la classe Livre avec ses attributs et méthodes.</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+  <li>
+    <table>
+      <tbody>
+        <tr>
+          <td>**[Auteur</td>
+          <td>…]** : Représentation de la classe Auteur avec ses attributs et méthodes.</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+  <li>
+    <table>
+      <tbody>
+        <tr>
+          <td>**[Emprunteur</td>
+          <td>…]** : Représentation de la classe Emprunteur avec ses attributs et méthodes.</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+  <li>
+    <p><strong>[Livre] *– [Auteur]</strong> : Indique qu’un Livre peut avoir plusieurs Auteurs (association).</p>
+  </li>
+  <li><strong>[Emprunteur] *– [Livre]</strong> : Indique qu’un Emprunteur peut emprunter plusieurs Livres.</li>
+</ul>
+
+<p>Pour créer un diagramme d’objets à partir du diagramme de classes fourni, nous allons représenter des instances spécifiques des classes <code class="language-plaintext highlighter-rouge">Livre</code>, <code class="language-plaintext highlighter-rouge">Auteur</code>, et <code class="language-plaintext highlighter-rouge">Emprunteur</code>. Un diagramme d’objets montre des objets réels (instances de classes) avec leurs valeurs d’attributs actuelles et les liens entre eux.</p>
+
+<p>Voici comment cela peut être traduit :</p>
+
+<p>#### Diagramme d’Objets</p>
+
+<p>Instances (Objets) :</p>
+
+<ul>
+  <li>
+    <p><strong>Livre</strong> :</p>
+
+    <ul>
+      <li>
+        <p>Objet : <code class="language-plaintext highlighter-rouge">livre1</code></p>
+
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">titre: "Les Misérables"</code></li>
+          <li><code class="language-plaintext highlighter-rouge">isbn: "978-2-07-040933-1"</code></li>
+          <li><code class="language-plaintext highlighter-rouge">annéePublication: 1862</code></li>
+        </ul>
+      </li>
+      <li>
+        <p>Objet : <code class="language-plaintext highlighter-rouge">livre2</code></p>
+
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">titre: "1984"</code></li>
+          <li><code class="language-plaintext highlighter-rouge">isbn: "978-0-452-28423-4"</code></li>
+          <li><code class="language-plaintext highlighter-rouge">annéePublication: 1949</code></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Auteur</strong> :</p>
+
+    <ul>
+      <li>Objet : <code class="language-plaintext highlighter-rouge">auteur1</code>
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">nom: "Victor Hugo"</code></li>
+          <li><code class="language-plaintext highlighter-rouge">dateNaissance: 1802-02-26</code></li>
+        </ul>
+      </li>
+      <li>Objet : <code class="language-plaintext highlighter-rouge">auteur2</code>
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">nom: "George Orwell"</code></li>
+          <li><code class="language-plaintext highlighter-rouge">dateNaissance: 1903-06-25</code></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Emprunteur</strong> :</p>
+    <ul>
+      <li>Objet : <code class="language-plaintext highlighter-rouge">emprunteur1</code>
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">nom: "Jean Dupont"</code></li>
+          <li><code class="language-plaintext highlighter-rouge">numéroEmprunteur: "E1234"</code></li>
+        </ul>
+      </li>
+      <li>Objet : <code class="language-plaintext highlighter-rouge">emprunteur2</code>
+        <ul>
+          <li><code class="language-plaintext highlighter-rouge">nom: "Marie Curie"</code></li>
+          <li><code class="language-plaintext highlighter-rouge">numéroEmprunteur: "E5678"</code></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<p>Relations :</p>
+
+<ul>
+  <li>
+    <p><strong><code class="language-plaintext highlighter-rouge">livre1</code></strong> est écrit par <strong><code class="language-plaintext highlighter-rouge">auteur1</code></strong>.</p>
+  </li>
+  <li>
+    <p><strong><code class="language-plaintext highlighter-rouge">livre2</code></strong> est écrit par <strong><code class="language-plaintext highlighter-rouge">auteur2</code></strong>.</p>
+  </li>
+  <li>
+    <p><strong><code class="language-plaintext highlighter-rouge">emprunteur1</code></strong> a emprunté <strong><code class="language-plaintext highlighter-rouge">livre1</code></strong>.</p>
+  </li>
+  <li>
+    <p><strong><code class="language-plaintext highlighter-rouge">emprunteur2</code></strong> a emprunté <strong><code class="language-plaintext highlighter-rouge">livre2</code></strong>.</p>
+  </li>
+</ul>
+
+<p>Représentation du Diagramme d’Objets en UML :</p>
+
+<div class="mermaid-wrap"><div class="mermaid">classDiagram
+    class Livre {
+        + titre: String
+        + isbn: String
+        + annéePublication: Int
+    }
+
+    class Auteur {
+        + nom: String
+        + dateNaissance: Date
+    }
+
+    class Emprunteur {
+        + nom: String
+        + numéroEmprunteur: String
+    }
+
+    %% Instances (Objects)
+    class livre1 {
+        + titre: "Les Misérables"
+        + isbn: "978-2-07-040933-1"
+        + annéePublication: 1862
+    }
+
+    class livre2 {
+        + titre: "1984"
+        + isbn: "978-0-452-28423-4"
+        + annéePublication: 1949
+    }
+
+    class auteur1 {
+        + nom: "Victor Hugo"
+        + dateNaissance: "1802-02-26"
+    }
+
+    class auteur2 {
+        + nom: "George Orwell"
+        + dateNaissance: "1903-06-25"
+    }
+
+    class emprunteur1 {
+        + nom: "Jean Dupont"
+        + numéroEmprunteur: "E1234"
+    }
+
+    class emprunteur2 {
+        + nom: "Marie Curie"
+        + numéroEmprunteur: "E5678"
+    }
+
+    %% Relations
+    livre1 --&gt; auteur1 : "écrit par"
+    livre2 --&gt; auteur2 : "écrit par"
+    emprunteur1 --&gt; livre1 : "a emprunté"
+    emprunteur2 --&gt; livre2 : "a emprunté"
+
+</div></div>
+
+
+<p>Ce diagramme montre des objets particuliers (les instances <code class="language-plaintext highlighter-rouge">livre1</code>, <code class="language-plaintext highlighter-rouge">livre2</code>, etc.) avec leurs relations concrètes, tels que l’emprunt de livres par des emprunteurs et les liens entre auteurs et livres.</p>
+
+<p>Pour créer le diagramme de composants correspondant, nous allons représenter les différents composants logiciels impliqués dans le système de gestion de bibliothèque et leurs interactions. Un diagramme de composants en UML décrit la structure physique d’un système, y compris les fichiers, bibliothèques ou services que le système utilise.</p>
+
+<h4 id="diagramme-de-composants">Diagramme de Composants</h4>
+
+<ol>
+  <li><strong>Système de gestion de bibliothèque</strong> :
+    <ul>
+      <li>Principal composant qui orchestre les opérations du système.</li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Composant “Base de Données”</strong> :</p>
+
+    <ul>
+      <li>Gère les informations stockées, telles que les livres, les auteurs, et les emprunteurs.</li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Composant “Service Emprunt”</strong> :</p>
+
+    <ul>
+      <li>Gestion des opérations liées à l’emprunt et au retour de livres.</li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Composant “Service Livres”</strong> :</p>
+
+    <ul>
+      <li>Gestion des informations relatives aux livres, telles que la recherche de livres, et les détails comme le titre et l’ISBN.</li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Composant “Service Auteurs”</strong> :</p>
+
+    <ul>
+      <li>Gestion des informations relatives aux auteurs, y compris la création et la recherche d’auteurs.</li>
+    </ul>
+  </li>
+  <li>
+    <p><strong>Composant “Service Emprunteurs”</strong> :</p>
+
+    <ul>
+      <li>Gestion des informations liées aux emprunteurs (enregistrement et gestion des emprunts).</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="mermaid-wrap"><div class="mermaid">classDiagram
+  class SystèmeGestionBibliothèque {
+    + gérerEmprunt()
+    + gérerLivres()
+    + gérerAuteurs()
+    + gérerEmprunteurs()
+  }
+
+  class ServiceEmprunt {
+    + emprunterLivre()
+    + retournerLivre()
+  }
+
+  class ServiceLivres {
+    + rechercherLivre()
+    + ajouterLivre()
+  }
+
+  class ServiceAuteurs {
+    + rechercherAuteur()
+    + ajouterAuteur()
+  }
+
+  class ServiceEmprunteurs {
+    + rechercherEmprunteur()
+    + enregistrerEmprunteur()
+  }
+
+  class BaseDeDonnées {
+    + stockerDonnées()
+    + récupérerDonnées()
+  }
+
+  SystèmeGestionBibliothèque --&gt; ServiceEmprunt
+  SystèmeGestionBibliothèque --&gt; ServiceLivres
+  SystèmeGestionBibliothèque --&gt; ServiceAuteurs
+  SystèmeGestionBibliothèque --&gt; ServiceEmprunteurs
+
+  ServiceEmprunt --&gt; BaseDeDonnées
+  ServiceLivres --&gt; BaseDeDonnées
+  ServiceAuteurs --&gt; BaseDeDonnées
+  ServiceEmprunteurs --&gt; BaseDeDonnées
+
+</div></div>
+
+
+<p>Explication du Diagramme :</p>
+
+<ul>
+  <li>
+    <p><strong>SystèmeGestionBibliothèque</strong> : C’est le composant principal qui gère les différentes fonctionnalités de la bibliothèque.</p>
+  </li>
+  <li>
+    <p><strong>ServiceEmprunt</strong> : Ce composant gère toutes les actions liées aux emprunts et aux retours de livres.</p>
+  </li>
+  <li>
+    <p><strong>ServiceLivres</strong> : Il gère les informations sur les livres (ajout, recherche, etc.).</p>
+  </li>
+  <li>
+    <p><strong>ServiceAuteurs</strong> : Il s’occupe des informations relatives aux auteurs.</p>
+  </li>
+  <li>
+    <p><strong>ServiceEmprunteurs</strong> : Gère les données des emprunteurs, y compris leur enregistrement et la gestion des emprunts.</p>
+  </li>
+  <li>
+    <p><strong>BaseDeDonnées</strong> : Le composant qui stocke et gère les données des livres, auteurs, et emprunteurs. Chaque service interagit avec la base de données pour récupérer ou stocker des informations.</p>
+  </li>
+</ul>
+
+<p>Ce diagramme montre comment les différents composants logiciels interagissent pour fournir les fonctionnalités nécessaires au système de gestion de bibliothèque.</p>
+
+<h4 id="diagramme-de-deploiement">Diagramme de deploiement</h4>
+<p>Voici une reformulation de l’explication du diagramme de déploiement pour le système de gestion de bibliothèque :</p>
+
+<p>Explication du Diagramme de Déploiement</p>
+
+<ol>
+  <li><strong>Client Web</strong> :
+    <ul>
+      <li>Représente un utilisateur qui accède au système de gestion de bibliothèque via un navigateur web ou une application mobile.</li>
+      <li>Il interagit avec le système à travers une <strong>interface utilisateur</strong>.</li>
+    </ul>
+  </li>
+  <li><strong>Internet</strong> :
+    <ul>
+      <li>Symbolise le réseau qui permet la communication entre le client web et le serveur d’application.</li>
+      <li>C’est le canal par lequel les données transitent.</li>
+    </ul>
+  </li>
+  <li><strong>Serveur d’Application</strong> :
+    <ul>
+      <li>Héberge les divers composants du système, y compris :
+        <ul>
+          <li><strong>Service Emprunt</strong> : Gère les emprunts et retours de livres.</li>
+          <li><strong>Service Livres</strong> : Responsable de la gestion et de la recherche de livres.</li>
+          <li><strong>Service Auteurs</strong> : S’occupe des informations relatives aux auteurs.</li>
+          <li><strong>Service Emprunteurs</strong> : Gère les emprunteurs et leurs demandes.</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><strong>Serveur de Base de Données</strong> :
+    <ul>
+      <li>Contient le composant <strong>Base de Données</strong>, qui stocke toutes les informations du système, y compris les livres, les auteurs, les emprunteurs et les emprunts.</li>
+    </ul>
+  </li>
+</ol>
+
+<p>Scénario de Fonctionnement</p>
+
+<ul>
+  <li>
+    <p>Les utilisateurs interagissent avec le système via le <strong>Client Web</strong>. Les requêtes sont transmises à travers le <strong>réseau Internet</strong> pour atteindre le <strong>Serveur d’Application</strong>, où se trouvent les services métiers comme le <strong>Service Emprunt</strong> et le <strong>Service Livres</strong>.</p>
+  </li>
+  <li>
+    <p>Le <strong>Serveur d’Application</strong> traite ces requêtes et les envoie au <strong>Serveur de Base de Données</strong>, qui renvoie les informations demandées (telles que les livres disponibles et les détails des emprunteurs) à l’application.</p>
+  </li>
+</ul>
+
+<p>Conclusion</p>
+
+<p>Ce diagramme de déploiement illustre comment les composants du système de gestion de bibliothèque sont répartis entre différents nœuds matériels et logiciels. Il met en évidence leur communication et leur interconnexion au sein de l’infrastructure, offrant une vue d’ensemble de la manière dont le système fonctionne.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">
+flowchart TD
+  subgraph ClientWeb ["Client Web"]
+    IU[Interface Utilisateur]
+  end
+
+  subgraph Internet ["Internet"]
+  end
+
+  subgraph ServeurApplication ["Serveur Application"]
+    SE[Service Emprunt]
+    SL[Service Livres]
+    SA[Service Auteurs]
+    SEmp[Service Emprunteurs]
+  end
+
+  subgraph ServeurBaseDeDonnées ["Serveur Base de Données"]
+    DB[Base De Données]
+  end
+
+  IU --&gt;|Connexion via HTTP/HTTPS| Internet
+  Internet --&gt;|Transfert de requêtes utilisateur| ServeurApplication
+  ServeurApplication --&gt;|Accès et manipulation des données| ServeurBaseDeDonnées
+
+  IU --&gt; SE["Utilise pour gérer les emprunts"]
+  IU --&gt; SL["Utilise pour gérer et rechercher les livres"]
+  IU --&gt; SA["Utilise pour rechercher et ajouter des auteurs"]
+  IU --&gt; SEmp["Utilise pour enregistrer et rechercher les emprunteurs"]
+
+  SE
+
+</div></div>
+
+
+<h4 id="diagramme-de-packages">Diagramme de packages</h4>
+
+<p>Voici un exemple de code Mermaid pour le système de gestion d’une bibliothèque que nous avons décrit précédemment :</p>
+
+<div class="mermaid-wrap"><div class="mermaid">
+graph TD;
+    subgraph Bibliothèque
+        A[GestionLivres]
+        B[GestionMembres]
+        C[GestionEmprunts]
+    end
+
+    C --&gt;|dépend de| A
+    C --&gt;|dépend de| B
+</div></div>
+
+
+<p>Explication du Code</p>
+
+<ul>
+  <li><strong>graph TD</strong> : Indique que le diagramme est orienté de haut en bas (Top Down).</li>
+  <li><strong>subgraph Bibliothèque</strong> : Crée un sous-graph qui représente le package principal “Bibliothèque”.</li>
+  <li><strong>A[GestionLivres], B[GestionMembres], C[GestionEmprunts]</strong> : Représentent les différents packages au sein du sous-graph.</li>
+  <li><code class="language-plaintext highlighter-rouge">C --&gt;|dépend de| A</code> : Indique une dépendance du package “GestionEmprunts” vers “GestionLivres”.</li>
+  <li><code class="language-plaintext highlighter-rouge">C --&gt;|dépend de| B</code> : Indique une dépendance du package “GestionEmprunts” vers “GestionMembres”.</li>
+</ul>
+
+<h4 id="diagramme-de-profil">Diagramme de Profil</h4>
+
+<div class="mermaid-wrap"><div class="mermaid">%%{init: {'theme': 'default'}}%%
+classDiagram
+    class Bibliothèque {
+        +String nom
+        +String adresse
+    }
+
+    class Utilisateur {
+        +String nom
+        +String email
+    }
+
+    class Livre {
+        +String titre
+        +String auteur
+        +String isbn
+    }
+
+    class Emprunt {
+        +Date dateEmprunt
+        +Date dateRetour
+    }
+
+    class Stereotypes {
+        &lt;&lt;BibliothèqueProfile&gt;&gt;
+        &lt;&lt;UtilisateurProfile&gt;&gt;
+        &lt;&lt;LivreProfile&gt;&gt;
+        &lt;&lt;EmpruntProfile&gt;&gt;
+    }
+
+    Bibliothèque &lt;|-- Stereotypes
+    Utilisateur &lt;|-- Stereotypes
+    Livre &lt;|-- Stereotypes
+    Emprunt &lt;|-- Stereotypes
+</div></div>
+
+
+<p>Explication du Diagramme</p>
+
+<ol>
+  <li><strong>Classes</strong> :
+    <ul>
+      <li><strong>Bibliothèque</strong> : Représente la bibliothèque avec des attributs comme <code class="language-plaintext highlighter-rouge">nom</code> et <code class="language-plaintext highlighter-rouge">adresse</code>.</li>
+      <li><strong>Utilisateur</strong> : Représente les utilisateurs du système avec des attributs tels que <code class="language-plaintext highlighter-rouge">nom</code> et <code class="language-plaintext highlighter-rouge">email</code>.</li>
+      <li><strong>Livre</strong> : Contient des informations sur les livres, avec des attributs comme <code class="language-plaintext highlighter-rouge">titre</code>, <code class="language-plaintext highlighter-rouge">auteur</code>, et <code class="language-plaintext highlighter-rouge">isbn</code>.</li>
+      <li><strong>Emprunt</strong> : Représente les emprunts de livres avec des attributs comme <code class="language-plaintext highlighter-rouge">dateEmprunt</code> et <code class="language-plaintext highlighter-rouge">dateRetour</code>.</li>
+    </ul>
+  </li>
+  <li><strong>Stereotypes</strong> :
+    <ul>
+      <li>Des stéréotypes comme <code class="language-plaintext highlighter-rouge">&lt;&lt;BibliothèqueProfile&gt;&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;&lt;UtilisateurProfile&gt;&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;&lt;LivreProfile&gt;&gt;</code>, et <code class="language-plaintext highlighter-rouge">&lt;&lt;EmpruntProfile&gt;&gt;</code> sont ajoutés pour chaque classe afin de montrer qu’elles font partie d’un profil spécifique à ce système.</li>
+    </ul>
+  </li>
+  <li><strong>Relations</strong> :
+    <ul>
+      <li>Les flèches indiquent que chaque classe est associée au diagramme de profil, montrant que ces classes peuvent être stéréotypées pour le système de gestion de bibliothèque.</li>
+    </ul>
+  </li>
+</ol>
+
+<h3 id="diagramme-comportementaux">Diagramme comportementaux</h3>
+
+<h4 id="diagramme-de-cas-dutilisation">Diagramme de cas d’utilisation</h4>
+
+<p>Le diagramme de cas d’utilisation représente les interactions entre les acteurs (utilisateurs ou systèmes externes) et le système de gestion de bibliothèque. Il décrit les fonctionnalités principales du système sous forme de cas d’utilisation, illustrant ce que les utilisateurs peuvent faire dans le système.</p>
+
+<p>Acteurs dans le Système :</p>
+
+<ol>
+  <li>
+    <p><strong>Emprunteur</strong> : Représente une personne qui peut emprunter ou retourner des livres.</p>
+  </li>
+  <li>
+    <p><strong>Bibliothécaire</strong> : Gère les livres, les emprunteurs, et les auteurs dans le système.</p>
+  </li>
+  <li>
+    <p><strong>Système de Paiement</strong> (acteur externe) : Gère les paiements pour les amendes ou les retards d’emprunt.</p>
+  </li>
+</ol>
+
+<p>Cas d’utilisation principaux :</p>
+
+<ol>
+  <li>
+    <p><strong>Emprunter un Livre</strong> : L’emprunteur peut emprunter un livre disponible.</p>
+  </li>
+  <li>
+    <p><strong>Retourner un Livre</strong> : L’emprunteur peut retourner un livre emprunté.</p>
+  </li>
+  <li>
+    <p><strong>Rechercher un Livre</strong> : L’emprunteur peut rechercher un livre dans la bibliothèque.</p>
+  </li>
+  <li>
+    <p><strong>Gérer les Livres</strong> : Le bibliothécaire peut ajouter, supprimer, ou modifier des informations sur les livres.</p>
+  </li>
+  <li>
+    <p><strong>Gérer les Emprunteurs</strong> : Le bibliothécaire peut enregistrer un nouvel emprunteur ou mettre à jour les informations d’un emprunteur.</p>
+  </li>
+  <li>
+    <p><strong>Gérer les Auteurs</strong> : Le bibliothécaire peut ajouter ou mettre à jour les informations sur un auteur.</p>
+  </li>
+  <li>
+    <p><strong>Payer une Amende</strong> : L’emprunteur peut payer une amende via un système de paiement externe.</p>
+  </li>
+</ol>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+
+  %% Acteurs
+  Emprunteur([Emprunteur])
+  Bibliothecaire([Bibliothécaire])
+  SystemePaiement(["Système de Paiement"])
+
+  %% Cas d'utilisation
+  EmprunterLivre[[Emprunter un Livre]]
+  RetournerLivre[[Retourner un Livre]]
+  RechercherLivre[[Rechercher un Livre]]
+  PayerAmende[[Payer une Amende]]
+  GererLivres[[Gérer les Livres]]
+  GererEmprunteurs[[Gérer les Emprunteurs]]
+  GererAuteurs[[Gérer les Auteurs]]
+
+  %% Relations entre acteurs et cas d'utilisation
+  Emprunteur --&gt; EmprunterLivre
+  Emprunteur --&gt; RetournerLivre
+  Emprunteur --&gt; RechercherLivre
+  Emprunteur --&gt; PayerAmende
+  PayerAmende --&gt; SystemePaiement
+
+  Bibliothecaire --&gt; GererLivres
+  Bibliothecaire --&gt; GererEmprunteurs
+  Bibliothecaire --&gt; GererAuteurs
+
+  %% Relations include
+  EmprunterLivre -.-&gt; RechercherLivre
+  RetournerLivre -.-&gt; RechercherLivre
+
+</div></div>
+
+
+<p>Explication du Diagramme :</p>
+
+<ol>
+  <li><strong>Emprunteur</strong> :
+    <ul>
+      <li>Peut <strong>Emprunter un Livre</strong> : L’utilisateur doit d’abord <strong>Rechercher un Livre</strong> avant de l’emprunter.</li>
+      <li>Peut <strong>Retourner un Livre</strong> qu’il a emprunté.</li>
+      <li>Peut <strong>Rechercher un Livre</strong> dans la base de données pour vérifier sa disponibilité.</li>
+      <li>Peut <strong>Payer une Amende</strong> s’il a des frais de retard. Cette action est connectée au <strong>Système de Paiement</strong>, un acteur externe.</li>
+    </ul>
+  </li>
+  <li><strong>Bibliothécaire</strong> :
+    <ul>
+      <li>Peut <strong>Gérer les Livres</strong> : Ajouter de nouveaux livres, modifier les informations existantes, ou supprimer des livres.</li>
+      <li>Peut <strong>Gérer les Emprunteurs</strong> : Ajouter de nouveaux emprunteurs ou modifier leurs informations.</li>
+      <li>Peut <strong>Gérer les Auteurs</strong> : Ajouter ou mettre à jour des informations sur les auteurs.</li>
+    </ul>
+  </li>
+  <li><strong>Système de Paiement</strong> : C’est un système externe utilisé pour gérer les paiements effectués par les emprunteurs lorsqu’ils paient une amende.</li>
+</ol>
+
+<p>Scénarios :</p>
+
+<ul>
+  <li>Un <strong>Emprunteur</strong> peut rechercher un livre, puis l’emprunter s’il est disponible. Il doit le retourner avant une date limite pour éviter une amende.</li>
+  <li>Le <strong>Bibliothécaire</strong> gère les opérations de gestion des livres, des auteurs, et des emprunteurs dans le système.</li>
+  <li>Lorsqu’un emprunteur a une amende à payer, il interagit avec le <strong>Système de Paiement</strong> externe.</li>
+</ul>
+
+<p>Ce diagramme de cas d’utilisation montre les principales fonctionnalités du système de gestion de bibliothèque et les interactions entre les acteurs et le système. Il aide à visualiser les tâches possibles et les relations entre les différents utilisateurs et les services fournis par le système.</p>
+
+<h4 id="diagramme-de-séquence">Diagramme de séquence</h4>
+
+<p>Le diagramme de séquence montre les interactions entre les objets ou composants du système sous forme de messages échangés dans le temps. Il met en lumière l’ordre d’exécution des opérations et la manière dont les différents acteurs interagissent avec le système.</p>
+
+<p>Scénario du Diagramme de Séquence :</p>
+
+<p>Prenons le cas d’un <strong>Emprunteur</strong> qui souhaite <strong>emprunter un livre</strong>.</p>
+
+<p>Acteurs et Objets :</p>
+
+<ol>
+  <li><strong>Emprunteur</strong> : L’utilisateur du système.</li>
+  <li><strong>Interface Utilisateur</strong> : Le front-end ou l’interface avec laquelle interagit l’emprunteur.</li>
+  <li><strong>Système de Gestion de Bibliothèque</strong> : Le système principal qui orchestre les actions.</li>
+  <li><strong>Service Livres</strong> : Service qui gère les opérations sur les livres.</li>
+  <li><strong>Service Emprunt</strong> : Service qui gère les emprunts et les retours de livres.</li>
+  <li><strong>Base de Données</strong> : Système de stockage d’informations sur les livres et emprunteurs.</li>
+</ol>
+
+<p>Scénario :</p>
+
+<ol>
+  <li>L’<strong>Emprunteur</strong> cherche un livre à emprunter en passant par l’<strong>Interface Utilisateur</strong>.</li>
+  <li>L’interface demande au <strong>Système de Gestion de Bibliothèque</strong> de rechercher le livre.</li>
+  <li>Le <strong>Système de Gestion</strong> interroge le <strong>Service Livres</strong>, qui va chercher le livre dans la <strong>Base de Données</strong>.</li>
+  <li>Une fois trouvé, l’<strong>Emprunteur</strong> choisit d’emprunter le livre.</li>
+  <li>Le <strong>Système de Gestion</strong> demande au <strong>Service Emprunt</strong> de créer l’emprunt pour cet utilisateur.</li>
+  <li>Le <strong>Service Emprunt</strong> met à jour la <strong>Base de Données</strong> avec les informations sur l’emprunt.</li>
+  <li>Un message de confirmation est renvoyé à l’<strong>Emprunteur</strong> via l’<strong>Interface Utilisateur</strong>.</li>
+</ol>
+
+<p>Représentation du Diagramme de Séquence en UML :</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+  participant E as Emprunteur
+  participant IU as Interface Utilisateur
+  participant SGB as Système de Gestion de Bibliothèque
+  participant SL as Service Livres
+  participant SE as Service Emprunt
+  participant DB as Base de Données
+
+  %% Scénario d'emprunt d'un livre
+  E-&gt;&gt;IU: Cherche un livre à emprunter
+  IU-&gt;&gt;SGB: Demande de recherche du livre
+  SGB-&gt;&gt;SL: Rechercher le livre
+  SL-&gt;&gt;DB: Interroger la base de données
+  DB--&gt;&gt;SL: Retourne le livre trouvé
+  SL--&gt;&gt;SGB: Livre trouvé
+  SGB-&gt;&gt;E: Affiche le livre à l'emprunteur
+
+  E-&gt;&gt;IU: Choisit d'emprunter le livre
+  IU-&gt;&gt;SGB: Demande d'emprunt
+  SGB-&gt;&gt;SE: Créer l'emprunt pour l'utilisateur
+  SE-&gt;&gt;DB: Mettre à jour les informations sur l'emprunt
+  DB--&gt;&gt;SE: Confirmation de mise à jour
+  SE--&gt;&gt;SGB: Confirmation de l'emprunt créé
+  SGB-&gt;&gt;IU: Envoi de la confirmation à l'Emprunteur
+  IU--&gt;&gt;E: Message de confirmation de l'emprunt
+</div></div>
+
+
+<p>Explication du Diagramme de Séquence :</p>
+
+<ol>
+  <li><strong>Interaction entre l’Emprunteur et l’Interface Utilisateur</strong> :
+    <ul>
+      <li>L’emprunteur recherche un livre via l’interface utilisateur. Cette demande est transmise au <strong>Système de Gestion de Bibliothèque</strong>.</li>
+    </ul>
+  </li>
+  <li><strong>Recherche du livre dans le système</strong> :
+    <ul>
+      <li>Le <strong>Système de Gestion</strong> demande au <strong>Service Livres</strong> de rechercher le livre dans la <strong>Base de Données</strong>.</li>
+      <li>Une fois le livre trouvé, cette information est transmise de retour à l’interface utilisateur, qui l’affiche à l’emprunteur.</li>
+    </ul>
+  </li>
+  <li><strong>Emprunt du livre</strong> :
+    <ul>
+      <li>L’emprunteur choisit d’emprunter le livre. L’interface utilisateur envoie cette demande au <strong>Système de Gestion</strong>.</li>
+      <li>Le <strong>Système de Gestion</strong> demande au <strong>Service Emprunt</strong> de créer un nouvel emprunt pour cet utilisateur.</li>
+      <li>Le <strong>Service Emprunt</strong> met à jour la <strong>Base de Données</strong> pour enregistrer l’emprunt et confirme que l’emprunt a été créé.</li>
+    </ul>
+  </li>
+  <li><strong>Confirmation de l’emprunt</strong> :
+    <ul>
+      <li>La confirmation de l’emprunt est renvoyée au <strong>Système de Gestion</strong>, puis à l’interface utilisateur, qui informe l’emprunteur que le livre a bien été emprunté.</li>
+    </ul>
+  </li>
+</ol>
+
+<p>Ce diagramme de séquence illustre le flux des messages entre les différents acteurs et composants lors de la réalisation d’un emprunt de livre. Il met en avant la chronologie des événements et les interactions entre le front-end, le back-end, et la base de données du système.</p>
+
+<h4 id="diagramme-de-collaboration-uml">Diagramme de Collaboration (UML)</h4>
+
+<p>Le <strong>diagramme de collaboration</strong> (ou <strong>diagramme de communication</strong>) montre les relations et les connexions entre les objets ou acteurs impliqués dans un scénario. Contrairement au diagramme de séquence, il ne met pas l’accent sur la chronologie des événements, mais sur <strong>les liens entre les objets</strong>.</p>
+
+<p>Scénario : <strong>Emprunter un Livre</strong></p>
+
+<ol>
+  <li><strong>Emprunteur</strong> interagit avec <strong>InterfaceUtilisateur</strong> pour rechercher et emprunter un livre.</li>
+  <li><strong>InterfaceUtilisateur</strong> communique avec le <strong>SystèmeGestion</strong> pour rechercher et emprunter un livre.</li>
+  <li><strong>SystèmeGestion</strong> demande des informations au <strong>ServiceLivres</strong> et au <strong>ServiceEmprunt</strong> pour gérer le processus.</li>
+  <li>Le <strong>ServiceEmprunt</strong> met à jour la <strong>BaseDeDonnées</strong>.</li>
+</ol>
+
+<p>Représentation en UML pour le Diagramme de Collaboration :</p>
+
+<div class="mermaid-wrap"><div class="mermaid">classDiagram
+  class Emprunteur {
+    + rechercherLivre()
+    + emprunterLivre()
+  }
+
+  class InterfaceUtilisateur {
+    + afficherLivre()
+    + demanderEmprunt()
+  }
+
+  class SystèmeGestion {
+    + rechercherLivre()
+    + emprunterLivre()
+  }
+
+  class ServiceLivres {
+    + fournirInfoLivre()
+  }
+
+  class ServiceEmprunt {
+    + créerEmprunt()
+  }
+
+  class BaseDeDonnées {
+    + mettreAJour()
+  }
+
+  %% Relations
+  Emprunteur --&gt; InterfaceUtilisateur : interagir
+  InterfaceUtilisateur --&gt; SystèmeGestion : communiquer
+  SystèmeGestion --&gt; ServiceLivres : demanderInfo
+  SystèmeGestion --&gt; ServiceEmprunt : demanderEmprunt
+  ServiceEmprunt --&gt; BaseDeDonnées : mettreAJour
+</div></div>
+
+
+<p>Explication du Diagramme :</p>
+
+<ul>
+  <li><strong>Emprunteur</strong> : Initie la recherche et l’emprunt d’un livre en interagissant avec l’<strong>Interface Utilisateur</strong>.</li>
+  <li><strong>Interface Utilisateur</strong> : Transmet les requêtes de l’emprunteur au <strong>Système de Gestion</strong>, qui est responsable de coordonner les différents services.</li>
+  <li><strong>Système de Gestion</strong> : Envoie les requêtes spécifiques aux services concernés, comme le <strong>Service Livres</strong> et le <strong>Service Emprunt</strong>.</li>
+  <li><strong>Service Livres</strong> : Vérifie la disponibilité du livre en consultant la <strong>Base de Données</strong>.</li>
+  <li><strong>Service Emprunt</strong> : Crée un nouvel emprunt pour l’utilisateur et met à jour la <strong>Base de Données</strong> avec les informations de l’emprunt.</li>
+</ul>
+
+<p>Ce diagramme montre les relations et les interactions entre les différents acteurs et services lorsqu’un emprunteur effectue une opération d’emprunt dans le système de gestion de bibliothèque.</p>
+
+<h4 id="diagramme-dactivité">Diagramme d’Activité</h4>
+
+<p>Introduction</p>
+
+<p>Le diagramme d’activité est un outil essentiel dans le domaine de la modélisation des systèmes, en particulier dans le cadre de l’analyse et du design de systèmes logiciels. Il permet de représenter les flux de contrôle et d’information au sein d’un système à travers une série d’activités et de décisions. Ce type de diagramme est souvent utilisé pour modéliser des processus métier, des algorithmes, et des workflows, fournissant ainsi une vue claire et structurée des interactions au sein d’un système.</p>
+
+<p>Définition et Objectifs</p>
+
+<p>Un diagramme d’activité est une représentation graphique qui décrit le déroulement d’un processus ou d’une activité en utilisant des éléments visuels standardisés. Les objectifs principaux de ce type de diagramme incluent :</p>
+
+<ol>
+  <li><strong>Visualisation des processus</strong> : Permet de visualiser le flux d’activités, facilitant la compréhension des interactions entre les différentes parties du système.</li>
+  <li><strong>Identification des étapes</strong> : Aide à identifier les différentes étapes d’un processus, y compris les points de décision et les activités parallèles.</li>
+  <li><strong>Facilitation de la communication</strong> : Sert de langage commun entre les différentes parties prenantes d’un projet, incluant les développeurs, les analystes métier et les clients.</li>
+  <li><strong>Documentation des processus</strong> : Fournit une documentation claire et précise des processus d’affaires ou des algorithmes, utile pour les audits et les améliorations continues.</li>
+</ol>
+
+<p>Éléments du Diagramme d’Activité</p>
+
+<p>Les diagrammes d’activité utilisent plusieurs symboles pour représenter les différentes composantes d’un processus. Voici les éléments clés :</p>
+
+<ol>
+  <li>
+    <p><strong>Activité</strong> : Représentée par un rectangle arrondi, elle décrit une tâche ou une action à réaliser dans le processus.</p>
+  </li>
+  <li>
+    <p><strong>Flèche de contrôle</strong> : Indique le flux d’exécution entre les activités. Les flèches montrent la direction du flux de travail.</p>
+  </li>
+  <li>
+    <p><strong>Point de décision</strong> : Représenté par un losange, il indique un point où le flux peut se diviser en plusieurs chemins en fonction d’une condition.</p>
+  </li>
+  <li>
+    <p><strong>État initial</strong> : Symbolisé par un cercle noir, il marque le début du processus.</p>
+  </li>
+  <li>
+    <p><strong>État final</strong> : Représenté par un cercle avec un cercle concentrique, il indique la fin du processus.</p>
+  </li>
+  <li>
+    <p><strong>Activités parallèles</strong> : Représentées par des barres de synchronisation, elles indiquent des activités qui peuvent être exécutées simultanément.</p>
+  </li>
+  <li>
+    <p><strong>Sous-activités</strong> : Un diagramme d’activité peut inclure d’autres diagrammes d’activité, permettant de décomposer des processus complexes en parties plus simples.</p>
+  </li>
+</ol>
+
+<p>Exemple d’un Diagramme d’Activité</p>
+
+<p>Prenons l’exemple d’un processus d’emprunt de livre dans une bibliothèque. Un diagramme d’activité typique pourrait inclure les étapes suivantes :</p>
+
+<ol>
+  <li><strong>État Initial</strong> : L’emprunteur se connecte à l’interface utilisateur.</li>
+  <li><strong>Activité 1</strong> : Rechercher un livre.</li>
+  <li><strong>Décision</strong> : Le livre est-il disponible ?
+    <ul>
+      <li><strong>Oui</strong> : L’emprunteur peut procéder à l’emprunt.</li>
+      <li><strong>Non</strong> : Afficher un message indiquant que le livre n’est pas disponible.</li>
+    </ul>
+  </li>
+  <li><strong>Activité 2</strong> : L’emprunteur choisit d’emprunter le livre.</li>
+  <li><strong>Activité 3</strong> : Confirmer l’emprunt et mettre à jour la base de données.</li>
+  <li><strong>État Final</strong> : Un message de confirmation est envoyé à l’emprunteur.</li>
+</ol>
+
+<p>Le diagramme illustrerait visuellement ces étapes, facilitant ainsi la compréhension du processus par toutes les parties prenantes.</p>
+
+<p>Utilisation et Avantages</p>
+
+<p>Les diagrammes d’activité sont particulièrement utiles dans les phases d’analyse et de conception d’un projet. Ils permettent de :</p>
+
+<ul>
+  <li><strong>Clarifier les exigences</strong> : En visualisant le processus, les équipes peuvent mieux comprendre et définir les exigences du système.</li>
+  <li><strong>Identifier les goulets d’étranglement</strong> : En analysant le flux d’activités, il est possible d’identifier les points de friction ou d’inefficacité dans un processus.</li>
+  <li><strong>Faciliter l’automatisation</strong> : Un diagramme d’activité bien conçu peut servir de guide pour l’automatisation des processus métier.</li>
+</ul>
+
+<p>Voici un exemple de diagramme d’activité représentant le processus d’emprunt d’un livre dans une bibliothèque, écrit en syntaxe Mermaid :</p>
+
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+    A[État Initial: Se connecter à l'interface utilisateur] --&gt; B[Rechercher un livre]
+    B --&gt; C{Le livre est-il disponible ?}
+    C --&gt;|Oui| D[Procéder à l'emprunt]
+    C --&gt;|Non| E[Afficher message: Livre non disponible]
+    D --&gt; F[Confirmer l'emprunt]
+    F --&gt; G[Mise à jour de la base de données]
+    G --&gt; H[État Final: Message de confirmation à l'emprunteur]
+</div></div>
+
+
+<p>Explication du Diagramme</p>
+
+<ol>
+  <li><strong>État Initial</strong> : L’emprunteur se connecte à l’interface utilisateur.</li>
+  <li><strong>Recherche</strong> : L’emprunteur effectue une recherche pour un livre.</li>
+  <li><strong>Décision</strong> : Vérifie la disponibilité du livre.
+    <ul>
+      <li>Si le livre est <strong>disponible</strong>, il passe à l’étape d’emprunt.</li>
+      <li>Si le livre n’est <strong>pas disponible</strong>, un message est affiché.</li>
+    </ul>
+  </li>
+  <li><strong>Confirmer l’emprunt</strong> : Si l’emprunteur choisit d’emprunter le livre, le système confirme l’emprunt.</li>
+  <li><strong>Mise à jour</strong> : La base de données est mise à jour avec les informations d’emprunt.</li>
+  <li><strong>État Final</strong> : Un message de confirmation est envoyé à l’emprunteur.</li>
+</ol>
+
+<p>Un diagramme d’états (ou diagramme d’état-transitions) est utilisé pour représenter les différents états d’un objet dans un système et les transitions entre ces états. Il est particulièrement utile pour modéliser des comportements dynamiques où les objets changent d’état en réponse à des événements.</p>
+
+<h4 id="diagramme-détats-pour-un-emprunt-de-livre">Diagramme d’États pour un Emprunt de Livre</h4>
+
+<p>Voici un exemple de diagramme d’états représentant le cycle de vie d’un livre dans un système de gestion de bibliothèque, incluant des états comme “Disponible”, “Emprunté”, “Réservé”, et “Retourné”.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">stateDiagram-v2
+    [*] --&gt; Disponible
+    Disponible --&gt; Emprunté : Emprunter
+    Disponible --&gt; Réservé : Réserver
+    Emprunté --&gt; Retourné : Retourner
+    Emprunté --&gt; Réservé : Réserver
+    Réservé --&gt; Emprunté : Emprunter
+    Réservé --&gt; Disponible : Annuler la réservation
+    Retourné --&gt; Disponible : Mettre à jour la disponibilité
+</div></div>
+
+
+<p>Explication des États et Transitions</p>
+
+<ol>
+  <li><strong>[Initial State]</strong> : Représente l’état initial avant qu’un livre ne soit disponible.</li>
+  <li><strong>Disponible</strong> : L’état où le livre est prêt à être emprunté ou réservé.
+    <ul>
+      <li><strong>Transition “Emprunter”</strong> : Un emprunteur peut emprunter le livre, ce qui le déplace à l’état “Emprunté”.</li>
+      <li><strong>Transition “Réserver”</strong> : Un emprunteur peut également réserver le livre s’il est disponible.</li>
+    </ul>
+  </li>
+  <li><strong>Emprunté</strong> : L’état où le livre est actuellement emprunté par un emprunteur.
+    <ul>
+      <li><strong>Transition “Retourner”</strong> : L’emprunteur retourne le livre, ce qui le ramène à l’état “Retourné”.</li>
+      <li><strong>Transition “Réserver”</strong> : Pendant qu’il est emprunté, un autre utilisateur peut réserver le livre, en attendant son retour.</li>
+    </ul>
+  </li>
+  <li><strong>Réservé</strong> : L’état où le livre est réservé par un emprunteur.
+    <ul>
+      <li><strong>Transition “Emprunter”</strong> : Une fois que le livre est retourné, l’emprunteur peut l’emprunter.</li>
+      <li><strong>Transition “Annuler la réservation”</strong> : Si l’emprunteur décide de ne plus vouloir le livre, la réservation peut être annulée, et le livre redevient “Disponible”.</li>
+    </ul>
+  </li>
+  <li><strong>Retourné</strong> : L’état après qu’un livre a été retourné par l’emprunteur, où il doit être mis à jour dans le système.
+    <ul>
+      <li><strong>Transition “Mettre à jour la disponibilité”</strong> : Après le traitement du retour, le livre revient à l’état “Disponible”.</li>
+    </ul>
+  </li>
+</ol>
+
+<p>Le diagramme de timing est un type de diagramme de séquence qui se concentre sur le timing des événements au fil du temps. Il montre les interactions entre les objets, ainsi que le moment précis où ces interactions se produisent. Ce type de diagramme est particulièrement utile pour représenter les systèmes réactifs où le timing des messages est crucial.</p>
+
+<h4 id="diagramme-de-timing-pour-le-processus-demprunt-dun-livre">Diagramme de Timing pour le Processus d’Emprunt d’un Livre</h4>
+
+<p>Voici un exemple de diagramme de timing illustrant le processus d’emprunt d’un livre dans un système de gestion de bibliothèque.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">%% Diagramme de Timing pour le Processus d'Emprunt d'un Livre
+
+graph TD
+    A[Emprunteur] --&gt;|Rechercher un livre| B[Interface Utilisateur]
+    B --&gt;|Demande de recherche| C[Système de Gestion]
+    C --&gt;|Rechercher livre| D[Service Livres]
+    D --&gt;|Interroger livres| E[Base de Données]
+    E --&gt;|Résultats de la recherche| D
+    D --&gt;|Livres trouvés| C
+    C --&gt;|Afficher résultats| B
+    B --&gt;|Résultats affichés| A
+
+    A --&gt;|Emprunter un livre| B
+    B --&gt;|Demande d'emprunt| C
+    C --&gt;|Créer emprunt| F[Service Emprunt]
+    F --&gt;|Enregistrer emprunt| E
+    E --&gt;|Confirmation d'enregistrement| F
+    F --&gt;|Confirmation de l'emprunt| C
+    C --&gt;|Emprunt confirmé| B
+    B --&gt;|Confirmation de l'emprunt| A
+
+
+</div></div>
+
+
+<p>Explication du Diagramme</p>
+
+<ol>
+  <li>
+    <p><strong>Acteurs</strong> : Le diagramme représente plusieurs participants dans le processus : l’Emprunteur, l’Interface Utilisateur, le Système de Gestion, le Service des Livres, le Service d’Emprunt et la Base de Données.</p>
+  </li>
+  <li><strong>Événements Chronologiques</strong> :
+    <ul>
+      <li><strong>Recherche d’un livre</strong> : L’emprunteur initie une recherche via l’interface utilisateur, qui transmet la demande au système de gestion.</li>
+      <li><strong>Interrogation de la Base de Données</strong> : Le système de gestion interroge le service des livres, qui à son tour interroge la base de données pour obtenir des résultats.</li>
+      <li><strong>Affichage des Résultats</strong> : Les résultats sont retournés à l’interface utilisateur et affichés à l’emprunteur.</li>
+    </ul>
+  </li>
+  <li><strong>Emprunt d’un Livre</strong> :
+    <ul>
+      <li>L’emprunteur sélectionne un livre à emprunter et envoie une demande via l’interface utilisateur.</li>
+      <li>Le système de gestion crée l’emprunt en interrogeant le service d’emprunt, qui enregistre les informations d’emprunt dans la base de données.</li>
+      <li>Une fois l’enregistrement effectué, une confirmation est renvoyée à l’emprunteur via l’interface utilisateur.</li>
+    </ul>
+  </li>
+</ol>
+
+<h4 id="diagramme-dinteraction">Diagramme d’Interaction</h4>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant Emprunteur
+    participant InterfaceUtilisateur
+    participant SystemeGestion
+    participant ServiceLivres
+    participant ServiceEmprunt
+    participant BaseDeDonnees
+
+    %% Interaction pour rechercher un livre
+    Emprunteur-&gt;&gt;InterfaceUtilisateur: Rechercher un livre
+    InterfaceUtilisateur-&gt;&gt;SystemeGestion: Demande de recherche
+    SystemeGestion-&gt;&gt;ServiceLivres: Rechercher livre
+    ServiceLivres-&gt;&gt;BaseDeDonnees: Interroger livres
+    BaseDeDonnees--&gt;&gt;ServiceLivres: Résultats de la recherche
+    ServiceLivres--&gt;&gt;SystemeGestion: Livres trouvés
+    SystemeGestion--&gt;&gt;InterfaceUtilisateur: Afficher résultats
+    InterfaceUtilisateur--&gt;&gt;Emprunteur: Résultats affichés
+
+    %% Interaction pour emprunter un livre
+    Emprunteur-&gt;&gt;InterfaceUtilisateur: Emprunter un livre
+    InterfaceUtilisateur-&gt;&gt;SystemeGestion: Demande d'emprunt
+    SystemeGestion-&gt;&gt;ServiceEmprunt: Créer emprunt
+    ServiceEmprunt-&gt;&gt;BaseDeDonnees: Enregistrer emprunt
+    BaseDeDonnees--&gt;&gt;ServiceEmprunt: Confirmation d'enregistrement
+    ServiceEmprunt--&gt;&gt;SystemeGestion: Confirmation de l'emprunt
+    SystemeGestion--&gt;&gt;InterfaceUtilisateur: Emprunt confirmé
+    InterfaceUtilisateur--&gt;&gt;Emprunteur: Confirmation de l'emprunt
+</div></div>
+
+
+<p>Explication du Diagramme</p>
+
+<ol>
+  <li><strong>Participants</strong> :
+    <ul>
+      <li><strong>Emprunteur</strong> : L’utilisateur qui souhaite emprunter un livre.</li>
+      <li><strong>Interface Utilisateur</strong> : L’interface par laquelle l’emprunteur interagit avec le système.</li>
+      <li><strong>Système de Gestion</strong> : Le système principal qui gère les demandes et les opérations.</li>
+      <li><strong>Service Livres</strong> : Le service qui gère les livres disponibles.</li>
+      <li><strong>Service Emprunt</strong> : Le service responsable de la gestion des emprunts.</li>
+      <li><strong>Base de Données</strong> : Le système de stockage où les informations sur les livres et les emprunteurs sont conservées.</li>
+    </ul>
+  </li>
+  <li><strong>Flux d’Interactions</strong> :
+    <ul>
+      <li>L’emprunteur effectue une recherche de livre via l’interface utilisateur.</li>
+      <li>La demande est transmise au système de gestion, qui interroge le service des livres.</li>
+      <li>Le service des livres interroge la base de données pour récupérer les informations sur les livres.</li>
+      <li>Une fois les résultats trouvés, ils sont renvoyés à l’emprunteur via l’interface.</li>
+      <li>Si l’emprunteur souhaite emprunter un livre, une nouvelle demande est envoyée au système de gestion.</li>
+      <li>Le service d’emprunt enregistre l’emprunt dans la base de données et renvoie une confirmation à l’emprunteur.</li>
+    </ul>
+  </li>
+</ol>
+
+<h4 id="diagramme-dinteraction-générale">Diagramme d’Interaction Générale</h4>
+
+<p>Voici un exemple d’un diagramme d’interaction générale utilisant Mermaid pour le système de gestion d’une bibliothèque :</p>
+
+<div class="mermaid-wrap"><div class="mermaid">%%{init: {'theme': 'default'}}%%
+sequenceDiagram
+    participant Utilisateur
+    participant ClientWeb
+    participant ServeurApplication
+    participant ServeurBaseDeDonnées
+
+    Utilisateur-&gt;&gt;ClientWeb: Se connecte
+    ClientWeb-&gt;&gt;ServeurApplication: Envoie requête de recherche de livres
+    ServeurApplication-&gt;&gt;ServeurBaseDeDonnées: Récupère liste des livres
+    ServeurBaseDeDonnées--&gt;&gt;ServeurApplication: Renvoie liste des livres
+    ServeurApplication--&gt;&gt;ClientWeb: Affiche liste des livres
+    ClientWeb--&gt;&gt;Utilisateur: Montre résultats de recherche
+</div></div>
+
+
+<p>Explication du Diagramme</p>
+
+<ol>
+  <li><strong>Participants</strong> :
+    <ul>
+      <li><strong>Utilisateur</strong> : L’utilisateur du système qui effectue des actions.</li>
+      <li><strong>ClientWeb</strong> : L’interface à partir de laquelle l’utilisateur interagit avec le système.</li>
+      <li><strong>ServeurApplication</strong> : Le serveur qui traite les requêtes de l’utilisateur et gère la logique métier.</li>
+      <li><strong>ServeurBaseDeDonnées</strong> : Le serveur qui stocke les données et les informations de la bibliothèque.</li>
+    </ul>
+  </li>
+  <li><strong>Flux d’Interactions</strong> :
+    <ul>
+      <li><strong>Se connecte</strong> : L’utilisateur se connecte via le client web.</li>
+      <li><strong>Envoie requête de recherche de livres</strong> : Le client web envoie une requête au serveur d’application pour rechercher des livres.</li>
+      <li><strong>Récupère liste des livres</strong> : Le serveur d’application demande la liste des livres au serveur de base de données.</li>
+      <li><strong>Renvoie liste des livres</strong> : Le serveur de base de données renvoie la liste des livres au serveur d’application.</li>
+      <li><strong>Affiche liste des livres</strong> : Le serveur d’application envoie la liste des livres au client web pour affichage.</li>
+      <li><strong>Montre résultats de recherche</strong> : Le client web montre les résultats à l’utilisateur.</li>
+    </ul>
+  </li>
+</ol>
+
+
+      </article><nav class="pager" aria-label="Pages voisines"><a class="pager-prev" href="2-Agile-TP.html" rel="prev"><small>Précédent</small>TP Agile</a><a class="pager-next" href="4-UML-TP.html" rel="next"><small>Suivant</small>UML Travaux Pratiques</a></nav></main>
+
+    <footer class="footer">
+      <p>© 2024–2026 Bastien Baranoff · <a href="../../privacy.html">Confidentialité</a> · <button type="button" class="footer-button" data-consent-open>Gestion des cookies</button> · <a href="https://github.com/bbaranoff/bbaranoff.github.io" rel="noopener">Source</a> · rév. <a href="https://github.com/bbaranoff/bbaranoff.github.io/commit/53799e72402aee6145afe694f633b72c8672f3f9" rel="noopener">53799e7</a></p>
+    </footer>
+  </div><section class="consent" id="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+  <h2 class="consent-title" id="consent-title">Vos choix en matière de cookies</h2>
+  <p id="consent-text">Ce site fonctionne sans cookie. Avec votre accord, des services tiers peuvent en déposer pour mesurer l'audience et lire les vidéos intégrées. Vous pouvez changer d'avis à tout moment via «&nbsp;Gestion des cookies&nbsp;» en bas de page.</p>
+
+  <form class="consent-options" id="consent-options" hidden>
+    <label class="consent-option">
+      <input type="checkbox" checked disabled>
+      <span><strong>Fonctionnement du site</strong> — mémorisation de vos choix (stockage local, aucun traceur). Toujours actif.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="analytics">
+      <span><strong>Mesure d'audience</strong> — Google Analytics (Google Ireland Ltd) : pages vues et provenance, cookies <code>_ga</code> conservés 13 mois.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="video">
+      <span><strong>Vidéos</strong> — lecteur YouTube (Google Ireland Ltd) intégré aux cours et projets ; il peut déposer ses propres cookies.</span>
+    </label>
+  </form>
+
+  <div class="consent-actions">
+    <button type="button" class="btn" data-consent-action="refuse">Tout refuser</button>
+    <button type="button" class="btn" data-consent-action="accept">Tout accepter</button>
+    <button type="button" class="btn" data-consent-action="save" hidden>Enregistrer mes choix</button>
+  </div>
+  <p class="consent-more">
+    <button type="button" class="consent-link" data-consent-action="customize">Personnaliser</button>
+    <a href="../../privacy.html#cookies-et-traceurs">Politique de confidentialité</a>
+  </p>
+</section>
+<script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "default" });
+  </script><!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<style>#c3-cookies { top: 24px; bottom: auto; }</style>
+<!--/c3-cookies-->
+</body>
+</html>

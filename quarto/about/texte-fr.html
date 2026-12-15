@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Emulating the baseband — texte du talk (FR)</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* fluid page: a margin of 5% on each side, at every width; lines and paragraphs closer together */
+  body { max-width: none; margin: 0 5%; padding: 5% 0; line-height: 1.3; }
+  @media (max-width: 600px) { body { padding: 5% 0; } }
+  p { margin: 0.45em 0; }
+  h2 { margin: 1.2em 0 0.4em; }
+  h3 { margin: 1em 0 0.3em; }
+  hr { margin: 1.2em 0; }
+  li { margin: 0.25em 0; }
+  </style>
+</head>
+<body>
+<h1 id="emulating-the-baseband-texte-du-talk-fr-v3">Emulating the
+baseband — texte du talk (FR, v3)</h1>
+<p>Version du 13 décembre au soir, calée sur les 58 slides de c54x.org.
+Un bloc par slide, dans l’ordre du deck. Les titres sont ceux des
+slides. Les passages entre [crochets] sont à trancher ou à vérifier.</p>
+<hr />
+<h2 id="avant-le-chapitre-1">Avant le chapitre 1</h2>
+<h3 id="emulating-the-baseband">1. Emulating the baseband</h3>
+<p>Bonjour. Je m’appelle Bastien.</p>
+<p>Vous êtes dans le track Hardware, et je n’ai apporté aucun matériel.
+C’est tout le sujet.</p>
+<p>Une chose avant de commencer : tout ce que vous allez voir est
+enregistré. Pas par prudence : parce que tout est rejouable. La dernière
+slide vous donne les commandes pour le refaire chez vous.</p>
+<h3 id="state-of-the-art">2. State of the art</h3>
+<p>2010 : OsmocomBB. Une pile GSM libre, sur de vrais téléphones. Mais
+dans le téléphone, il reste une boîte noire : le DSP, avec son programme
+gravé par Texas Instruments.</p>
+<p>2016, 2017 : trxcon, virt_phy. La couche 1 passe sur le PC. Mais sans
+le firmware du téléphone, et sans le DSP.</p>
+<p>Et FreeCalypso a publié le contenu de cette ROM, lu sur un vrai
+téléphone.</p>
+<p>Ce qui manquait : faire tourner le firmware d’un téléphone, avec son
+propre DSP, sur un PC. À ma connaissance, personne ne l’avait fait.</p>
+<h3 id="nohls-demo-minus-the-airwaves">3. Nohl’s demo, minus the
+airwaves</h3>
+<p>Vous reconnaissez cette démo. On capte le GSM, on décode, on écoute
+un appel.</p>
+<p>Le problème : il faut des radios. Et sur les ondes, c’est illégal
+dans presque tous les pays.</p>
+<p>Mon but : la même démo. Tout émulé. Sur un seul portable.</p>
+<h3 id="what-is-a-baseband">4. What is a baseband</h3>
+<p>Cinq mots, et vous pouvez suivre tout le talk.</p>
+<p>Le baseband. Dans un téléphone, il y a deux ordinateurs. Celui que
+vous connaissez, avec l’écran et les applis. Et un autre, caché, qui ne
+fait que parler au réseau. C’est lui, le baseband. Ici : le Calypso, la
+puce des vieux Motorola.</p>
+<p>Le DSP. Dans le baseband, il y a un chef et un ouvrier. Le chef,
+l’ARM, décide. L’ouvrier, le DSP, fait les calculs sur le signal, très
+vite, sans réfléchir.</p>
+<p>L’IQ. C’est le signal radio tel qu’il arrive, avant que quiconque
+l’ait compris. Du son brut, pas encore des mots.</p>
+<p>Le burst. Le GSM ne parle pas en continu. Il envoie des petits
+paquets, à des instants précis, comme des coups de sifflet. Un coup de
+sifflet, c’est un burst.</p>
+<p>La BTS. L’antenne relais. Ici, elle est logicielle, sur le même PC.
+Personne n’émet rien.</p>
+<p>Émuler le chef, c’est la moitié facile. L’ouvrier, c’est la moitié
+dure.</p>
+<h3 id="how-it-got-here">5. How it got here</h3>
+<p>Au départ, je voulais une seule chose : l’IQ. Le signal brut d’un
+téléphone GSM, sans téléphone et sans radio.</p>
+<p>J’ai commencé à émuler le Calypso sous QEMU. En chemin, j’ai trouvé
+un raccourci : remplacer le DSP par gr-gsm. Un shunt. Et ça a
+marché.</p>
+<p>J’aurais pu m’arrêter là. Mais j’ai continué le DSP. Parce que QEMU,
+je connaissais. Parce que le DSP, c’était classe. Et parce que je
+voulais quelque chose de plus fidèle que gr-gsm : le vrai code de la
+puce, qui tourne instruction par instruction.</p>
+<p>Dix mois, du 7 février au 9 décembre. 3 509 commits.</p>
+<p>Je l’ai fait avec l’IA. Je tiens à préciser : pas par l’IA.</p>
+<h3 id="one-phone-three-dsps">6. One phone, three DSPs</h3>
+<p>Un seul téléphone émulé, avec le firmware OsmocomBB non modifié. Et
+trois DSP, dans l’ordre où je les ai construits.</p>
+<p>Un : gr-gsm à la place du DSP. Deux : la ROM de TI, la vraie. Trois :
+une ROM libre.</p>
+<p>Les trois sont dans un seul dépôt Ubuntu. Une commande : apt install
+osmo-all.</p>
+<hr />
+<h2 id="chapitre-1-virt_calypso">Chapitre 1 : virt_calypso</h2>
+<h3 id="a-calypso-in-qemu">7–8. A Calypso in QEMU</h3>
+<p>Première étape, modeste. Une machine QEMU pour le Calypso. L’ARM est
+émulé. Le DSP, lui, est juste simulé : il répond ce que l’ARM veut
+entendre, rien de plus.</p>
+<p>Le but : que le firmware démarre, et qu’on ait une console.</p>
+<h3 id="demo-boot">9. Demo: boot</h3>
+<p>[Vidéo boot.mp4.]</p>
+<p>Il démarre. Mais un téléphone qui démarre, ça ne téléphone pas. Il
+lui faut un lien radio.</p>
+<hr />
+<h2 id="chapitre-2-gr-gsm-le-shunt">Chapitre 2 : gr-gsm, le shunt</h2>
+<h3 id="the-shunt">10–11. The shunt</h3>
+<p>Dans le Calypso, l’ARM ne fait pas de radio. Il donne des ordres au
+DSP, à travers une mémoire partagée. Un tableau blanc entre deux bureaux
+: l’ARM écrit sa question, le DSP écrit sa réponse en dessous.</p>
+<p>Alors j’ai triché. À la place du DSP, j’ai mis gr-gsm. Il démodule
+sur le PC, et il écrit les réponses sur le tableau, dans le format exact
+du DSP. Le firmware ne voit pas la différence.</p>
+<p>C’est un examen où le surveillant souffle les réponses. La copie est
+bonne. Elle ne dit rien sur l’élève.</p>
+<h3 id="one-lock-at-a-time">12. One lock at a time</h3>
+<p>Ça n’a pas marché tout de suite. En juillet, le téléphone
+s’enregistrait sur le réseau une fois sur dix-neuf.</p>
+<p>La cause : une seule case. Un seul slot descendant, écrasé par les
+trames suivantes qui arrivaient trop vite. Une lettre qu’on remplace
+dans la boîte avant que vous l’ayez lue.</p>
+<p>La correction : une boîte par trame. Depuis, l’enregistrement passe
+en 2,7 secondes, du premier coup. En août : les SMS, puis la voix.</p>
+<h3 id="demo-the-shunt-and-its-iq">13. Demo: the shunt, and its I/Q</h3>
+<p>[Vidéo grgsm-iq.mp4.]</p>
+<p>Regardez ce qui écoute. C’est gr-gsm, l’outil standard, branché sur
+ce qu’il croit être une clé radio. Il n’y a pas d’antenne : la clé,
+c’est mon banc.</p>
+<p>Le téléphone trouve la cellule, s’enregistre, appelle le 600.</p>
+<p>Et gr-gsm ne sait pas qu’il parle à un émulateur. S’il décode, c’est
+que c’est du vrai GSM.</p>
+<h3 id="proof-of-iq">14. Proof of I/Q</h3>
+<p>Voilà ce qu’il décode : l’identité de la cellule, et les messages
+d’information système.</p>
+<p>J’avais mon IQ.</p>
+<p>Mais soyons clairs : ça prouve ce que sort le firmware. Ça ne prouve
+rien sur le DSP. La partie dure n’est toujours pas là.</p>
+<h3 id="nohls-demo-minus-the-airwaves-1">15. Nohl’s demo, minus the
+airwaves</h3>
+<p>La démo de tout à l’heure. Sans les ondes.</p>
+<p>[Pause.]</p>
+<p>Et le DSP ?</p>
+<hr />
+<h2 id="chapitre-3-ti-le-vrai-dsp">Chapitre 3 : TI, le vrai DSP</h2>
+<h3 id="a-c54x-interpreter">16–17. A C54x interpreter</h3>
+<p>Dans la puce, il y a un programme gravé à l’usine. La ROM. Personne
+n’a les sources. C’est une partition, sans le compositeur et sans le
+mode d’emploi.</p>
+<p>Je ne pouvais pas la lire. Alors j’ai construit le musicien :
+c54x_exe. Un interpréteur du processeur, qui joue la partition note par
+note. Un simple programme Linux, synchronisé trame par trame avec
+QEMU.</p>
+<p>La ROM vient du dump public de FreeCalypso : version 3606, lue sur un
+téléphone Pirelli. Je ne la redistribue pas : un script va la chercher.
+Je n’en change pas un octet.</p>
+<h3 id="six-months-of-walls">18. Six months of walls</h3>
+<p>Six mois de murs. Ils sont tous à l’écran, je vous en raconte
+deux.</p>
+<p>Juillet. Le DSP ne faisait rien. Rien du tout. L’ouvrier attendait la
+sonnerie de l’usine : l’interruption de trame. Je ne la sonnais pas.
+Donc il ne commençait jamais sa journée.</p>
+<p>Août. Il travaille enfin. Il cherche le burst de synchro, et il me
+rend une réponse. Toujours la même. F8D8. Quel que soit le signal. Une
+calculatrice qui affiche le même nombre quoi que vous tapiez.</p>
+<p>Pendant tout ce temps, le shunt m’a servi de correcteur : lui avait
+la bonne réponse.</p>
+<h3 id="the-dsp-finds-the-cell">19. The DSP finds the cell</h3>
+<p>18 septembre : je souffle encore la réponse.</p>
+<p>20 septembre, 19h09 : la ROM trouve le burst de synchro toute seule.
+Dans le log : TOA 24. Retenez ce nombre, on y revient au chapitre 5.</p>
+<p>21 septembre : les informations système. 22 septembre : le réseau
+accepte le téléphone.</p>
+<h3 id="demo-the-arm-under-gdb">20. Demo: the ARM, under gdb</h3>
+<p>[Vidéo arm.mp4. Dire que le démarrage est accéléré.]</p>
+<p>Ce que l’émulation permet, et qu’un vrai téléphone ne permet pas.
+J’arrête l’ARM avec gdb. J’écris une phrase dans sa mémoire. J’appelle
+sa propre fonction d’affichage. Et je le relance.</p>
+<p>Le téléphone dit bonjour au 40C3. Et il n’a pas perdu le réseau.</p>
+<h3 id="stop-the-dsp.-in-the-middle-of-a-call.">21. Stop the DSP. In the
+middle of a call.</h3>
+<p>Maintenant, plus fort. On va arrêter le DSP. Au milieu d’un
+appel.</p>
+<p>Pas besoin de connaître le GSM pour celle-ci. Écoutez.</p>
+<h3 id="demo-the-dsp-on-off-on">22. Demo: the DSP, on, off, on</h3>
+<p>[Vidéo dsp-onoff.mp4, 1 min 06. SE TAIRE : il y a du son.]</p>
+<p>[Après la vidéo.] La voix s’arrête. Elle revient, là où elle s’était
+arrêtée. Et à la fin, c’est ma voix, qui passe par le vocodeur de la ROM
+de TI.</p>
+<h3 id="the-pause-in-the-logs">23. The pause, in the logs</h3>
+<p>Dans les logs : pause à la trame 6500. Reprise à la trame 6500. Même
+adresse.</p>
+<p>Pendant la pause, le son vaut zéro. Parce que QEMU attend le DSP :
+quand l’ouvrier s’arrête, toute l’usine s’arrête.</p>
+<hr />
+<h2 id="chapitre-4-ti-qui-fait-le-travail">Chapitre 4 : TI, qui fait le
+travail ?</h2>
+<h3 id="original-firmware">24–25. Original firmware</h3>
+<p>Ça marche. Mais qui travaille ? La ROM, ou mon PC qui triche encore
+?</p>
+<p>D’abord, le firmware. C’est celui d’OsmocomBB, non modifié. SMS et
+appels fonctionnent. Le Motorola que vous voyez, c’est juste l’habillage
+de la fenêtre.</p>
+<h3 id="tis-own-firmware">26. TI’s own firmware</h3>
+<p>Et celui-ci n’est pas OsmocomBB. C’est le firmware de TI lui-même,
+avec ses menus, pour un autre Motorola.</p>
+<p>Il démarre, il lit sa carte SIM, il trouve la cellule, il
+s’enregistre. Première réponse du réseau au bout de 12 secondes.</p>
+<p>L’appel avec la voix, c’est la prochaine étape. Pas encore fait.</p>
+<h3 id="demo-the-dsp-dumps-its-own-rom">27. Demo: the DSP dumps its own
+ROM</h3>
+<p>Voilà le test que je préfère. OsmocomBB a un outil qui demande au DSP
+de lire sa propre mémoire, mot par mot. Je le lance, sans le modifier,
+sur le téléphone émulé.</p>
+<p>Et je compare le résultat avec ce qu’a donné un vrai téléphone.</p>
+<p>[Vidéo dsp-dump.mp4, 13 secondes. Tout dire AVANT de lancer.]</p>
+<h3 id="the-dump-diffed">28. The dump, diffed</h3>
+<p>Première fois : un mot de différent. Un seul.</p>
+<p>Ce n’était pas la ROM. C’était moi : un bout de code côté PC, qui
+mettait un bit là où il ne fallait pas.</p>
+<p>Corrigé. 6 917 lignes sur 6 917.</p>
+<p>C’est à ça que sert un dump : il attrape ce que vous avez ajouté.</p>
+<h3 id="the-verdict">29. The verdict</h3>
+<p>Un script, sur un Ubuntu vierge. Verdict : OK. Le téléphone est
+accepté, deux appels établis, la voix descend, la voix remonte.</p>
+<p>Ça dit que la chaîne marche. Ça ne dit pas encore qui fait le
+travail.</p>
+<h3 id="what-the-rom-hands-back">30. What the ROM hands back</h3>
+<p>Alors on lit ce que la ROM écrit elle-même sur le tableau blanc.</p>
+<p>Le burst de synchro : décodé. Les blocs de contrôle : 186 bons, 14
+ratés. Le canal d’appel : 22 sur 22. Et 3 800 blocs de parole.</p>
+<p>Et quand on regarde où est le processeur à ces moments-là : il est
+dans la ROM de TI.</p>
+<h3 id="rom-or-host-step-by-step">31. ROM or host, step by step</h3>
+<p>Le banc note, pour chaque étape, qui l’a faite.</p>
+<p>Quatorze étapes par la ROM. Zéro par le PC. Trois que je n’ai pas
+observées, je vous les montre.</p>
+<h3 id="a51">32–34. A5/1</h3>
+<p>Une surprise. Je cherchais le chiffrement A5/1 dans la ROM. Il n’y
+est pas.</p>
+<p>La ROM donne la clé et le numéro de trame à une porte. Et par cette
+porte, elle reçoit le flux de chiffrement tout fait.</p>
+<p>Le chiffrement est très probablement un bloc matériel, dans le
+silicium. La ROM ne chiffre pas : elle sous-traite.</p>
+<p>[Les deux désassemblages peuvent passer en réserve pour les
+questions.]</p>
+<hr />
+<h2 id="chapitre-5-le-23">Chapitre 5 : le 23</h2>
+<h3 id="section">35–36. 23</h3>
+<p>Chapitre cinq. Encore une preuve tirée de la ROM. Et un FIXME qui a
+seize ans.</p>
+<p>[Slide « 23 ». Silence.]</p>
+<h3 id="the-fixme">37. The FIXME</h3>
+<p>Dans le firmware OsmocomBB, le DSP donne l’instant d’arrivée d’un
+burst, et le firmware lui enlève 23. Avec un commentaire de Harald
+Welte, mai 2010 : « d’où sort ce 23 magique ? »</p>
+<h3 id="the-window">38. The window</h3>
+<p>Le téléphone ne sait pas exactement quand le burst va arriver. Alors
+il ouvre sa fenêtre d’écoute en avance. Pour le burst de synchro, celui
+qu’il cherche quand il ne connaît pas encore le réseau, il prend large :
+23 avant, 23 après.</p>
+<p>Le DSP cherche le burst dans cette fenêtre, et il répond : « je l’ai
+trouvé à telle position ».</p>
+<p>Si le burst est parfaitement à l’heure, il n’est pas à la position
+zéro. Il est à la position 23. Parce que la fenêtre a commencé 23 trop
+tôt. Exprès.</p>
+<p>C’est comme attendre quelqu’un à midi en se postant à la porte à
+11h37. S’il est pile à l’heure, vous le voyez arriver au bout de 23
+minutes.</p>
+<p>Donc le firmware enlève 23 pour retrouver le vrai retard. Le nombre
+magique, c’est la marge.</p>
+<h3 id="the-proof-in-the-rom">39. The proof in the ROM</h3>
+<p>Ça, c’est une belle histoire. Maintenant la preuve. On ouvre la ROM,
+à deux adresses : b21d et b2b1.</p>
+<p>Aux deux endroits, la même instruction : STM. En clair : « range ce
+nombre dans ce tiroir ».</p>
+<p>Le tiroir, c’est AR3. Un des huit registres auxiliaires du C54x. Ils
+servent de pointeurs, et très souvent de compteurs : une taille de
+bloc.</p>
+<p>L’instruction tient en deux mots. Le premier, 7713, c’est l’opcode :
+77 pour STM, 13 pour l’adresse de AR3. C’est pour ça qu’il est identique
+aux deux adresses. Le second mot, c’est le nombre. Et lui, il
+change.</p>
+<p>À b21d : 191. À b2b1 : 151.</p>
+<p>Deux tailles de fenêtre. 151, c’est 3 + 145 + 3 : le burst normal. Et
+191, c’est 23 + 145 + 23 : le burst de synchro.</p>
+<p>Le voilà, le 23. Gravé dans la ROM.</p>
+<p>Et le plus drôle : la même marge est dans OsmocomBB. Dans un autre
+fichier, écrit trois mois avant le FIXME.</p>
+<p>[La slide ne montre pas encore le désassemblage : ajouter les deux
+lignes STM si tu gardes ce passage.]</p>
+<h3 id="ti-wrote-it-down">40. TI wrote it down</h3>
+<p>Et TI l’a écrit noir sur blanc. Sources de 2003 : une marge de 23
+bits pour le burst de synchro. Et la même soustraction, avec un
+commentaire : 23 bits de garde pour la fenêtre de réception.</p>
+<h3 id="what-the-firmware-does-with-it">41. What the firmware does with
+it</h3>
+<p>Après la synchro, le firmware n’a plus besoin de prendre large. Il
+décale son horloge pour se recentrer sur la petite marge, celle de
+3.</p>
+<p>Et il y a un chemin dans le code qui enlève 23 deux fois. Voulu, ou
+pas ? Je pose la question, je n’ai pas la réponse.</p>
+<h3 id="real-phones-agree">42. Real phones agree</h3>
+<p>Dernière vérification : des logs de vrais téléphones, publiés sur la
+liste baseband-devel en 2011 et en 2024. 12 lignes sur 12 collent avec
+une marge de 23.</p>
+<p>Et souvenez-vous du 20 septembre : TOA 24. C’est 23, plus un bit de
+retard. [À vérifier : 24 − 23 = 1 bit = les « qbits 4 » du log.]</p>
+<h3 id="demo-the-proof-cold">43. Demo: the proof, cold</h3>
+<p>[Vidéo toa23.mp4, temps réel. Regarder la fin : code de sortie
+zéro.]</p>
+<p>Une commande, dans un Ubuntu vierge. Elle va chercher la ROM,
+construit un désassembleur de 2011, clone OsmocomBB, lit les deux
+messages de la liste. Et elle vérifie tout.</p>
+<h3 id="check-it-yourself">44. Check it yourself</h3>
+<p>Le script est public. Si j’ai tort, il vous le dira.</p>
+<hr />
+<h2 id="chapitre-6-le-libre">Chapitre 6 : le libre</h2>
+<h3 id="a-free-rom">45–46. A free ROM</h3>
+<p>La ROM de TI marche. Mais elle est propriétaire.</p>
+<p>Alors j’ai fait ce qu’on fait avec un plat dont on n’a pas la recette
+: on goûte, et on recuisine.</p>
+<p>Je n’ai pas copié une ligne de TI. J’ai pris les normes GSM, qui sont
+publiques, et libgsm. Le résultat : une ROM en assembleur C54x, que vous
+pouvez lire, et reconstruire chez vous.</p>
+<p>Celle-là, je l’ai écrite avec une IA, en moins de 48 heures. La ROM
+de TI comme correcteur, le banc comme juge. Mais ces 48 heures
+n’existent que parce qu’il y a eu les dix mois d’avant.</p>
+<h3 id="the-contract">47. The contract</h3>
+<p>Ce que la ROM libre doit respecter, ce n’est pas le code de TI. C’est
+le contrat : quelles portes, quelles tailles, quelle interruption à la
+fin.</p>
+<p>Et regardez la taille pour le burst de synchro : 191 échantillons. Le
+même 191.</p>
+<h3 id="same-bench-other-rom">48. Same bench, other ROM</h3>
+<p>Même banc, autre ROM. 30 tests réussis. 1 échec : la parole EFR
+montante. Je vous le dis avant que vous le trouviez.</p>
+<p>Le vocodeur rend la même chose que libgsm, bit pour bit, sur 5 000
+trames dans chaque sens.</p>
+<h3 id="the-price">49. The price</h3>
+<p>Le prix. Elle est plus lente : sur le burst de synchro, quatre fois
+plus de calcul que TI.</p>
+<p>Et elle entend moins bien dans le bruit. À 3 décibels : 21 blocs
+décodés sur 100. TI en décode 57.</p>
+<p>TI a eu des années et des ingénieurs. La suite, c’est de rattraper
+ça.</p>
+<hr />
+<h2 id="fin">Fin</h2>
+<h3 id="state-of-the-art-now">50. State of the art (now)</h3>
+<p>Où on en est. Avec la ROM et le firmware de TI, non modifiés :
+enregistrement, SMS, appels, chiffrement, voix.</p>
+<p>La ROM libre : 30 sur 31.</p>
+<p>Ce qui reste ouvert, et je préfère le dire moi-même : le téléphone
+complet avec la ROM libre, de l’enregistrement à l’appel. La preuve que
+chaque bloc passe bien par la ROM de TI. Et le GPRS. [À METTRE À JOUR si
+l’appel complet en ROM libre est fait d’ici le 30.]</p>
+<h3 id="next">51. Next</h3>
+<p>La suite, en trois lignes. Une interface graphique, pour voir l’IQ et
+les téléphones. Du GSM sur LoRa, entre deux bancs. Et sept téléphones
+aujourd’hui : j’en veux d’autres.</p>
+<h3 id="who-is-it-for">52. Who is it for</h3>
+<p>Pour qui ? Les chercheurs en sécurité : gdb sur le baseband, sans
+licence radio. Les opérateurs qui tournent sur Osmocom. L’enseignement :
+trente téléphones, un PC par étudiant. Je l’ai fait en cours.</p>
+<p>Et la préservation.</p>
+<h3 id="a-mame-for-mobile-phones">53. A MAME for mobile phones?</h3>
+<p>Quand le matériel disparaît, l’émulation le garde vivant. MAME l’a
+fait pour les bornes d’arcade.</p>
+<p>Un MAME pour les téléphones ? Ce n’est pas un projet. C’est un
+souhait. Si vous avez de vieux téléphones dans un tiroir, venez me
+voir.</p>
+<p>MAME. QEMU. VirtualBox. And proud to present: qosmo, c54x_exe.</p>
+<h3 id="bonus-the-uplink-hello-40c3-by-voice">54. Bonus: the uplink,
+hello 40c3 by voice</h3>
+<p>Un dernier pour la route. Ma voix, codée par le vocodeur de la ROM de
+TI, envoyée vers le réseau, décodée de l’autre côté.</p>
+<p>[Audio. SE TAIRE. La slide avance toute seule à la fin.]</p>
+<h3 id="thank-you">55. Thank you</h3>
+<p>Merci au C3. À l’équipe Osmocom : Harald Welte, Vadim Yanitskiy,
+Sylvain Munaut. À Mychaela Falconia et FreeCalypso, pour le dump. À
+Piotr Krysik pour gr-gsm. Aux auteurs de libgsm. À QEMU. À TI, pour la
+puce. Et à Karsten Nohl, pour la démo.</p>
+<h3 id="questions-do-it-yourself-want-to-create-my-talk">56–58.
+Questions, Do it yourself, Want to create my talk?</h3>
+<p>[Rien à dire. Laisser « Do it yourself » à l’écran pendant les
+questions.]</p>
+<hr />
+<h2 id="points-ouverts">Points ouverts</h2>
+<ol type="1">
+<li><strong>Appel complet en ROM libre.</strong> La slide 46 dit « de
+rien à un appel en 48 heures », la slide 50 dit que le téléphone complet
+en ROM libre reste ouvert. Les deux phrases doivent dire la même chose
+le 30.</li>
+<li><strong>Slide 39.</strong> Le désassemblage STM n’est pas sur la
+slide. L’ajouter, ou raccourcir le passage.</li>
+<li><strong>TOA 24 (slides 19 et 42).</strong> Vérifier que 24 − 23 = 1
+bit correspond bien aux « qbits 4 » du log.</li>
+<li><strong>Slide 13.</strong> Je dis « ce qu’il croit être une clé
+radio » : c’est grgsm_livemon sur un serveur rtl_tcp local. Corrige si
+le montage est différent.</li>
+<li><strong>Pour les questions.</strong> TI écrit 142 dans son en-tête
+là où le schéma dit 145 : avoir la réponse prête. Et l’ARM émulé (ARM946
+dans l’ancien dépôt, ARM7 sur la slide 4).</li>
+</ol>
+<!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<!--/c3-cookies-->
+</body>
+</html>

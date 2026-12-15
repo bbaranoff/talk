@@ -1,0 +1,445 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bases du GSM : Vue d’ensemble &mdash; Software Defined Radio 1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=29a6c3e3"></script>
+      <script src="../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Guide d’installation modulaire EGPRS (Osmocom + SDR)" href="edge.html" />
+    <link rel="prev" title="2G : GSM/GPRS/EDGE" href="index.html" /> 
+<link rel="stylesheet" href="/fonts/fonts.css" />
+<link rel="stylesheet" href="../../_static/c3-rtd.css?v=f0cb94355d" />
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Software Defined Radio
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../en/index.html">English - SDR Blackbook – Field Notes &amp; Hacks</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index-fr.html">Français - SDR Blackbook – Carnet de terrain &amp; hacks</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index-fr.html#navigation-sdr">Navigation SDR</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../sdr/index.html">SDR</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">2G : GSM/GPRS/EDGE</a><ul class="current">
+<li class="toctree-l4 current"><a class="reference internal" href="index.html#navigation-rapide">Navigation rapide</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../3G/index.html">3G : UMTS/HSPA/HSPA+</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../4G/index.html">4G : LTE/LTE+</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../5G/index.html">5G : NSA/SA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../faq-fr.html">Q&amp;A</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../about-fr.html">Qui suis je</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        
+
+
+
+
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs side" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/qosmo/">qosmo <small>— le Calypso dans QEMU</small></a><a href="/me/">qui suis-je <small>— labo, cours, projets</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+</div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Software Defined Radio</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index-fr.html">Français - SDR Blackbook – Carnet de terrain &amp; hacks</a></li>
+          <li class="breadcrumb-item"><a href="index.html">2G : GSM/GPRS/EDGE</a></li>
+      <li class="breadcrumb-item active">Bases du GSM : Vue d’ensemble</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/fr/2G/gsm-basics.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <p><a class="reference internal" href="../../en/2G/gsm-basics.html"><span class="std std-doc">English</span></a></p>
+<section id="bases-du-gsm-vue-d-ensemble">
+<h1>Bases du GSM : Vue d’ensemble<a class="headerlink" href="#bases-du-gsm-vue-d-ensemble" title="Link to this heading"></a></h1>
+<p><strong>GSM</strong> (Global System for Mobile Communications) est le standard cellulaire le plus utilisé au monde, initialement conçu pour la voix et les SMS 2G, puis étendu à la donnée (GPRS/EDGE).</p>
+<hr class="docutils" />
+<section id="qu-est-ce-que-le-gsm">
+<h2>Qu’est-ce que le GSM ?<a class="headerlink" href="#qu-est-ce-que-le-gsm" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Standard <strong>cellulaire numérique</strong> pour voix et données mobiles</p></li>
+<li><p>Lancé en Europe en 1991, adopté mondialement</p></li>
+<li><p>Bandes : 900/1800 MHz (Europe/Asie), 850/1900 MHz (Amériques)</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="concepts-cles">
+<h2>Concepts clés<a class="headerlink" href="#concepts-cles" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Réseau cellulaire</strong> : Divise la couverture en « cellules », chacune desservie par une station de base (BTS)</p></li>
+<li><p><strong>Carte SIM</strong> : Stocke l’identité de l’abonné et les clés secrètes</p></li>
+<li><p><strong>Voix, SMS, données bas débit</strong> : Services de base (l’accès Internet a été ajouté ensuite)</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="architecture-gsm">
+<h2>Architecture GSM<a class="headerlink" href="#architecture-gsm" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>MS (Mobile Station)</strong> : Le téléphone (matériel + SIM)</p></li>
+<li><p><strong>BTS (Base Transceiver Station)</strong> : « Antenne relais » – gère le lien radio avec le téléphone</p></li>
+<li><p><strong>BSC (Base Station Controller)</strong> : Gère plusieurs BTS, handover et ressources radio</p></li>
+<li><p><strong>MSC (Mobile Switching Center)</strong> : Bascule appels/SMS, gère mobilité et authentification</p></li>
+<li><p><strong>HLR/VLR (Home/Visitor Location Register)</strong> : Bases de données abonnés et itinérance</p></li>
+<li><p><strong>AUC</strong> : Centre d’authentification (gère SIM/IMSI/Ki)</p></li>
+<li><p><strong>EIR</strong> : Registre des équipements (bloque les téléphones volés)</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>[MS] ⇄ [BTS] ⇄ [BSC] ⇄ [MSC] ⇄ [HLR/VLR]
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="frequences-et-modulation">
+<h2>Fréquences et modulation<a class="headerlink" href="#frequences-et-modulation" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>TDMA</strong> : Time Division Multiple Access (plusieurs utilisateurs par fréquence, via des intervalles de temps)</p></li>
+<li><p><strong>GMSK</strong> : Gaussian Minimum Shift Keying (modulation radio efficace et robuste)</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="securite-sim">
+<h2>Sécurité &amp; SIM<a class="headerlink" href="#securite-sim" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Chaque SIM possède un <strong>IMSI</strong> unique et une clé secrète <strong>Ki</strong></p></li>
+<li><p><strong>Authentification</strong> : Algorithmes A3/A8, génération d’une clé session (Kc) pour chaque appel</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="interface-radio-gsm-pile-de-protocoles">
+<h2>Interface radio GSM &amp; pile de protocoles<a class="headerlink" href="#interface-radio-gsm-pile-de-protocoles" title="Link to this heading"></a></h2>
+<p>L’« interface radio » GSM définit comment le téléphone communique avec le réseau sur le canal radio : fréquences, slots temporels, couches de protocoles…</p>
+</section>
+<hr class="docutils" />
+<section id="canaux-radio-intervalles-de-temps">
+<h2>Canaux radio &amp; intervalles de temps<a class="headerlink" href="#canaux-radio-intervalles-de-temps" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Bandes de fréquences</strong> : GSM900, 1800, 850, 1900 MHz</p></li>
+<li><p><strong>Canal</strong> = fréquence porteuse (200 kHz) découpée en 8 <strong>timeslots</strong> (TDMA)</p></li>
+<li><p><strong>Un utilisateur</strong> = un timeslot par trame (hors canaux de contrôle/données « packet »)</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="types-de-canaux">
+<h2>Types de canaux<a class="headerlink" href="#types-de-canaux" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Traffic Channels (TCH)</strong> : Transportent voix ou données utilisateur</p></li>
+<li><p><strong>Control Channels (CCH)</strong> :</p>
+<ul>
+<li><p><strong>BCCH</strong> : Broadcast Control (infos réseau, paramètres cellule)</p></li>
+<li><p><strong>CCCH</strong> : Common Control (paging, accès)</p></li>
+<li><p><strong>DCCH</strong> : Dedicated Control (établissement d’appel, authent, signalisation SMS)</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="pile-de-protocoles">
+<h2>Pile de protocoles<a class="headerlink" href="#pile-de-protocoles" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Couche 1 (physique)</strong> : Modulation, transmission RF (GMSK)</p></li>
+<li><p><strong>Couche 2 (liaison)</strong> : LAPDm — correction d’erreurs, tramage</p></li>
+<li><p><strong>Couche 3 (réseau)</strong> : RR/MM/CC — gestion radio, mobilité, contrôle d’appel</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="sequence-dappel-simplifiee">
+<h2>Séquence d’appel (simplifiée)<a class="headerlink" href="#sequence-dappel-simplifiee" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Allumage</strong> → Le téléphone scanne le BCCH, sélectionne la meilleure cellule</p></li>
+<li><p><strong>Enregistrement</strong> → Envoie l’IMSI, le réseau authentifie la SIM</p></li>
+<li><p><strong>Appel/SMS</strong> → Signalisation sur DCCH, voix/données sur TCH</p></li>
+<li><p><strong>Handover</strong> → Si déplacement, le réseau commute BTS/BSC</p></li>
+<li><p><strong>Chiffrement</strong> → Flux chiffré (A5/1 etc.) activé après authentification</p></li>
+</ol>
+</section>
+<hr class="docutils" />
+<section id="donnees-par-paquets">
+<h2>Données par paquets<a class="headerlink" href="#donnees-par-paquets" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>GPRS/EDGE</strong> : Utilise des timeslots additionnels pour la data (canaux « packet »), gérés par SGSN/GGSN dans le cœur</p></li>
+<li><p><strong>Débits</strong> : De ~9,6 kbps (GSM) à 236 kbps (EDGE)</p></li>
+</ul>
+</section>
+<section id="quel-est-le-role-de-ss7-dans-gsm">
+<h2>Quel est le rôle de SS7 dans GSM ?<a class="headerlink" href="#quel-est-le-role-de-ss7-dans-gsm" title="Link to this heading"></a></h2>
+<section id="ss7-signaling-system-no-7-est-le-protocole-de-signalisation-universel-utilise-dans-le-coeur-des-reseaux-telecoms-fixes-et-mobiles">
+<h3>SS7 (Signaling System No. 7) est le <strong>protocole de signalisation universel</strong> utilisé dans le cœur des réseaux télécoms (fixes et mobiles).<a class="headerlink" href="#ss7-signaling-system-no-7-est-le-protocole-de-signalisation-universel-utilise-dans-le-coeur-des-reseaux-telecoms-fixes-et-mobiles" title="Link to this heading"></a></h3>
+<p>Dans le GSM, il joue un <strong>rôle clé dans toutes les opérations de gestion du réseau, de l’abonné, du roaming et des services</strong>.</p>
+</section>
+<hr class="docutils" />
+<section id="principales-fonctions-de-ss7-dans-gsm">
+<h3>Principales fonctions de SS7 dans GSM :<a class="headerlink" href="#principales-fonctions-de-ss7-dans-gsm" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p><strong>Gestion de la mobilité / Roaming</strong></p>
+<ul class="simple">
+<li><p>SS7 permet au réseau de savoir où se trouve chaque abonné, même en itinérance (roaming international).</p></li>
+<li><p>Les messages SS7 servent à mettre à jour les bases HLR/VLR (Home Location Register / Visitor Location Register) à chaque changement de zone.</p></li>
+</ul>
+</li>
+<li><p><strong>Authentification et sécurité</strong></p>
+<ul class="simple">
+<li><p>Utilisé pour véhiculer les messages d’authentification entre les MSC (commutateur mobile), HLR, AUC (Authentication Center).</p></li>
+<li><p>Transfert de clés, challenge/réponse lors de l’attachement d’un mobile.</p></li>
+</ul>
+</li>
+<li><p><strong>Établissement et routage des appels</strong></p>
+<ul class="simple">
+<li><p>Toute la “logique” d’établissement, d’acheminement, de libération des appels (voix, SMS) repose sur la signalisation SS7.</p></li>
+<li><p>Routage intelligent : SS7 sait trouver la destination réelle d’un numéro, même si l’abonné a bougé ou a activé des services (transfert d’appel, portabilité, etc).</p></li>
+</ul>
+</li>
+<li><p><strong>SMS</strong></p>
+<ul class="simple">
+<li><p>Les SMS transitent côté signalisation via le réseau SS7, entre les MSC, SMSC (Short Message Service Center), HLR, etc.</p></li>
+</ul>
+</li>
+<li><p><strong>Services avancés</strong></p>
+<ul class="simple">
+<li><p>Gestion du numéro court, services à valeur ajoutée (ex : renvoi, messagerie vocale, USSD, etc).</p></li>
+</ul>
+</li>
+</ol>
+</section>
+<hr class="docutils" />
+<section id="exemples-de-messages-ss7-dans-gsm">
+<h3>Exemples de messages SS7 dans GSM<a class="headerlink" href="#exemples-de-messages-ss7-dans-gsm" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>MAP</strong> (Mobile Application Part) : localise, authentifie, transfère l’état de l’abonné.</p></li>
+<li><p><strong>ISUP</strong> (ISDN User Part) : gère l’établissement d’appels voix.</p></li>
+<li><p><strong>SCCP</strong> (Signalling Connection Control Part) : routage avancé des messages.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="pourquoi-ss7-est-critique-dans-gsm">
+<h2>Pourquoi SS7 est critique dans GSM ?<a class="headerlink" href="#pourquoi-ss7-est-critique-dans-gsm" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>C’est le “langage” entre tous les grands équipements cœur de réseau</strong> (MSC, HLR, VLR, SMSC, AUC, EIR…).</p></li>
+<li><p>Sans SS7, pas d’itinérance, pas de gestion d’abonnés, pas de routage automatique.</p></li>
+<li><p>Il rend possible la mobilité mondiale et la gestion dynamique de millions d’abonnés à l’échelle opérateur.</p></li>
+</ul>
+<hr class="docutils" />
+<section id="a-retenir">
+<h3>À retenir<a class="headerlink" href="#a-retenir" title="Link to this heading"></a></h3>
+<blockquote>
+<div><p><strong>SS7 dans GSM</strong> = le “système nerveux” qui coordonne toutes les opérations invisibles du réseau mobile, du simple appel au roaming international, en passant par la sécurité et les SMS.</p>
+</div></blockquote>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="2G : GSM/GPRS/EDGE" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="edge.html" class="btn btn-neutral float-right" title="Guide d’installation modulaire EGPRS (Osmocom + SDR)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Bastien Baranoff.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+<!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<!--/c3-cookies-->
+</body>
+</html>

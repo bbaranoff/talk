@@ -1,12 +1,13 @@
 #!/bin/bash
-# tools/deploy.sh - the deck on https://c54x.org (Apache on 159.173.149.243, behind Cloudflare).
+# tools/deploy.sh - the deck on https://c54x.org/talk/ (the home page of the site is /about;
+# Apache on 159.173.149.243, behind Cloudflare).
 # Cloudflare keeps a video 4 hours (max-age=14400): a re-recorded take would not show. So the talk.html
 # sent there names each video and image with ?v=<its md5>: a new take is a new URL. It also gets the
 # site's cookie banner (tools/site-cookies.html), which the talk does not carry. The local
 # talk.html is left as Quarto wrote it. Run as the user whose ssh key the server knows (nirvana).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-H=ubuntu@159.173.149.243; D=/var/www/c54x.org
+H=ubuntu@159.173.149.243; D=/var/www/c54x.org/talk; W=https://c54x.org/talk
 mapfile -t M < <(grep -o 'demos/[A-Za-z0-9/_.-]*\.\(mp4\|png\)' talk.html | sort -u)
 t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT
 cp talk.html "$t/talk.html"
@@ -31,16 +32,16 @@ s = open(p, encoding="utf-8").read(); i = s.rindex("</body>")
 open(p, "w", encoding="utf-8").write(s[:i] + b + s[i:])
 PY
 rsync -a --checksum --relative talk_files fonts screens/ "${M[@]}" "$H:$D/"
-rsync -a --checksum "$t/talk.html" "$H:$D/talk.html"
+rsync -a --checksum "$t/talk.html" "$H:$D/index.html"
 # checked through Cloudflare, as a viewer gets them
 for f in "${M[@]}"; do
     v="$(md5sum < "$f" | cut -c1-10)"
-    [ "$(curl -s "https://c54x.org/$f?v=$v" | md5sum | cut -c1-10)" = "$v" ] || { echo "deploy : $f differe en ligne" >&2; exit 1; }
+    [ "$(curl -s "$W/$f?v=$v" | md5sum | cut -c1-10)" = "$v" ] || { echo "deploy : $f differe en ligne" >&2; exit 1; }
 done
-page="$(curl -s https://c54x.org/)"; [[ "$page" == *"?v="* ]] || { echo "deploy : la page en ligne n'a pas les ?v=" >&2; exit 1; }
+page="$(curl -s "$W/")"; [[ "$page" == *"?v="* ]] || { echo "deploy : la page en ligne n'a pas les ?v=" >&2; exit 1; }
 [[ "$page" == *'id="c3-cookies"'* ]] || { echo "deploy : la page en ligne n'a pas la banniere de cookies" >&2; exit 1; }
 for f in "${L[@]}"; do case "$f" in *.css)
     v="$(md5sum < "$f" | cut -c1-10)"
-    [ "$(curl -s "https://c54x.org/$f?v=$v" | md5sum | cut -c1-10)" = "$v" ] || { echo "deploy : $f differe en ligne" >&2; exit 1; } ;; esac
+    [ "$(curl -s "$W/$f?v=$v" | md5sum | cut -c1-10)" = "$v" ] || { echo "deploy : $f differe en ligne" >&2; exit 1; } ;; esac
 done
-echo "c54x.org : talk.html et ${#M[@]} medias a jour (verifies a travers Cloudflare)"
+echo "c54x.org/talk : talk.html et ${#M[@]} medias a jour (verifies a travers Cloudflare)"

@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Redirection LTE / 5G-NSA → 2G | Bastien Baranoff</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Redirection LTE / 5G-NSA → 2G" />
+<meta name="author" content="Bastien Baranoff" />
+<meta property="og:locale" content="fr" />
+<meta name="description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<meta property="og:description" content="Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa." />
+<link rel="canonical" href="telco.html" />
+<meta property="og:url" content="https://bbaranoff.github.io/projects/telco.html" />
+<meta property="og:site_name" content="Bastien Baranoff" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Redirection LTE / 5G-NSA → 2G" />
+<meta name="twitter:site" content="@bastienbaranoff" />
+<meta name="twitter:creator" content="@bastienbaranoff" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Bastien Baranoff"},"description":"Labo public de cybersécurité en radio logicielle : cours, projets et outils, du GSM au baseband émulé, de la cryptanalyse à la LoRa.","headline":"Redirection LTE / 5G-NSA → 2G","url":"https://bbaranoff.github.io/projects/telco.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <meta name="theme-color" content="#001300">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/css/site.css?v=1796636920">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="../assets/css/c3-me.css?v=dbb1a89bdf">
+  <script>window.site = { baseurl: "/me", analyticsId: null };</script>
+  <script defer src="../assets/js/site.js?v=1796636920"></script>
+  <script defer src="../assets/js/consent.js?v=1796636920"></script>
+</head>
+<body>
+  <a class="skip-link" href="telco.html#content">Aller au contenu</a>
+
+  <header class="topbar">
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="topbar-title" href="../index.html">Bastien Baranoff</a>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="../index.html">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M5 20h3l2-9 3 13 3-18 3 16 2-7 2 5h4"/></svg>
+      <span class="brand-text"><strong>Bastien Baranoff</strong><small>SDR &amp; cybersécurité</small></span>
+    </a>
+    <form class="search" action="../search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher dans le site" autocomplete="off">
+    </form>
+    <nav class="nav" aria-label="Navigation principale"><ul class="nav-list">
+  <li><a href="../index.html">Accueil</a></li><li><a href="../whoami.html">À propos</a></li></ul><a class="nav-caption" href="../cours/index.html">Cours</a>
+  <ul class="nav-list"><li class="nav-group">
+          <a href="../cours/methodes/index.html">Méthodes</a>
+          <ul class="nav-list"><li><a href="../cours/methodes/1-Agile.html">Methodes Agiles</a></li><li><a href="../cours/methodes/2-Agile-TP.html">TP Agile</a></li><li><a href="../cours/methodes/3-UML.html">Introduction à l’UML</a></li><li><a href="../cours/methodes/4-UML-TP.html">UML Travaux Pratiques</a></li><li><a href="../cours/methodes/5-Git.html">Introduction à GIT</a></li><li><a href="../cours/methodes/6-Git-TP.html">Git Travaux Pratiques</a></li></ul>
+        </li><li class="nav-group">
+          <a href="../cours/telco/index.html">Télécom &amp; SDR</a>
+          <ul class="nav-list"><li><a href="../cours/telco/1-Lab-GSM-multiPLMN.html">Lab GSM multi-opérateur — osmo_egprs</a></li><li><a href="../cours/telco/2-QEMU-Calypso.html">Émulation du baseband Calypso — qemu-calypso</a></li><li><a href="../cours/telco/3-GSM-etape-par-etape.html">Cours GSM — l’attachement d’un mobile, étape par étape</a></li><li><a href="../cours/telco/4-A5-1-cracking.html">Casser A5/1 — de la capture au Kc, à la main</a></li></ul>
+        </li></ul><a class="nav-caption" href="index.html">Projets</a>
+  <ul class="nav-list"><li><a href="0-abstract_radio.html">Abstract — Attaques sur les protocoles radio</a></li><li><a href="cryptanalyse.html">Cryptanalyse — TEA1 &amp; DST80</a></li><li><a href="qemu-calypso.html">QEMU-Calypso</a></li><li><a href="radio_stuff.html">LoRa — Traqueur GPS via LoRaWAN</a></li><li><a href="telco.html" aria-current="page">Redirection LTE / 5G-NSA → 2G</a></li></ul><a class="nav-caption" href="../exemples/index.html">Exemples</a>
+  <ul class="nav-list"></ul><a class="nav-caption" href="../archives/index.html">Archives</a>
+  <ul class="nav-list"><li><a href="../archives/To_Do.html">To Do : Build the portfolio</a></li></ul></nav>
+    
+
+
+
+
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs side" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/cours/">cours SDR <small>— le SDR Blackbook</small></a><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/qosmo/">qosmo <small>— le Calypso dans QEMU</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+<a class="sidebar-link" href="https://github.com/bbaranoff" rel="noopener">github.com/bbaranoff</a>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <div class="page">
+    <main class="content" id="content"><div class="page-meta">
+        <nav class="breadcrumbs" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil</a><a href="index.html">Projets</a><span aria-current="page">Redirection LTE / 5G-NSA → 2G</span>
+        </nav><a class="edit-link" href="https://github.com/bbaranoff/bbaranoff.github.io/edit/main/projects/telco.md" rel="noopener">Modifier sur GitHub</a></div><article class="prose"><h1 id="redirection-lte--5g-nsa--2g">Redirection LTE / 5G-NSA → 2G</h1>
+
+<blockquote>
+  <p>Forcer un téléphone d’un réseau <strong>4G / 5G-NSA</strong> à <strong>redescendre en 2G</strong>, où il
+n’authentifie plus le réseau — rouvrant la porte à l’<strong>IMSI catcher</strong> et au
+cassage <strong>A5/1</strong>. <strong>Travail cité en recherche académique</strong> (Gdańsk, 2021).</p>
+</blockquote>
+
+<div class="callout callout-danger">
+  <p class="callout-title">Danger</p>
+  <div class="callout-body">
+<p><strong>Cadre légal.</strong> Émettre sur les bandes cellulaires et manipuler le trafic d’un
+abonné sont strictement encadrés. Ce projet est <strong>pédagogique</strong> et réservé à la
+<strong>recherche / au pentest autorisé / à la démonstration légale</strong> (cage de Faraday,
+SIM de test). Toute interception non autorisée est illégale.</p>
+
+</div>
+</div>
+
+
+<p><a href="assets/redir_huang1.png"><img src="assets/redir_huang1.png" alt="Attaque 4G active" /></a>
+<a href="assets/redir_huang2.png"><img src="assets/redir_huang2.png" alt="Attaque 4G active" /></a></p>
+
+<h2 id="le-principe">Le principe</h2>
+
+<p>En 2G, un téléphone s’accroche à la cellule la plus forte <strong>sans authentifier le
+réseau</strong> — d’où l’IMSI catcher. En <strong>4G/5G</strong>, ce n’est plus possible : l’eNodeB doit
+s’<strong>authentifier mutuellement</strong> avec l’UE. La faille est donc <strong>en amont de
+l’authentification</strong> : les messages <strong>RRC / NAS</strong> initiaux ne sont <strong>pas protégés
+en intégrité</strong>. On s’en sert pour <strong>downgrader</strong> l’UE vers la 2G.</p>
+
+<p>Deux leviers, complémentaires :</p>
+
+<ul>
+  <li><strong>TAU Reject</strong> — avant de s’authentifier, l’UE envoie un <em>Tracking Area Update
+Request</em>. Un faux eNodeB répond un <strong>TAU Reject</strong> (« pas de 4G ici ») et pousse
+l’UE à chercher de la 2G.</li>
+  <li><strong>RRCConnectionRelease + <code class="language-plaintext highlighter-rouge">redirectedCarrierInfo</code></strong> — on relâche la connexion RRC
+en désignant explicitement une <strong>cellule GERAN</strong> (ARFCN 2G) vers laquelle
+rediriger l’UE.</li>
+</ul>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant UE as Téléphone (UE)
+    participant EVIL as Faux eNodeB (4G)
+    participant BTS as Fausse BTS (2G)
+    UE-&gt;&gt;EVIL: TAU Request (avant auth)
+    EVIL--&gt;&gt;UE: TAU Reject / RRCRelease + redirectedCarrierInfo(GERAN)
+    Note over UE: « plus de 4G ici » → cherche la 2G
+    UE-&gt;&gt;BTS: attachement 2G (sans auth réseau)
+    Note over BTS: IMSI catcher · interception · A5/1
+</div></div>
+
+
+<h2 id="implémentation--patch-openlte">Implémentation — patch OpenLTE</h2>
+
+<p>Le PoC d’origine est un <strong>patch sur OpenLTE</strong> (<code class="language-plaintext highlighter-rouge">openlte_v00-20-05</code>) qui apprend au
+faux eNodeB à gérer le TAU et à injecter le <code class="language-plaintext highlighter-rouge">redirectedCarrierInfo</code> :</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">liblte_rrc.cc</code></strong> — ajoute le <code class="language-plaintext highlighter-rouge">redirectedCarrierInfo</code> (GERAN, ARFCN 514,
+DCS1800) dans le RRC Connection Release ;</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">LTE_fdd_enb_mme.cc</code></strong> — ajoute <code class="language-plaintext highlighter-rouge">send_tracking_area_update_reject()</code> avec
+<code class="language-plaintext highlighter-rouge">emm_cause = UE_IDENTITY_CANNOT_BE_DERIVED_BY_THE_NETWORK</code> ;</li>
+  <li><strong>radio</strong> — support <strong>BladeRF</strong> (<code class="language-plaintext highlighter-rouge">BLADERF_TX_X1</code>) et <strong>SoapySDR</strong> (<code class="language-plaintext highlighter-rouge">type ==
+"soapy"</code>).</li>
+</ul>
+
+<p>Le cœur de la redirection — injecter la cible GERAN dans le message RRC :</p>
+
+<div class="language-diff highlighter-rouge"><div class="highlight"><pre class="highlight"><code> // Release cause
+ liblte_value_2_bits(con_release-&gt;release_cause, &amp;msg_ptr, 2);
+<span class="gi">+// redirectedCarrierInfo → GERAN (choice)
++liblte_value_2_bits(1,   &amp;msg_ptr, 4);
++// ARFCN de la cellule 2G cible
++liblte_value_2_bits(514, &amp;msg_ptr, 10);
++// bande DCS1800
++liblte_value_2_bits(0,   &amp;msg_ptr, 1);
+</span></code></pre></div></div>
+
+<iframe width="560" height="315" src="assets/redir.mp4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+
+<p><em>…et ça marche.</em></p>
+
+<p><strong>🎥 PoC — redirection</strong></p>
+
+<iframe data-consent-src="https://www.youtube-nocookie.com/embed/o_UBszip8LA" title="PoC" width="560" height="315" style="width:min(560px,100%);aspect-ratio:16/9;height:auto;border:0;border-radius:10px;margin:.4rem 0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" loading="lazy"></iframe>
+
+<iframe data-consent-src="https://www.youtube-nocookie.com/embed/VJNy2I-ZTfs" title="PoC" width="560" height="315" style="width:min(560px,100%);aspect-ratio:16/9;height:auto;border:0;border-radius:10px;margin:.4rem 0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" loading="lazy"></iframe>
+
+<iframe data-consent-src="https://www.youtube-nocookie.com/embed/3cZM96enpFw" title="PoC" width="560" height="315" style="width:min(560px,100%);aspect-ratio:16/9;height:auto;border:0;border-radius:10px;margin:.4rem 0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" loading="lazy"></iframe>
+
+<iframe data-consent-src="https://www.youtube-nocookie.com/embed/Zn2KkymDGe0" title="PoC" width="560" height="315" style="width:min(560px,100%);aspect-ratio:16/9;height:auto;border:0;border-radius:10px;margin:.4rem 0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" loading="lazy"></iframe>
+
+<p><a href="assets/diagram1_2G_act2.png"><img src="assets/diagram1_2G_act2.png" alt="diagramme 2G" /></a>
+<a href="assets/diagram1_2G_act3.png"><img src="assets/diagram1_2G_act3.png" alt="diagramme 2G" /></a></p>
+
+<h2 id="versions-modernes-conteneurisées">Versions modernes (conteneurisées)</h2>
+
+<p>Le PoC OpenLTE historique (<a href="https://github.com/bbaranoff/LTE-Redirection_Attack"><code class="language-plaintext highlighter-rouge">LTE-Redirection_Attack</code></a>)
+a été refait sur <strong>srsRAN_4G patché + Osmocom</strong>, prêt à l’emploi :</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Dépôt</th>
+      <th>Cible</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://github.com/bbaranoff/NSA_LTE_redirect_to_EDGE">NSA_LTE_redirect_to_EDGE</a></td>
+      <td>environnement SDR <strong>complet</strong> LTE(4G) → EDGE(2G), conteneurisé</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/bbaranoff/redirect0r">redirect0r</a></td>
+      <td>redirection LTE/5G-NSA → EDGE/GSM en <code class="language-plaintext highlighter-rouge">docker compose</code></td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/bbaranoff/redir5Gted2Gsm">redir5Gted2Gsm</a></td>
+      <td>5G-NSA → GSM (base srsRAN)</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/bbaranoff/srslte_to_gsm">srslte_to_gsm</a></td>
+      <td>downgrade d’un LTE srsLTE vers GSM</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/bbaranoff/openLTE2GSM">openLTE2GSM</a></td>
+      <td>workflow d’installation LTE → GSM</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="cité-en-recherche-académique">Cité en recherche académique</h2>
+
+<p>M. Gronau <em>et al.</em>, <em>« Evaluation of 4G-LTE security and realization of a test
+stand for redirection attack »</em>, <strong>Gdańsk University of Technology</strong> (2021) — le
+travail utilise l’image Docker publiée et cite le GitHub en référence <strong>[29]</strong>.
+Voir aussi la <a href="0-abstract_radio.html">vue d’ensemble des attaques radio</a> et le cours
+<a href="../cours/telco/3-GSM-etape-par-etape.html">GSM étape par étape</a>.</p>
+
+<object data="assets/redir.pdf" type="application/pdf" width="100%" height="600px">
+  <p>PDF : <a href="assets/redir.pdf">Télécharger redir.pdf</a></p>
+</object>
+
+<h1 id="impersonnate--relayer-lauthentification-2g">Impersonnate — relayer l’authentification 2G</h1>
+
+<blockquote>
+  <p>Se faire passer pour un abonné <strong>sans jamais extraire son Ki</strong> : un <strong>relais
+MITM</strong> entre le vrai réseau et le vrai téléphone, qui transfère le défi
+d’authentification et le <strong>Kc</strong>.
+Projet : <a href="https://github.com/bbaranoff/HeArTbReAkEr">HeArTbReAkEr</a>.</p>
+</blockquote>
+
+<p><strong>🎥 PoC — impersonation (Kc connu)</strong></p>
+
+<iframe data-consent-src="https://www.youtube-nocookie.com/embed/LPRLLKoSKKY" title="PoC" width="560" height="315" style="width:min(560px,100%);aspect-ratio:16/9;height:auto;border:0;border-radius:10px;margin:.4rem 0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" loading="lazy"></iframe>
+
+<div class="callout callout-danger">
+  <p class="callout-title">Danger</p>
+  <div class="callout-body">
+<p><strong>Cadre légal.</strong> Relayer l’authentification d’un abonné revient à usurper son
+identité réseau : à réserver à la <strong>recherche / au pentest autorisé / à la
+démonstration légale</strong> (SIM et abonné de test, cage de Faraday).</p>
+
+</div>
+</div>
+
+
+<iframe width="560" height="315" src="assets/Impersonnate.mp4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+
+<p><a href="assets/test3.png"><img src="assets/test3.png" alt="Impersonnate" /></a></p>
+
+<h2 id="le-principe-1">Le principe</h2>
+
+<p>En 2G, la BTS <strong>n’authentifie pas</strong> la MS — mais la MS, elle, s’authentifie auprès
+du réseau : <code class="language-plaintext highlighter-rouge">SRes = f(Ki, RAND)</code> et <code class="language-plaintext highlighter-rouge">Kc = f(Ki, RAND, key_seq)</code>. Le <strong>Ki</strong> vit dans
+la SIM et <strong>ne s’extrait pas</strong> (puce sécurisée). On ne le casse donc pas — on
+<strong>relaie</strong> le défi d’authentification à travers un homme du milieu.</p>
+
+<div class="mermaid-wrap"><div class="mermaid">sequenceDiagram
+    participant GB as Vraie BTS (réseau)
+    participant EM as Evil-MS
+    participant EB as Evil-BTS
+    participant GM as Vrai téléphone (victime)
+    GB-&gt;&gt;EM: RAND, key_seq
+    EM-&gt;&gt;EB: RAND, key_seq (socket)
+    EB-&gt;&gt;GM: RAND, key_seq
+    GM-&gt;&gt;EB: SRes = f(Ki, RAND)
+    EB-&gt;&gt;EM: SRes
+    EM-&gt;&gt;GB: SRes  ✓ authentifié
+    Note over GM,EM: Kc transféré victime → Evil-MS
+</div></div>
+
+
+<p>L’attaquant est <strong>authentifié comme la victime</strong> auprès du vrai réseau, <strong>sans
+connaître le Ki</strong> : le calcul reste fait par la vraie SIM, on ne fait que
+transporter défi et réponse.</p>
+
+<h2 id="le-montage--evil-bts--evil-ms">Le montage — Evil-BTS + Evil-MS</h2>
+
+<p>Deux conteneurs reliés par <strong>socket</strong> : l’<strong>Evil-BTS</strong> (OpenBSC patché) et
+l’<strong>Evil-MS</strong> (osmocom-bb sur <strong>Motorola C1xx</strong>), aux adresses fixes
+<code class="language-plaintext highlighter-rouge">172.17.0.3</code> / <code class="language-plaintext highlighter-rouge">172.17.0.2</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># sur l'hôte : conflit connu avec brltty</span>
+<span class="nb">sudo </span>apt remove brltty
+
+<span class="c"># 1) MS (172.17.0.2) — à lancer EN PREMIER</span>
+<span class="nb">sudo </span>docker run <span class="nt">-it</span> <span class="nt">--privileged</span> <span class="nt">--cap-add</span> ALL <span class="nt">-v</span> /dev/bus/usb:/dev/bus/usb bastienbaranoff/ms-final:hell_yeah
+
+<span class="c"># 2) BTS (172.17.0.3)</span>
+<span class="nb">sudo </span>docker run <span class="nt">-it</span> <span class="nt">--privileged</span> <span class="nt">--cap-add</span> ALL <span class="nt">-v</span> /dev/bus/usb:/dev/bus/usb bastienbaranoff/bts-final:hell_yeah
+</code></pre></div></div>
+
+<p>Dans le conteneur <strong>BTS</strong> : <code class="language-plaintext highlighter-rouge">service pcscd start</code> puis <code class="language-plaintext highlighter-rouge">./evil-bts.sh</code>.
+Dans le conteneur <strong>MS</strong> : <code class="language-plaintext highlighter-rouge">bash trx.sh</code>, puis <code class="language-plaintext highlighter-rouge">./evil-ms.sh</code> — en réglant l’IMSI
+dans OpenBSC (telnet) et dans <code class="language-plaintext highlighter-rouge">~/.osmocom/bb/mobile.cfg</code>.</p>
+
+<div class="callout callout-note">
+  <p class="callout-title">Note</p>
+  <div class="callout-body">
+<p><strong>Matériel</strong> : un <strong>Motorola C1xx</strong> (baseband Calypso, pour l’Evil-MS via
+osmocom-bb) et une <strong>SIM</strong> de test. Voir aussi l’<a href="../cours/telco/2-QEMU-Calypso.html">émulation du baseband Calypso</a> pour faire tourner ce firmware sans
+matériel.</p>
+
+</div>
+</div>
+
+
+<p>→ Démo : <a href="https://www.youtube.com/watch?v=gHKmmVZAaFo">PoC (FR)</a> ·
+<a href="https://www.youtube.com/watch?v=rSGA4oFsFrQ">PoC (EN)</a> · dépôt
+<a href="https://github.com/bbaranoff/HeArTbReAkEr">HeArTbReAkEr</a>.</p>
+
+      </article><nav class="pager" aria-label="Pages voisines"><a class="pager-prev" href="radio_stuff.html" rel="prev"><small>Précédent</small>LoRa — Traqueur GPS via LoRaWAN</a></nav></main>
+
+    <footer class="footer">
+      <p>© 2024–2026 Bastien Baranoff · <a href="../privacy.html">Confidentialité</a> · <button type="button" class="footer-button" data-consent-open>Gestion des cookies</button> · <a href="https://github.com/bbaranoff/bbaranoff.github.io" rel="noopener">Source</a> · rév. <a href="https://github.com/bbaranoff/bbaranoff.github.io/commit/53799e72402aee6145afe694f633b72c8672f3f9" rel="noopener">53799e7</a></p>
+    </footer>
+  </div><section class="consent" id="consent" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+  <h2 class="consent-title" id="consent-title">Vos choix en matière de cookies</h2>
+  <p id="consent-text">Ce site fonctionne sans cookie. Avec votre accord, des services tiers peuvent en déposer pour mesurer l'audience et lire les vidéos intégrées. Vous pouvez changer d'avis à tout moment via «&nbsp;Gestion des cookies&nbsp;» en bas de page.</p>
+
+  <form class="consent-options" id="consent-options" hidden>
+    <label class="consent-option">
+      <input type="checkbox" checked disabled>
+      <span><strong>Fonctionnement du site</strong> — mémorisation de vos choix (stockage local, aucun traceur). Toujours actif.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="analytics">
+      <span><strong>Mesure d'audience</strong> — Google Analytics (Google Ireland Ltd) : pages vues et provenance, cookies <code>_ga</code> conservés 13 mois.</span>
+    </label><label class="consent-option">
+      <input type="checkbox" name="video">
+      <span><strong>Vidéos</strong> — lecteur YouTube (Google Ireland Ltd) intégré aux cours et projets ; il peut déposer ses propres cookies.</span>
+    </label>
+  </form>
+
+  <div class="consent-actions">
+    <button type="button" class="btn" data-consent-action="refuse">Tout refuser</button>
+    <button type="button" class="btn" data-consent-action="accept">Tout accepter</button>
+    <button type="button" class="btn" data-consent-action="save" hidden>Enregistrer mes choix</button>
+  </div>
+  <p class="consent-more">
+    <button type="button" class="consent-link" data-consent-action="customize">Personnaliser</button>
+    <a href="../privacy.html#cookies-et-traceurs">Politique de confidentialité</a>
+  </p>
+</section>
+<script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "default" });
+  </script><!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
+#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
+#c3-auth a.up { background: #F28931; color: #001300; }
+@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
+@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
+  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
+  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
+    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
+    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
+      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
+    document.body.appendChild(n);
+  }
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<style>#c3-cookies { top: 24px; bottom: auto; }</style>
+<!--/c3-cookies-->
+</body>
+</html>
