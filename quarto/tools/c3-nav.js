@@ -7,6 +7,25 @@
   if (document.getElementById('c3-nav')) return;
   // in the split pane (a page of the site inside another): its own band, to browse there too, but no split in it
   var CADRE = window.self !== window.top;
+  // ── THE COLOUR THEMES: the c3 theme by default; the others are a colour filter on the whole page (the pages have
+  // their colours written in, from many sources), undone on pictures, videos, canvases and the split's windows
+  // (each applies the theme itself). Kept in localStorage c3-theme, followed by every tab and window.
+  var THEMES = [['c3', 'c3 (défaut)', '', ''],
+    ['ambre', 'ambre', 'hue-rotate(-62deg) saturate(1.2)', 'saturate(.833) hue-rotate(62deg)'],
+    ['bleu', 'bleu', 'hue-rotate(105deg)', 'hue-rotate(-105deg)'],
+    ['violet', 'violet', 'hue-rotate(165deg)', 'hue-rotate(-165deg)'],
+    ['rouge', 'rouge', 'hue-rotate(-110deg)', 'hue-rotate(110deg)'],
+    ['clair', 'clair', 'invert(1) hue-rotate(180deg)', 'invert(1) hue-rotate(180deg)'],
+    ['gris', 'gris', 'grayscale(1)', '']];
+  function themeIci() { try { return localStorage.getItem('c3-theme') || 'c3'; } catch (e) { return 'c3'; } }
+  function themeMettre() {
+    var t = THEMES.filter(function (x) { return x[0] === themeIci(); })[0] || THEMES[0], st = document.getElementById('c3-theme');
+    if (!st) { st = document.createElement('style'); st.id = 'c3-theme'; (document.head || document.documentElement).appendChild(st); }
+    st.textContent = t[2] ? 'html{filter:' + t[2] + '}' + (t[3] ? 'img,video,picture,canvas,svg image,iframe,.fl{filter:' + t[3] + '}' : 'iframe{filter:none}') : '';
+    document.querySelectorAll('#c3-nav .theme li a').forEach(function (a) { var o = a.dataset.t === t[0]; a.classList.toggle('ici', o); a.setAttribute('aria-current', o ? 'true' : 'false'); });
+  }
+  themeMettre();
+  addEventListener('storage', function (e) { if (e.key === 'c3-theme') themeMettre(); });
   // a window of the split: the band always spread out (never folded behind « menu »), compact so it fits
   var CADRE_ETROIT = false;
   // over the slides (/talk): no band, only the flag of the translation, small, at the top right
@@ -77,6 +96,8 @@
     '#c3-nav .auth a{padding:7px 11px;border:2px solid #F28931!important;color:#F28931!important;white-space:nowrap}' +
     '#c3-nav .auth a.up{background:#F28931;color:#001300!important}' +
     '#c3-nav .auth a:hover{background:#FAB93E;border-color:#FAB93E!important;color:#001300!important}' +
+    '#c3-nav .theme .pal{font-size:17px;line-height:1}#c3-nav .theme>ul{min-width:170px}' +
+    (CADRE ? '#c3-nav .theme .tt{display:none}' : '') +
     '#c3-nav .bsplit{padding:7px 12px;border:2px solid #15ada3;background:#15ada3;color:#001300;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}' +
     '#c3-nav .bsplit:hover{background:#FAB93E;border-color:#FAB93E}' +
     '#c3-nav .bsplit[aria-pressed=true]{background:#001300;color:#15ada3}' +
@@ -193,6 +214,19 @@
       return;
     }
     auth.appendChild(a); });
+  // the colours: a drop-down of themes, next to the flag
+  var tm = el('div', 'm lang theme'), tb = el('button'), tul = el('ul');
+  tb.type = 'button'; tb.setAttribute('aria-expanded', 'false'); tb.setAttribute('aria-haspopup', 'true'); tb.title = 'les couleurs du site';
+  tb.setAttribute('aria-label', 'thème de couleurs'); tb.appendChild(el('span', 'pal', '◐')); tb.appendChild(el('span', 'tt', 'thème'));
+  THEMES.forEach(function (T) {
+    var li = el('li'), a = el('a', '', T[1]); a.href = '#'; a.dataset.t = T[0]; a.setAttribute('role', 'button');
+    a.addEventListener('click', function (e) { e.preventDefault(); try { localStorage.setItem('c3-theme', T[0]); } catch (er) {} themeMettre(); ouvrir(null, false); });
+    li.appendChild(a); tul.appendChild(li);
+  });
+  tm.appendChild(tb); tm.appendChild(tul); menus.push(tm);
+  tb.addEventListener('click', function (e) { e.stopPropagation(); ouvrir(tm, !tm.classList.contains('open')); });
+  tm.addEventListener('mouseenter', function () { if (!etroit()) ouvrir(tm, true); });
+  tm.addEventListener('mouseleave', function () { if (!etroit()) ouvrir(tm, false); });
   // the flag: the language being read, and the others in a drop-down
   var lm = el('div', 'm lang'), lb = el('button'), lul = el('ul'), cur = LANGS.filter(function (L) { return L[0] === langIci; })[0] || LANGS[1];
   lb.type = 'button'; lb.setAttribute('aria-expanded', 'false'); lb.setAttribute('aria-haspopup', 'true'); lb.title = 'traduire la page / translate this page';
@@ -210,6 +244,7 @@
   lm.addEventListener('mouseenter', function () { if (!etroit()) ouvrir(lm, true); });
   lm.addEventListener('mouseleave', function () { if (!etroit()) ouvrir(lm, false); });
   bar.appendChild(auth);
+  if (!MINI) bar.appendChild(tm);
   bar.appendChild(lm);
 
   function etroit() { return !CADRE && (window.matchMedia && matchMedia('(max-width:1000px)').matches); }
@@ -321,5 +356,6 @@
     if (!splitOuvert() && document.getElementById('c3-split')) location.reload(); else splitMettre(); });
   var old = document.getElementById('c3-auth'); if (old) old.remove();   // the two buttons the cookie banner used to add
   document.body.insertBefore(nav, document.body.firstChild);
+  themeMettre();
   splitMettre();
 })();
