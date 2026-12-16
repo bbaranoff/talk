@@ -101,7 +101,7 @@
     '#c3-nav .bsplit{padding:7px 12px;border:2px solid #15ada3;background:#15ada3;color:#001300;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}' +
     '#c3-nav .bsplit:hover{background:#FAB93E;border-color:#FAB93E}' +
     '#c3-nav .bsplit[aria-pressed=true]{background:#001300;color:#15ada3}' +
-    '@media(max-width:900px){#c3-nav .bsplit{display:none}}' +
+    (CADRE ? '' : '@media(max-width:900px){#c3-nav .splitm{display:none}}') +
     '#c3-nav .split{position:relative;display:flex;align-items:stretch;align-self:center}' +
     '#c3-nav .split>a{order:0;border-right:0!important}' +
     '#c3-nav .split>button.car{order:1;display:flex;align-items:center;padding:0 9px;background:#F28931;border:2px solid #F28931;border-left:2px solid #001300;cursor:pointer}' +
@@ -177,13 +177,22 @@
   bar.appendChild(el('span', 'sp'));
   // sign in / sign up: one link to the door (/web/_auth/: Google, GitHub, e-mail). Signed in (marker cookie c54x_in, no secret): the console and sign out.
   var auth = el('div', 'auth'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
-  if (dedans && !CADRE) {   // the split, in sight on every page: two windows on the site side by side
-    var bsp = el('button', 'bsplit'); bsp.type = 'button';
-    var direSp = function () { var o = splitOuvert(); bsp.textContent = o ? '✕ split' : '▌▐ split';
-      bsp.title = o ? 'fermer le split (garder la fenêtre de gauche)' : 'split vertical : deux fenêtres mobiles côte à côte, la console à droite';
-      bsp.setAttribute('aria-pressed', o ? 'true' : 'false'); };
-    direSp(); bsp.addEventListener('click', function (e) { e.stopPropagation(); splitBasculer(); direSp(); });
-    auth.appendChild(bsp);
+  if (dedans && !MINI) {   // THE SPLIT MENU, in every band (the page and each of its windows): cut THIS window in two
+    var spm = el('div', 'm splitm'), spb = el('button', 'bsplit', '▌▐ split'), spul = el('ul');
+    spb.type = 'button'; spb.setAttribute('aria-expanded', 'false'); spb.setAttribute('aria-haspopup', 'true'); spb.title = 'couper cette fenêtre en deux';
+    var entree = function (txt, sous, f) { var li = el('li'), x = el('a', '', txt); x.href = '#'; x.setAttribute('role', 'button');
+      if (sous) x.appendChild(el('small', '', sous)); x.addEventListener('click', function (e) { e.preventDefault(); ouvrir(null, false); f(); });
+      li.appendChild(x); spul.appendChild(li); };
+    entree('▌▐ split vertical', 'deux fenêtres côte à côte', function () { tuileOrdre('v'); });
+    entree('▀▄ split horizontal', 'une fenêtre en haut, une en bas', function () { tuileOrdre('h'); });
+    if (CADRE) {
+      entree('✕ fermer cette fenêtre', 'sa voisine prend la place', function () { tuileOrdre('fermer'); });
+      entree('✕✕ fermer le split', 'garder la première fenêtre', function () { tuileOrdre('tout'); });
+    }
+    spm.appendChild(spb); spm.appendChild(spul); auth.appendChild(spm); menus.push(spm);
+    spb.addEventListener('click', function (e) { e.stopPropagation(); ouvrir(spm, !spm.classList.contains('open')); });
+    spm.addEventListener('mouseenter', function () { if (!etroit()) ouvrir(spm, true); });
+    spm.addEventListener('mouseleave', function () { if (!etroit()) ouvrir(spm, false); });
   }
   (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
           : [['sign in / sign up', '/web/_auth/', 'up']]).forEach(function (l) {
@@ -201,13 +210,6 @@
         var li = el('li'), x = el('a', '', L[1]); x.href = L[0]; if (L[2]) x.appendChild(el('small', '', L[2]));
         li.appendChild(x); sul.appendChild(li);
       });
-      if (!CADRE) {      // the split: a second window on the site at the right of every page, the console first
-        var li = el('li'), x = el('a', 'split-bascule', ''); x.href = '#'; x.setAttribute('role', 'button');
-        var dire = function () { x.textContent = splitOuvert() ? 'fermer le split' : '▌ split vertical';
-          x.appendChild(el('small', '', splitOuvert() ? 'la console quitte le côté droit' : 'deux fenêtres mobiles côte à côte (la console à droite)')); };
-        dire(); x.addEventListener('click', function (e) { e.preventDefault(); splitBasculer(); dire(); });
-        li.appendChild(x); sul.appendChild(li);
-      }
       sm.appendChild(sb); sm.appendChild(a); sm.appendChild(sul); auth.appendChild(sm); menus.push(sm);
       sb.addEventListener('click', function (e) { e.stopPropagation(); ouvrir(sm, !sm.classList.contains('open')); });
       sm.addEventListener('mouseenter', function () { if (!etroit()) ouvrir(sm, true); });
@@ -275,87 +277,178 @@
     };
     document.head.appendChild(mm);
   }
-  // ── THE SPLIT: the web console in a pane at the right of every page of the site, a vertical bar to drag.
-  // Open/closed, width and section kept in localStorage: it follows from page to page. Not over the slides,
-  // not on /web/ itself, not under 900 px.
-  function splitOuvert() { try { return localStorage.getItem('c3-split') === '1'; } catch (e) { return false; } }
-  function splitBasculer() { var o = splitOuvert(); try { localStorage.setItem('c3-split', o ? '0' : '1'); } catch (e) {} if (o) location.reload(); else { ouvrir(null, false); splitMettre(); } }
-  function splitMettre() {
-    // the split: the page becomes TWO windows on the site side by side, both in the responsive (narrow) layout,
-    // each with its own band; the left one is this page, the right one where it was last (the console first)
-    var a = document.getElementById('c3-split'), oui = dedans && !MINI && !CADRE && splitOuvert() &&
-            !(window.matchMedia && matchMedia('(max-width:900px)').matches);
-    if (!oui) {
-      if (a) { a.remove(); document.documentElement.classList.remove('c3-split'); }
-      return;
+  // ── THE SPLIT, AS TILES: the page becomes windows on the site, each with its band and its « split » menu. Splitting a
+  // window cuts IT in two (vertical: side by side, horizontal: one above the other), as many times as wanted. Every
+  // divider drags; a divider dragged to the edge squashes that window away (unsplit); a window dragged by its ✥ onto
+  // another swaps with it. The tree is kept in localStorage c3-tiles: {d:'v'|'h', f, a, b} or {u: address, b: desktop}.
+  var TUILES = null, tuileVue = new Map(), anim = new Map();
+  // CANDY EFFECTS: a burst of sweets and a word, at a window's place (split: Sweet!, unsplit: Divine!, swap: Tasty!)
+  function fete(r, mot) {
+    if (!r) return;
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = ['#ff4fa3', '#ffd23f', '#3ad5ff', '#9b5cff', '#ff7a2f', '#5cff8f'];
+    for (var i = 0; i < 30; i++) {
+      var p = el('span', 'c3-bonbon'), ang = Math.random() * 6.283, d = 120 + Math.random() * 260;
+      p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.background = cols[i % cols.length];
+      p.style.setProperty('--dx', Math.cos(ang) * d + 'px'); p.style.setProperty('--dy', Math.sin(ang) * d + 'px');
+      if (i % 3 === 0) p.style.borderRadius = '3px';
+      document.body.appendChild(p); setTimeout(p.remove.bind(p), 1150);
     }
-    var fr = 0; try { fr = parseFloat(localStorage.getItem('c3-split-f')) || 0; } catch (e) {}
-    if (!(fr > 0.15 && fr < 0.85)) fr = 0.5;
-    document.documentElement.style.setProperty('--c3-g', (fr * 100).toFixed(2) + '%');
-    if (a) return;
-    document.documentElement.classList.add('c3-split');
-    a = el('div'); a.id = 'c3-split'; a.setAttribute('role', 'region'); a.setAttribute('aria-label', 'le site, deux fenêtres');
-    var garder = function (f, cle, haut) {
-      f.addEventListener('load', function () {
-        try { var cw = f.contentWindow, g = function () { try { var l = cw.location; if (l.origin !== location.origin) return;
-                var u = l.pathname + l.search + l.hash; localStorage.setItem(cle, u);
-                if (haut) { history.replaceState(null, '', u); document.title = cw.document.title; } } catch (e) {} };
-              cw.addEventListener('hashchange', g); g(); } catch (e) {}
-      });
-    };
-    var g = el('iframe', 'g'); g.title = 'le site, fenêtre de gauche'; g.src = location.pathname + location.search + location.hash;
-    var u = ''; try { u = localStorage.getItem('c3-split-u') || ''; } catch (e) {}
-    var d = el('iframe', 'd'); d.title = 'le site, fenêtre de droite'; d.src = /^\/[^\/]/.test(u) || u === '/' ? u : '/web/';
-    [g, d].forEach(function (f) { f.setAttribute('allow', 'microphone; autoplay; fullscreen'); });
-    garder(g, 'c3-split-g', true); garder(d, 'c3-split-u', false);
-    // each window: the mobile layout by default; a button gives the desktop one back (1280 px, scaled down to fit)
-    var vol = function (f, cote) {
-      var v = el('div', 'vol ' + cote), b = el('button', 'lay'); b.type = 'button';
-      var cle = 'c3-split-lay-' + cote, bureau = function () { try { return localStorage.getItem(cle) === 'bureau'; } catch (e) { return false; } };
-      var mettre = function () {
-        var bu = bureau(); v.classList.toggle('bureau', bu); f.name = bu ? 'c3-bureau' : 'c3-mobile';
-        b.textContent = bu ? 'mobile' : 'bureau'; b.title = bu ? 'remettre cette fenêtre en mise en page mobile' : 'mettre cette fenêtre en mise en page bureau';
-        echelle();
-      };
-      var echelle = function () {
-        if (!v.classList.contains('bureau')) { f.style.width = f.style.height = f.style.transform = ''; return; }
-        var k = v.clientWidth / 1280; f.style.width = '1280px'; f.style.height = (v.clientHeight / k) + 'px'; f.style.transform = 'scale(' + k + ')';
-      };
-      b.addEventListener('click', function () { try { localStorage.setItem(cle, bureau() ? 'mobile' : 'bureau'); } catch (e) {} mettre(); try { f.contentWindow.location.reload(); } catch (e) {} });
-      if (window.ResizeObserver) new ResizeObserver(echelle).observe(v); else addEventListener('resize', echelle);
-      v.appendChild(f); v.appendChild(b); mettre(); return v;
-    };
-    var vg = vol(g, 'g'), vd = vol(d, 'd');
-    var poignee = el('div', 'poignee'); poignee.title = 'glisser pour partager autrement'; poignee.setAttribute('role', 'separator'); poignee.setAttribute('aria-orientation', 'vertical');
-    var ferme = el('button', 'ferme', '×'); ferme.type = 'button'; ferme.title = 'fermer le split (garder la fenêtre de gauche)'; ferme.setAttribute('aria-label', 'fermer le split');
-    ferme.addEventListener('click', function () { try { localStorage.setItem('c3-split', '0'); } catch (e) {} location.reload(); });
-    poignee.appendChild(ferme);
-    poignee.addEventListener('pointerdown', function (e) {
-      if (e.target === ferme) return;
-      e.preventDefault(); poignee.setPointerCapture(e.pointerId); a.classList.add('glisse');
-      var bouge = function (ev) { var f = Math.max(0.15, Math.min(0.85, ev.clientX / innerWidth));
-        document.documentElement.style.setProperty('--c3-g', (f * 100).toFixed(2) + '%'); try { localStorage.setItem('c3-split-f', f); } catch (er) {} };
-      var fin = function () { a.classList.remove('glisse'); poignee.removeEventListener('pointermove', bouge); poignee.removeEventListener('pointerup', fin); poignee.removeEventListener('pointercancel', fin); };
-      poignee.addEventListener('pointermove', bouge); poignee.addEventListener('pointerup', fin); poignee.addEventListener('pointercancel', fin);
-    });
-    a.appendChild(vg); a.appendChild(poignee); a.appendChild(vd); document.body.appendChild(a);
+    if (mot) { var m = el('span', 'c3-mot', mot); m.style.left = cx + 'px'; m.style.top = cy + 'px'; document.body.appendChild(m); setTimeout(m.remove.bind(m), 1100); }
   }
-  var cssSplit = 'html.c3-split,html.c3-split body{overflow:hidden!important}html.c3-split #c3-nav{display:none!important}' +
-    '#c3-split{position:fixed;inset:0;z-index:2000;display:flex;background:#001300}' +
-    '#c3-split .vol{position:relative;height:100%;min-width:0;overflow:hidden}' +
-    '#c3-split .vol.g{width:var(--c3-g,50%);flex:none}#c3-split .vol.d{flex:1}' +
+  function place(v) {   // a window's box without its animation's transform (offsets ignore transforms)
+    var x = 0, y = 0, e = v; while (e && e.id !== 'c3-split') { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    return { left: x, top: y, width: v.offsetWidth, height: v.offsetHeight };
+  }
+  function feteSur(n, mot) { requestAnimationFrame(function () { var v = tuileVue.get(n); if (v) fete(place(v), mot); }); }
+  function animer(n, k) { feuilles(n).forEach(function (x) { anim.set(x, k); }); }
+  function tuilesLire() { try { var t = JSON.parse(localStorage.getItem('c3-tiles') || 'null'); return t && (t.d || t.u) ? t : null; } catch (e) { return null; } }
+  function tuilesGarder() { try { if (TUILES) localStorage.setItem('c3-tiles', JSON.stringify(TUILES)); else localStorage.removeItem('c3-tiles'); } catch (e) {} }
+  function tuilesPeut() { return dedans && !MINI && !CADRE && !(window.matchMedia && matchMedia('(max-width:900px)').matches); }
+  function feuilles(n, out) { out = out || []; if (!n) return out; if (n.d) { feuilles(n.a, out); feuilles(n.b, out); } else out.push(n); return out; }
+  function parentDe(n, x, p) { if (!n || !n.d) return null; if (n.a === x || n.b === x) return n; return parentDe(n.a, x) || parentDe(n.b, x); }
+  function remplacer(x, y) { if (TUILES === x) { TUILES = y; return; } var p = parentDe(TUILES, x); if (p) { if (p.a === x) p.a = y; else p.b = y; } }
+  function adresseIci() { return location.pathname + location.search + location.hash; }
+  // an order from a band: from the page itself (not split yet) or from a window (postMessage to the page)
+  function tuileOrdre(quoi) {
+    if (CADRE) { try { window.top.postMessage({ c3: 'tuile', quoi: quoi }, location.origin); } catch (e) {} return; }
+    if (!tuilesPeut()) return;
+    if (quoi === 'v' || quoi === 'h') { var nb = { u: '/web/' }; TUILES = { d: quoi, f: 0.5, a: { u: adresseIci() }, b: nb };
+      anim.set(nb, 'drop'); anim.set(TUILES.a, 'jelly'); tuilesGarder(); tuilesRendre(); feteSur(nb, 'Sweet!'); }
+  }
+  addEventListener('message', function (e) {
+    if (CADRE || e.origin !== location.origin || !e.data || e.data.c3 !== 'tuile' || !TUILES) return;
+    var x = null; tuileVue.forEach(function (v, f) { if (v.querySelector('iframe').contentWindow === e.source) x = f; });
+    if (!x) return;
+    var q = e.data.quoi;
+    if (q === 'v' || q === 'h') { var nb = { u: '/web/' }; remplacer(x, { d: q, f: 0.5, a: x, b: nb });
+      anim.set(nb, 'drop'); anim.set(x, 'jelly'); tuilesGarder(); tuilesRendre(); feteSur(nb, 'Sweet!'); }
+    else if (q === 'fermer') tuileFermer(x, tuileVue.get(x));
+    else if (q === 'tout') tuilesFin(feuilles(TUILES)[0].u);
+  });
+  function tuileFermer(x, vol) {         // the window pops, its neighbour takes its place with a jelly bounce
+    var r = vol && place(vol);
+    var fin = function () {
+      var p = parentDe(TUILES, x);
+      if (!p) return tuilesFin(x.u);
+      var reste = p.a === x ? p.b : p.a; remplacer(p, reste);
+      if (!TUILES.d) return tuilesFin(TUILES.u);
+      animer(reste, 'jelly'); tuilesGarder(); tuilesRendre(); fete(r, 'Divine!');
+    };
+    if (vol) { vol.classList.add('pop'); setTimeout(fin, 320); } else fin();
+  }
+  function tuilesFin(u) { TUILES = null; tuilesGarder(); location.href = u || adresseIci(); }
+  function tuilesRendre() {
+    var a = document.getElementById('c3-split');
+    if (!TUILES || !tuilesPeut()) { if (a) { a.remove(); document.documentElement.classList.remove('c3-split'); } return; }
+    if (!a) { a = el('div'); a.id = 'c3-split'; a.setAttribute('role', 'region'); a.setAttribute('aria-label', 'le site, en fenêtres'); document.body.appendChild(a); }
+    document.documentElement.classList.add('c3-split');
+    tuileVue = new Map();
+    a.replaceChildren(boite(TUILES));
+  }
+  function boite(n) {
+    if (!n.d) return fenetre(n);
+    var c = el('div', 'boite ' + n.d), x = boite(n.a), y = boite(n.b), sep = el('div', 'sep');
+    x.style.flex = '0 0 ' + (n.f * 100).toFixed(2) + '%'; y.style.flex = '1 1 0';
+    sep.title = 'glisser pour redimensionner ; jusqu\'au bord pour fermer la fenêtre de ce côté';
+    sep.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); sep.setPointerCapture(e.pointerId); document.getElementById('c3-split').classList.add('glisse');
+      var r = c.getBoundingClientRect(), f = n.f;
+      var bouge = function (ev) {
+        f = n.d === 'v' ? (ev.clientX - r.left) / r.width : (ev.clientY - r.top) / r.height;
+        f = Math.max(0.02, Math.min(0.98, f)); x.style.flex = '0 0 ' + (f * 100).toFixed(2) + '%';
+        x.classList.toggle('ecrase', f < 0.08); y.classList.toggle('ecrase', f > 0.92);
+      };
+      var fin = function () {
+        document.getElementById('c3-split').classList.remove('glisse');
+        sep.removeEventListener('pointermove', bouge); sep.removeEventListener('pointerup', fin); sep.removeEventListener('pointercancel', fin);
+        if (f < 0.08 || f > 0.92) {        // squashed to the edge: that side goes (unsplit)
+          var part = f < 0.08 ? x : y, reste = f < 0.08 ? n.b : n.a, r = place(part);
+          part.classList.add('pop');
+          return void setTimeout(function () { remplacer(n, reste); animer(reste, 'jelly');
+            if (!TUILES.d) return tuilesFin(TUILES.u); tuilesGarder(); tuilesRendre(); fete(r, 'Delicious!'); }, 320);
+        }
+        n.f = Math.max(0.1, Math.min(0.9, f)); tuilesGarder();
+      };
+      sep.addEventListener('pointermove', bouge); sep.addEventListener('pointerup', fin); sep.addEventListener('pointercancel', fin);
+    });
+    c.appendChild(x); c.appendChild(sep); c.appendChild(y); return c;
+  }
+  function fenetre(n) {
+    var v = el('div', 'vol'), f = el('iframe'), barre = el('div', 'outils');
+    f.title = 'le site'; f.setAttribute('allow', 'microphone; autoplay; fullscreen');
+    f.src = /^\/[^\/]/.test(n.u || '') || n.u === '/' ? n.u : '/web/';
+    f.addEventListener('load', function () {     // where the window is, kept; the page's own address follows the first window
+      try { var cw = f.contentWindow, g = function () { try { var l = cw.location; if (l.origin !== location.origin) return;
+              n.u = l.pathname + l.search + l.hash; tuilesGarder();
+              if (feuilles(TUILES)[0] === n) { history.replaceState(null, '', n.u); document.title = cw.document.title; } } catch (e) {} };
+            cw.addEventListener('hashchange', g); g(); } catch (e) {}
+    });
+    // ✥ drag onto another window: they swap places
+    var bouger = el('button', 'o bouger', '✥'); bouger.type = 'button'; bouger.title = 'glisser sur une autre fenêtre pour les échanger';
+    bouger.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); bouger.setPointerCapture(e.pointerId); var a = document.getElementById('c3-split'); a.classList.add('glisse'); v.classList.add('prise');
+      var cible = null;
+      var bouge = function (ev) { var t = document.elementFromPoint(ev.clientX, ev.clientY), w = t && t.closest && t.closest('#c3-split .vol');
+        if (cible && cible !== w) cible.classList.remove('vise'); cible = w && w !== v ? w : null; if (cible) cible.classList.add('vise'); };
+      var fin = function () {
+        a.classList.remove('glisse'); v.classList.remove('prise'); if (cible) cible.classList.remove('vise');
+        bouger.removeEventListener('pointermove', bouge); bouger.removeEventListener('pointerup', fin); bouger.removeEventListener('pointercancel', fin);
+        if (!cible) return;
+        var m = null; tuileVue.forEach(function (vv, ff) { if (vv === cible) m = ff; });
+        if (!m) return;
+        var t = { u: n.u, b: n.b }; n.u = m.u; n.b = m.b; m.u = t.u; m.b = t.b;
+        anim.set(n, 'swapa'); anim.set(m, 'swapb'); var rc = place(cible);
+        tuilesGarder(); tuilesRendre(); fete(rc, 'Tasty!');
+      };
+      bouger.addEventListener('pointermove', bouge); bouger.addEventListener('pointerup', fin); bouger.addEventListener('pointercancel', fin);
+    });
+    // mobile layout by default; « bureau » gives the desktop one (1280 px, scaled down)
+    var lay = el('button', 'o lay'); lay.type = 'button';
+    var echelle = function () {
+      if (!n.b) { f.style.width = f.style.height = f.style.transform = ''; return; }
+      var k = v.clientWidth / 1280; f.style.width = '1280px'; f.style.height = (v.clientHeight / k) + 'px'; f.style.transform = 'scale(' + k + ')';
+    };
+    var mettre = function () { f.name = n.b ? 'c3-bureau' : 'c3-mobile'; lay.textContent = n.b ? 'mobile' : 'bureau';
+      lay.title = n.b ? 'mise en page mobile' : 'mise en page bureau'; echelle(); };
+    lay.addEventListener('click', function () { n.b = n.b ? 0 : 1; tuilesGarder(); mettre(); try { f.contentWindow.location.reload(); } catch (e) {} });
+    if (window.ResizeObserver) new ResizeObserver(echelle).observe(v);
+    var ferme = el('button', 'o ferme', '✕'); ferme.type = 'button'; ferme.title = 'fermer cette fenêtre';
+    ferme.addEventListener('click', function () { tuileFermer(n, v); });
+    barre.appendChild(bouger); barre.appendChild(lay); barre.appendChild(ferme);
+    var k = anim.get(n); if (k) { anim.delete(n); v.classList.add(k); setTimeout(function () { v.classList.remove(k); }, 800); }
+    v.appendChild(f); v.appendChild(barre); mettre(); tuileVue.set(n, v); return v;
+  }
+  var cssTuiles = 'html.c3-split,html.c3-split body{overflow:hidden!important}html.c3-split #c3-nav{display:none!important}' +
+    '#c3-split{position:fixed;inset:0;z-index:2000;display:flex;background:#001300}#c3-split>*{flex:1 1 0}' +
+    '#c3-split .boite{display:flex;min-width:0;min-height:0}#c3-split .boite.v{flex-direction:row}#c3-split .boite.h{flex-direction:column}' +
+    '#c3-split .vol{position:relative;min-width:0;min-height:0;overflow:hidden;transition:transform .25s,opacity .25s}' +
     '#c3-split iframe{width:100%;height:100%;border:0;display:block;transform-origin:0 0}' +
-    '#c3-split .lay{position:absolute;right:8px;bottom:8px;z-index:2;padding:3px 8px;border:2px solid #75b44b;background:#001300;color:#75b44b;font:700 12px/1.2 monospace;cursor:pointer;opacity:.75}' +
-    '#c3-split .lay:hover{opacity:1;background:#75b44b;color:#001300}' +
     '#c3-split.glisse iframe{pointer-events:none}' +
-    '#c3-split .poignee{position:relative;width:8px;flex:none;cursor:col-resize;background:#75b44b}' +
-    '#c3-split .poignee:hover,#c3-split.glisse .poignee{background:#F28931}' +
-    '#c3-split .ferme{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:28px;height:28px;padding:0;border:2px solid #F28931;background:#001300;color:#F28931;font:700 17px/1 monospace;cursor:pointer}' +
-    '#c3-split .ferme:hover{background:#F28931;color:#001300}';
-  var st2 = document.createElement('style'); st2.textContent = cssSplit; document.head.appendChild(st2);
-  addEventListener('resize', splitMettre);
-  addEventListener('storage', function (e) { if (e.key !== 'c3-split' || CADRE) return;
-    if (!splitOuvert() && document.getElementById('c3-split')) location.reload(); else splitMettre(); });
+    '#c3-split .sep{flex:none;background:#75b44b;z-index:2}#c3-split .boite.v>.sep{width:8px;cursor:col-resize}#c3-split .boite.h>.sep{height:8px;cursor:row-resize}' +
+    '#c3-split .sep:hover{background:#F28931}' +
+    '#c3-split .outils{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;gap:5px;opacity:.8}#c3-split .outils:hover{opacity:1}' +
+    '#c3-split .o{height:26px;min-width:26px;padding:0 7px;border:2px solid #75b44b;background:#001300;color:#75b44b;font:700 12px/1 monospace;cursor:pointer}' +
+    '#c3-split .o:hover{background:#75b44b;color:#001300}#c3-split .bouger{cursor:grab;touch-action:none}' +
+    '#c3-split .ferme{border-color:#F28931;color:#F28931}#c3-split .ferme:hover{background:#F28931;color:#001300}' +
+    '#c3-split .vol.prise{opacity:.55;outline:3px dashed #ffbc40;outline-offset:-3px}' +
+    '#c3-split .vol.vise{outline:4px solid #15ada3;outline-offset:-4px;transform:scale(.97)}' +
+    '#c3-split .vol.ecrase{opacity:.35;filter:grayscale(1)}' +
+    '@keyframes c3drop{0%{transform:translateY(-60%) scale(.5);opacity:0}55%{transform:translateY(5%) scale(1.05,.95);opacity:1}75%{transform:translateY(-2%) scale(.98,1.02)}100%{transform:none}}' +
+    '@keyframes c3jelly{0%{transform:none}25%{transform:scale(1.07,.93)}45%{transform:scale(.94,1.06)}65%{transform:scale(1.03,.97)}85%{transform:scale(.99,1.01)}100%{transform:none}}' +
+    '@keyframes c3pop{0%{transform:none}35%{transform:scale(1.1) rotate(-4deg)}100%{transform:scale(.05) rotate(20deg);opacity:0}}' +
+    '@keyframes c3swapa{0%{transform:translate(-14%,0) scale(.9)}50%{transform:translate(4%,0) scale(1.06,.94)}75%{transform:scale(.97,1.03)}100%{transform:none}}' +
+    '@keyframes c3swapb{0%{transform:translate(14%,0) scale(.9)}50%{transform:translate(-4%,0) scale(1.06,.94)}75%{transform:scale(.97,1.03)}100%{transform:none}}' +
+    '@keyframes c3bonbon{0%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2) rotate(540deg);opacity:0}}' +
+    '@keyframes c3mot{0%{transform:translate(-50%,-50%) scale(.2) rotate(-10deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25) rotate(3deg);opacity:1}45%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}' +
+    '#c3-split .vol.drop{animation:c3drop .55s cubic-bezier(.2,.9,.3,1.2)}#c3-split .vol.jelly{animation:c3jelly .6s ease-out}' +
+    '#c3-split .vol.swapa{animation:c3swapa .6s ease-out}#c3-split .vol.swapb{animation:c3swapb .6s ease-out}' +
+    '#c3-split .vol.pop{animation:c3pop .32s ease-in forwards}' +
+    '.c3-bonbon{position:fixed;z-index:2100;width:24px;height:24px;border-radius:50%;pointer-events:none;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25),inset 2px 2px 0 rgba(255,255,255,.6);animation:c3bonbon 1.1s cubic-bezier(.15,.6,.35,1) forwards}' +
+    '.c3-mot{position:fixed;z-index:2101;pointer-events:none;white-space:nowrap;font:400 64px/1 "Jersey 10",Hack,monospace;color:#ffd23f;text-shadow:3px 3px 0 #d6247a,-2px -2px 0 #3ad5ff,0 0 14px #ff4fa3;animation:c3mot 1.05s ease-out forwards}' +
+    '#c3-nav .splitm>ul{left:auto;right:0;min-width:250px}';
+  var st2 = document.createElement('style'); st2.textContent = cssTuiles; document.head.appendChild(st2);
+  addEventListener('resize', function () {      // only when crossing 900 px: rebuilding would reload every window
+    if (CADRE) return; var la = !!document.getElementById('c3-split'); if (la !== !!(TUILES && tuilesPeut())) tuilesRendre(); });
   var old = document.getElementById('c3-auth'); if (old) old.remove();   // the two buttons the cookie banner used to add
   document.body.insertBefore(nav, document.body.firstChild);
   if (CADRE && !MINI) {   // a narrow window of the split: the band wraps onto more lines, the page starts below it
@@ -365,5 +458,5 @@
     hauteur();
   }
   themeMettre();
-  splitMettre();
+  if (!CADRE) { TUILES = tuilesLire(); tuilesRendre(); }
 })();
