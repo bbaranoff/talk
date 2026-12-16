@@ -7,6 +7,7 @@
   if (document.getElementById('c3-nav')) return;
   // in the split pane (a page of the site inside another): its own band, to browse there too, but no split in it
   var CADRE = window.self !== window.top;
+  var CADRE_ETROIT = CADRE && window.name !== 'c3-bureau';   // a pane of the split in the desktop layout: its normal band
   // over the slides (/talk): no band, only the flag of the translation, small, at the top right
   var MINI = !!document.querySelector('.reveal');
   var H = 44;
@@ -98,7 +99,7 @@
     '.wy-nav-side{top:' + H + 'px!important}' +                                  /* /cours (Read the Docs theme) */
     'body>header.topbar{top:' + H + 'px!important}body>aside.sidebar{top:' + H + 'px!important}' +   /* /me */
     '#c3-cookies{z-index:1000}' +
-    (CADRE ? '@media all{' : '@media(max-width:1000px){') +     /* the split pane: the responsive (narrow) band, whatever its width */
+    (CADRE_ETROIT ? '@media all{' : '@media(max-width:1000px){') +     /* the split pane: the responsive (narrow) band, whatever its width */
       '#c3-nav .burger{display:flex}' +
       '#c3-nav .bar{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;max-height:calc(100vh - ' + H + 'px);overflow:auto;background:#001300;border-bottom:2px solid #75b44b}' +
       '#c3-nav.dep .bar{display:flex}' +
@@ -164,7 +165,7 @@
       if (!CADRE) {      // the split: a second window on the site at the right of every page, the console first
         var li = el('li'), x = el('a', 'split-bascule', ''); x.href = '#'; x.setAttribute('role', 'button');
         var dire = function () { x.textContent = splitOuvert() ? 'fermer le split' : '▌ split vertical';
-          x.appendChild(el('small', '', splitOuvert() ? 'la console quitte le côté droit' : 'le site deux fois, côte à côte (la console à droite)')); };
+          x.appendChild(el('small', '', splitOuvert() ? 'la console quitte le côté droit' : 'deux fenêtres mobiles côte à côte (la console à droite)')); };
         dire(); x.addEventListener('click', function (e) { e.preventDefault(); splitBasculer(); dire(); });
         li.appendChild(x); sul.appendChild(li);
       }
@@ -195,7 +196,7 @@
   bar.appendChild(auth);
   bar.appendChild(lm);
 
-  function etroit() { return CADRE || (window.matchMedia && matchMedia('(max-width:1000px)').matches); }
+  function etroit() { return CADRE_ETROIT || (window.matchMedia && matchMedia('(max-width:1000px)').matches); }
   function ouvrir(m, oui) {
     menus.forEach(function (x) { var o = x === m && oui; x.classList.toggle('open', o); x.firstChild.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   }
@@ -225,49 +226,83 @@
   // Open/closed, width and section kept in localStorage: it follows from page to page. Not over the slides,
   // not on /web/ itself, not under 900 px.
   function splitOuvert() { try { return localStorage.getItem('c3-split') === '1'; } catch (e) { return false; } }
-  function splitBasculer() { try { localStorage.setItem('c3-split', splitOuvert() ? '0' : '1'); } catch (e) {} splitMettre(); }
+  function splitBasculer() { var o = splitOuvert(); try { localStorage.setItem('c3-split', o ? '0' : '1'); } catch (e) {} if (o) location.reload(); else { ouvrir(null, false); splitMettre(); } }
   function splitMettre() {
+    // the split: the page becomes TWO windows on the site side by side, both in the responsive (narrow) layout,
+    // each with its own band; the left one is this page, the right one where it was last (the console first)
     var a = document.getElementById('c3-split'), oui = dedans && !MINI && !CADRE && splitOuvert() &&
             !(window.matchMedia && matchMedia('(max-width:900px)').matches);
-    if (!oui) { if (a) a.remove(); document.documentElement.style.removeProperty('--c3-split'); document.documentElement.classList.remove('c3-split'); return; }
-    var w = 0; try { w = parseInt(localStorage.getItem('c3-split-w'), 10) || 0; } catch (e) {}
-    if (!w) w = Math.round(innerWidth * 0.45);
-    w = Math.max(320, Math.min(innerWidth - 320, w));
-    document.documentElement.style.setProperty('--c3-split', w + 'px'); document.documentElement.classList.add('c3-split');
+    if (!oui) {
+      if (a) { a.remove(); document.documentElement.classList.remove('c3-split'); }
+      return;
+    }
+    var fr = 0; try { fr = parseFloat(localStorage.getItem('c3-split-f')) || 0; } catch (e) {}
+    if (!(fr > 0.15 && fr < 0.85)) fr = 0.5;
+    document.documentElement.style.setProperty('--c3-g', (fr * 100).toFixed(2) + '%');
     if (a) return;
-    a = el('aside'); a.id = 'c3-split'; a.setAttribute('aria-label', 'la console web');
-    var poignee = el('div', 'poignee'); poignee.title = 'glisser pour changer la largeur'; poignee.setAttribute('role', 'separator'); poignee.setAttribute('aria-orientation', 'vertical');
-    var ferme = el('button', 'ferme', '×'); ferme.type = 'button'; ferme.title = 'fermer le split'; ferme.setAttribute('aria-label', 'fermer le split');
-    ferme.addEventListener('click', function () { splitBasculer(); var x = document.querySelector('#c3-nav .split-bascule'); if (x) { x.firstChild.textContent = '▌ split vertical'; } });
-    var f = el('iframe'); f.title = 'le site, deuxième fenêtre'; var u = ''; try { u = localStorage.getItem('c3-split-u') || ''; } catch (e) {}
-    f.src = /^\/[^\/]/.test(u) || u === '/' ? u : '/web/';
-    f.setAttribute('allow', 'microphone; autoplay');
-    f.addEventListener('load', function () {          // where the pane is, for the next page (same site only)
-      try { var cw = f.contentWindow, garder = function () { try { var l = cw.location;
-              if (l.origin === location.origin) localStorage.setItem('c3-split-u', l.pathname + l.search + l.hash); } catch (e) {} };
-            cw.addEventListener('hashchange', garder); garder(); } catch (e) {}
-    });
+    document.documentElement.classList.add('c3-split');
+    a = el('div'); a.id = 'c3-split'; a.setAttribute('role', 'region'); a.setAttribute('aria-label', 'le site, deux fenêtres');
+    var garder = function (f, cle, haut) {
+      f.addEventListener('load', function () {
+        try { var cw = f.contentWindow, g = function () { try { var l = cw.location; if (l.origin !== location.origin) return;
+                var u = l.pathname + l.search + l.hash; localStorage.setItem(cle, u);
+                if (haut) { history.replaceState(null, '', u); document.title = cw.document.title; } } catch (e) {} };
+              cw.addEventListener('hashchange', g); g(); } catch (e) {}
+      });
+    };
+    var g = el('iframe', 'g'); g.title = 'le site, fenêtre de gauche'; g.src = location.pathname + location.search + location.hash;
+    var u = ''; try { u = localStorage.getItem('c3-split-u') || ''; } catch (e) {}
+    var d = el('iframe', 'd'); d.title = 'le site, fenêtre de droite'; d.src = /^\/[^\/]/.test(u) || u === '/' ? u : '/web/';
+    [g, d].forEach(function (f) { f.setAttribute('allow', 'microphone; autoplay; fullscreen'); });
+    garder(g, 'c3-split-g', true); garder(d, 'c3-split-u', false);
+    // each window: the mobile layout by default; a button gives the desktop one back (1280 px, scaled down to fit)
+    var vol = function (f, cote) {
+      var v = el('div', 'vol ' + cote), b = el('button', 'lay'); b.type = 'button';
+      var cle = 'c3-split-lay-' + cote, bureau = function () { try { return localStorage.getItem(cle) === 'bureau'; } catch (e) { return false; } };
+      var mettre = function () {
+        var bu = bureau(); v.classList.toggle('bureau', bu); f.name = bu ? 'c3-bureau' : 'c3-mobile';
+        b.textContent = bu ? 'mobile' : 'bureau'; b.title = bu ? 'remettre cette fenêtre en mise en page mobile' : 'mettre cette fenêtre en mise en page bureau';
+        echelle();
+      };
+      var echelle = function () {
+        if (!v.classList.contains('bureau')) { f.style.width = f.style.height = f.style.transform = ''; return; }
+        var k = v.clientWidth / 1280; f.style.width = '1280px'; f.style.height = (v.clientHeight / k) + 'px'; f.style.transform = 'scale(' + k + ')';
+      };
+      b.addEventListener('click', function () { try { localStorage.setItem(cle, bureau() ? 'mobile' : 'bureau'); } catch (e) {} mettre(); try { f.contentWindow.location.reload(); } catch (e) {} });
+      if (window.ResizeObserver) new ResizeObserver(echelle).observe(v); else addEventListener('resize', echelle);
+      v.appendChild(f); v.appendChild(b); mettre(); return v;
+    };
+    var vg = vol(g, 'g'), vd = vol(d, 'd');
+    var poignee = el('div', 'poignee'); poignee.title = 'glisser pour partager autrement'; poignee.setAttribute('role', 'separator'); poignee.setAttribute('aria-orientation', 'vertical');
+    var ferme = el('button', 'ferme', '×'); ferme.type = 'button'; ferme.title = 'fermer le split (garder la fenêtre de gauche)'; ferme.setAttribute('aria-label', 'fermer le split');
+    ferme.addEventListener('click', function () { try { localStorage.setItem('c3-split', '0'); } catch (e) {} location.reload(); });
+    poignee.appendChild(ferme);
     poignee.addEventListener('pointerdown', function (e) {
+      if (e.target === ferme) return;
       e.preventDefault(); poignee.setPointerCapture(e.pointerId); a.classList.add('glisse');
-      var bouge = function (ev) { var x = Math.max(320, Math.min(innerWidth - 320, innerWidth - ev.clientX));
-        document.documentElement.style.setProperty('--c3-split', x + 'px'); try { localStorage.setItem('c3-split-w', x); } catch (er) {} };
+      var bouge = function (ev) { var f = Math.max(0.15, Math.min(0.85, ev.clientX / innerWidth));
+        document.documentElement.style.setProperty('--c3-g', (f * 100).toFixed(2) + '%'); try { localStorage.setItem('c3-split-f', f); } catch (er) {} };
       var fin = function () { a.classList.remove('glisse'); poignee.removeEventListener('pointermove', bouge); poignee.removeEventListener('pointerup', fin); poignee.removeEventListener('pointercancel', fin); };
       poignee.addEventListener('pointermove', bouge); poignee.addEventListener('pointerup', fin); poignee.addEventListener('pointercancel', fin);
     });
-    a.appendChild(poignee); a.appendChild(f); a.appendChild(ferme); document.body.appendChild(a);
+    a.appendChild(vg); a.appendChild(poignee); a.appendChild(vd); document.body.appendChild(a);
   }
-  var cssSplit = 'html.c3-split body{margin-right:var(--c3-split)!important}' +
-    'html.c3-split #c3-nav{right:var(--c3-split)}' +
-    '#c3-split{position:fixed;z-index:999;top:0;right:0;bottom:0;width:var(--c3-split);background:#001300;border-left:2px solid #75b44b}' +
-    '#c3-split iframe{width:100%;height:100%;border:0;display:block}' +
+  var cssSplit = 'html.c3-split,html.c3-split body{overflow:hidden!important}html.c3-split #c3-nav{display:none!important}' +
+    '#c3-split{position:fixed;inset:0;z-index:2000;display:flex;background:#001300}' +
+    '#c3-split .vol{position:relative;height:100%;min-width:0;overflow:hidden}' +
+    '#c3-split .vol.g{width:var(--c3-g,50%);flex:none}#c3-split .vol.d{flex:1}' +
+    '#c3-split iframe{width:100%;height:100%;border:0;display:block;transform-origin:0 0}' +
+    '#c3-split .lay{position:absolute;right:8px;bottom:8px;z-index:2;padding:3px 8px;border:2px solid #75b44b;background:#001300;color:#75b44b;font:700 12px/1.2 monospace;cursor:pointer;opacity:.75}' +
+    '#c3-split .lay:hover{opacity:1;background:#75b44b;color:#001300}' +
     '#c3-split.glisse iframe{pointer-events:none}' +
-    '#c3-split .poignee{position:absolute;left:-7px;top:0;bottom:0;width:12px;cursor:col-resize;z-index:2}' +
-    '#c3-split .poignee:hover,#c3-split.glisse .poignee{background:linear-gradient(90deg,transparent 4px,#F28931 4px,#F28931 8px,transparent 8px)}' +
-    '#c3-split .ferme{position:absolute;bottom:8px;right:8px;z-index:2;width:30px;height:30px;border:2px solid #F28931;background:#001300;color:#F28931;font:700 18px/1 monospace;cursor:pointer}' +
+    '#c3-split .poignee{position:relative;width:8px;flex:none;cursor:col-resize;background:#75b44b}' +
+    '#c3-split .poignee:hover,#c3-split.glisse .poignee{background:#F28931}' +
+    '#c3-split .ferme{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:28px;height:28px;padding:0;border:2px solid #F28931;background:#001300;color:#F28931;font:700 17px/1 monospace;cursor:pointer}' +
     '#c3-split .ferme:hover{background:#F28931;color:#001300}';
   var st2 = document.createElement('style'); st2.textContent = cssSplit; document.head.appendChild(st2);
   addEventListener('resize', splitMettre);
-  addEventListener('storage', function (e) { if (e.key === 'c3-split') splitMettre(); });
+  addEventListener('storage', function (e) { if (e.key !== 'c3-split' || CADRE) return;
+    if (!splitOuvert() && document.getElementById('c3-split')) location.reload(); else splitMettre(); });
   var old = document.getElementById('c3-auth'); if (old) old.remove();   // the two buttons the cookie banner used to add
   document.body.insertBefore(nav, document.body.firstChild);
   splitMettre();
