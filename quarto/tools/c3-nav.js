@@ -177,7 +177,7 @@
   bar.appendChild(el('span', 'sp'));
   // sign in / sign up: one link to the door (/web/_auth/: Google, GitHub, e-mail). Signed in (marker cookie c54x_in, no secret): the console and sign out.
   var auth = el('div', 'auth'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
-  if (dedans && !MINI) {   // THE SPLIT MENU, in every band (the page and each of its windows): cut THIS window in two
+  if (!MINI) {   // THE SPLIT MENU (signed in or not), in every band (the page and each of its windows): cut THIS window in two
     var spm = el('div', 'm splitm'), spb = el('button', 'bsplit', '▌▐ split'), spul = el('ul');
     spb.type = 'button'; spb.setAttribute('aria-expanded', 'false'); spb.setAttribute('aria-haspopup', 'true'); spb.title = 'couper cette fenêtre en deux';
     var entree = function (txt, sous, f) { var li = el('li'), x = el('a', '', txt); x.href = '#'; x.setAttribute('role', 'button');
@@ -303,7 +303,7 @@
   function animer(n, k) { feuilles(n).forEach(function (x) { anim.set(x, k); }); }
   function tuilesLire() { try { var t = JSON.parse(localStorage.getItem('c3-tiles') || 'null'); return t && (t.d || t.u) ? t : null; } catch (e) { return null; } }
   function tuilesGarder() { try { if (TUILES) localStorage.setItem('c3-tiles', JSON.stringify(TUILES)); else localStorage.removeItem('c3-tiles'); } catch (e) {} }
-  function tuilesPeut() { return dedans && !MINI && !CADRE && !(window.matchMedia && matchMedia('(max-width:900px)').matches); }
+  function tuilesPeut() { return !MINI && !CADRE && !(window.matchMedia && matchMedia('(max-width:900px)').matches); }
   function feuilles(n, out) { out = out || []; if (!n) return out; if (n.d) { feuilles(n.a, out); feuilles(n.b, out); } else out.push(n); return out; }
   function parentDe(n, x, p) { if (!n || !n.d) return null; if (n.a === x || n.b === x) return n; return parentDe(n.a, x) || parentDe(n.b, x); }
   function remplacer(x, y) { if (TUILES === x) { TUILES = y; return; } var p = parentDe(TUILES, x); if (p) { if (p.a === x) p.a = y; else p.b = y; } }
@@ -312,7 +312,7 @@
   function tuileOrdre(quoi) {
     if (CADRE) { try { window.top.postMessage({ c3: 'tuile', quoi: quoi }, location.origin); } catch (e) {} return; }
     if (!tuilesPeut()) return;
-    if (quoi === 'v' || quoi === 'h') { var nb = { u: '/web/' }; TUILES = { d: quoi, f: 0.5, a: { u: adresseIci() }, b: nb };
+    if (quoi === 'v' || quoi === 'h') { var nb = { u: dedans ? '/web/' : '/' }; TUILES = { d: quoi, f: 0.5, a: { u: adresseIci() }, b: nb };
       anim.set(nb, 'drop'); anim.set(TUILES.a, 'jelly'); tuilesGarder(); tuilesRendre(); feteSur(nb, 'Sweet!'); }
   }
   addEventListener('message', function (e) {
@@ -320,7 +320,7 @@
     var x = null; tuileVue.forEach(function (v, f) { if (v.querySelector('iframe').contentWindow === e.source) x = f; });
     if (!x) return;
     var q = e.data.quoi;
-    if (q === 'v' || q === 'h') { var nb = { u: '/web/' }; remplacer(x, { d: q, f: 0.5, a: x, b: nb });
+    if (q === 'v' || q === 'h') { var nb = { u: dedans ? '/web/' : '/' }; remplacer(x, { d: q, f: 0.5, a: x, b: nb });
       anim.set(nb, 'drop'); anim.set(x, 'jelly'); tuilesGarder(); tuilesRendre(); feteSur(nb, 'Sweet!'); }
     else if (q === 'fermer') tuileFermer(x, tuileVue.get(x));
     else if (q === 'tout') tuilesFin(feuilles(TUILES)[0].u);
@@ -376,7 +376,7 @@
   function fenetre(n) {
     var v = el('div', 'vol'), f = el('iframe'), barre = el('div', 'outils');
     f.title = 'le site'; f.setAttribute('allow', 'microphone; autoplay; fullscreen');
-    f.src = /^\/[^\/]/.test(n.u || '') || n.u === '/' ? n.u : '/web/';
+    f.src = /^\/[^\/]/.test(n.u || '') || n.u === '/' ? n.u : (dedans ? '/web/' : '/');
     f.addEventListener('load', function () {     // where the window is, kept; the page's own address follows the first window
       try { var cw = f.contentWindow, g = function () { try { var l = cw.location; if (l.origin !== location.origin) return;
               n.u = l.pathname + l.search + l.hash; tuilesGarder();
