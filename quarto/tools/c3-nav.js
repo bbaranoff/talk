@@ -300,6 +300,7 @@
     return { left: x, top: y, width: v.offsetWidth, height: v.offsetHeight };
   }
   function feteSur(n, mot) { requestAnimationFrame(function () { var v = tuileVue.get(n); if (v) fete(place(v), mot); }); }
+  function gelee(v) { v.classList.remove('jelly'); void v.offsetWidth; v.classList.add('jelly'); setTimeout(function () { v.classList.remove('jelly'); }, 700); }
   function animer(n, k) { feuilles(n).forEach(function (x) { anim.set(x, k); }); }
   function tuilesLire() { try { var t = JSON.parse(localStorage.getItem('c3-tiles') || 'null'); return t && (t.d || t.u) ? t : null; } catch (e) { return null; } }
   function tuilesGarder() { try { if (TUILES) localStorage.setItem('c3-tiles', JSON.stringify(TUILES)); else localStorage.removeItem('c3-tiles'); } catch (e) {} }
@@ -336,7 +337,13 @@
     };
     if (vol) { vol.classList.add('pop'); setTimeout(fin, 320); } else fin();
   }
-  function tuilesFin(u) { TUILES = null; tuilesGarder(); location.href = u || adresseIci(); }
+  function tuilesFin(u) {      // the end of the split: every window bursts in a cascade, then the page comes back
+    var vols = [].slice.call(document.querySelectorAll('#c3-split .vol')), r = { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    TUILES = null; tuilesGarder();
+    vols.forEach(function (v, i) { setTimeout(function () { fete(place(v)); v.classList.add('pop'); }, i * 110); });
+    setTimeout(function () { fete(r, 'Sugar Crush!'); }, vols.length * 110);
+    setTimeout(function () { location.href = u || adresseIci(); }, vols.length * 110 + 650);
+  }
   function tuilesRendre() {
     var a = document.getElementById('c3-split');
     if (!TUILES || !tuilesPeut()) { if (a) { a.remove(); document.documentElement.classList.remove('c3-split'); } return; }
@@ -367,7 +374,8 @@
           return void setTimeout(function () { remplacer(n, reste); animer(reste, 'jelly');
             if (!TUILES.d) return tuilesFin(TUILES.u); tuilesGarder(); tuilesRendre(); fete(r, 'Delicious!'); }, 320);
         }
-        n.f = Math.max(0.1, Math.min(0.9, f)); tuilesGarder();
+        n.f = Math.max(0.1, Math.min(0.9, f)); x.style.flex = '0 0 ' + (n.f * 100).toFixed(2) + '%'; tuilesGarder();
+        [x, y].forEach(function (w) { w.querySelectorAll('.vol').length ? w.querySelectorAll('.vol').forEach(gelee) : gelee(w); });
       };
       sep.addEventListener('pointermove', bouge); sep.addEventListener('pointerup', fin); sep.addEventListener('pointercancel', fin);
     });
@@ -410,7 +418,8 @@
     };
     var mettre = function () { f.name = n.b ? 'c3-bureau' : 'c3-mobile'; lay.textContent = n.b ? 'mobile' : 'bureau';
       lay.title = n.b ? 'mise en page mobile' : 'mise en page bureau'; echelle(); };
-    lay.addEventListener('click', function () { n.b = n.b ? 0 : 1; tuilesGarder(); mettre(); try { f.contentWindow.location.reload(); } catch (e) {} });
+    lay.addEventListener('click', function () { n.b = n.b ? 0 : 1; tuilesGarder(); mettre(); gelee(v); fete(place(v), 'Yummy!');
+      try { f.contentWindow.location.reload(); } catch (e) {} });
     if (window.ResizeObserver) new ResizeObserver(echelle).observe(v);
     var ferme = el('button', 'o ferme', '✕'); ferme.type = 'button'; ferme.title = 'fermer cette fenêtre';
     ferme.addEventListener('click', function () { tuileFermer(n, v); });
