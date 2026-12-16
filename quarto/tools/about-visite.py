@@ -15,10 +15,38 @@ B = r'''<!--c3-visite--><style>
 @media(max-width:600px){.c3-visite{font-size:2.2rem;padding:10px 16px}}
 .c3-yeux-vol{display:inline-flex;gap:6px;filter:drop-shadow(4px 6px 0 rgba(0,0,0,.45))}
 .c3-yeux-vol i{position:relative;width:40px;height:46px;border-radius:50%;background:#fff;border:3px solid #001300}
-.c3-yeux-vol{position:fixed}.c3-yeux-vol.soleil::before{content:"";position:absolute;left:36px;right:36px;top:12px;height:5px;background:#111}
+.c3-visite .yeux{position:relative}
+.c3-visite .yeux.etonne i{transform:scale(1.12,1.22);transition:transform .12s cubic-bezier(.3,1.8,.5,1);animation:none}
+.c3-visite .yeux.etonne b{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}
+.c3-visite .yeux.etonne::after{content:"!";position:absolute;right:-12px;top:-16px;font:700 20px/1 Hack,monospace;color:#001300;animation:c3-hop .3s ease-out}
+@keyframes c3-hop{from{transform:translateY(6px) scale(.3);opacity:0}}
+.c3-yeux-vol{position:fixed}
+.c3-yeux-vol .bulle{position:absolute;left:50%;bottom:calc(100% + 16px);transform:translateX(-30%);white-space:nowrap;max-width:none;padding:6px 10px;background:#fff;color:#001300;
+  border:3px solid #001300;border-radius:14px;font:700 14px/1.2 Hack,monospace;box-shadow:3px 3px 0 #F28931}
+.c3-yeux-vol .bulle::after{content:"";position:absolute;left:24%;top:100%;border:9px solid transparent;border-top-color:#001300}
+.c3-yeux-vol.deni b{transform:translate(7px,-8px)!important}
+.c3-yeux-vol.nego{animation:c3-supplie .6s ease-in-out infinite}
+@keyframes c3-supplie{50%{transform:translateY(-6px)}}
+.c3-yeux-vol.nego b{width:24px;height:24px;margin:-12px 0 0 -12px;transform:translate(0,-6px)!important}
+.c3-yeux-vol.nego b::after{content:"";position:absolute;left:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#fff}
+.c3-yeux-vol.depr{filter:grayscale(.7) drop-shadow(4px 6px 0 rgba(0,0,0,.45))}
+.c3-yeux-vol.depr i{background:#d5dbe6;overflow:visible}
+.c3-yeux-vol.depr i::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:58%;background:#0b2a0b;border-radius:50% 50% 12% 12%;z-index:1}
+.c3-yeux-vol.depr b{transform:translate(0,9px)!important}
+.c3-yeux-vol.depr i:first-child::after{content:"";position:absolute;left:4px;top:70%;width:8px;height:12px;background:#3ad5ff;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:c3-larme 1.1s ease-in infinite}
+@keyframes c3-larme{from{transform:translateY(0);opacity:1}to{transform:translateY(34px);opacity:0}}
+.c3-yeux-vol.depr .bulle{color:#4a5a6a;font-style:italic}
+.c3-yeux-vol.accept{animation:c3-supplie 1.6s ease-in-out infinite}
+.c3-yeux-vol.soleil .bulle{background:#F28931;font-size:18px}.c3-yeux-vol.soleil::before{content:"";position:absolute;left:36px;right:36px;top:12px;height:5px;background:#111}
 .c3-yeux-vol.soleil i{background:linear-gradient(160deg,#3a3a3a 0%,#050505 55%);border-color:#000;border-radius:18% 18% 50% 50%;height:38px;margin-top:6px;transition:all .15s}
 .c3-yeux-vol.soleil i::after{content:"";position:absolute;left:7px;top:6px;width:12px;height:6px;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-20deg)}
 .c3-yeux-vol.soleil b{opacity:0}
+.c3-yeux-vol.colere{animation:c3-rage .09s infinite}
+@keyframes c3-rage{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-2px,1px) rotate(-2deg)}50%{transform:translate(2px,-1px) rotate(1deg)}75%{transform:translate(-1px,-2px) rotate(2deg)}}
+.c3-yeux-vol.colere i{background:radial-gradient(circle,#fff 30%,#ffb3a8 75%,#ff5a4a 100%);border-color:#7a0000}
+.c3-yeux-vol.colere i::before{content:"";position:absolute;top:-12px;left:-4px;width:46px;height:8px;background:#F28931;border:2px solid #001300;border-radius:3px}
+.c3-yeux-vol.colere i:first-child::before{transform:rotate(22deg)}.c3-yeux-vol.colere i:last-child::before{transform:rotate(-22deg)}
+.c3-yeux-vol.colere b{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:#2a0000}
 .c3-yeux-vol b{position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;border-radius:50%;background:#001300}
 #c3-40c3{position:fixed;inset:0;z-index:2500;background:rgba(0,19,0,.82);display:flex;flex-direction:column;padding:4vh 4vw;box-sizing:border-box;animation:c3-40in .35s cubic-bezier(.3,1.3,.5,1)}
 #c3-40c3.part{animation:c3-40out .25s ease-in forwards}
@@ -43,25 +71,43 @@ B = r'''<!--c3-visite--><style>
 
   // THE EASTER EGG (hidden): the eyes can be pulled out of the button. Dropped on the 40C3 ticket further down the page,
   // they open the 40C3 in a window of this site, and go on watching there. Dropped anywhere else, they fly home.
+  var y0page = 0, dernierY = 0, sur40 = false;
+  var DEUIL = [['deni', 'on n\u2019a pas boug\u00e9. on est toujours dans le bouton.'], ['colere', 'L\u00c2CHE-MOI !!'],
+               ['nego', 'ok\u2026 et si je regarde juste la console, tu me reposes ?'], ['depr', '\u00e0 quoi bon\u2026'],
+               ['accept', 'bon. emm\u00e8ne-moi o\u00f9 tu veux.']];
+  function etape() {
+    if (!vol) return;
+    var b = billet(), yb = b ? b.getBoundingClientRect().top + scrollY : y0page + 4000,
+        f = (dernierY + scrollY - y0page) / Math.max(200, yb - y0page),       // 0 at the button, 1 at the ticket
+        k = Math.max(0, Math.min(DEUIL.length - 1, Math.floor(f * DEUIL.length))), e = sur40 ? ['soleil', 'c3 \ud83d\ude0e'] : DEUIL[k];
+    ['deni', 'colere', 'nego', 'depr', 'accept', 'soleil'].forEach(function (c) { vol.classList.toggle(c, c === e[0]); });
+    var bu = vol.querySelector('.bulle'); if (bu.textContent !== e[1]) bu.textContent = e[1];
+  }
   function billet() { return document.querySelector('img[src*="40c3-ticket"]'); }
   yeux.style.cursor = 'grab'; yeux.style.touchAction = 'none';
   yeux.addEventListener('click', function (e) { if (yeux.dataset.tire) { e.preventDefault(); e.stopPropagation(); delete yeux.dataset.tire; } }, true);
   a.addEventListener('click', function (e) { if (yeux.dataset.tire) { e.preventDefault(); delete yeux.dataset.tire; } });
   yeux.addEventListener('pointerdown', function (e) {
     e.preventDefault(); var x0 = e.clientX, y0 = e.clientY, r0 = yeux.getBoundingClientRect(), parti = false;
+    yeux.classList.add('etonne');                    // grabbed: discreetly, they are surprised
     yeux.setPointerCapture(e.pointerId);
     var bouge = function (ev) {
       if (!parti && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
       if (!parti) { parti = true; yeux.dataset.tire = '1'; vol = yeux.cloneNode(true); vol.className = 'yeux c3-yeux-vol';
         vol.style.cssText = 'position:fixed;z-index:3000;pointer-events:none;left:' + r0.left + 'px;top:' + r0.top + 'px;transition:none';
-        document.body.appendChild(vol); yeux.style.visibility = 'hidden'; }
+        vol.classList.remove('etonne'); var bu = document.createElement('span'); bu.className = 'bulle'; vol.appendChild(bu);
+        document.body.appendChild(vol); yeux.style.visibility = 'hidden';
+        // pulled out of their button, they go through the five stages of grief as they are taken DOWN the page, towards the ticket
+        y0page = r0.top + scrollY; addEventListener('scroll', etape, { passive: true }); }
+      dernierY = ev.clientY;
       vol.style.left = (r0.left + ev.clientX - x0) + 'px'; vol.style.top = (r0.top + ev.clientY - y0) + 'px';
       var b = billet(), vp = vol.querySelectorAll('b');                  // in flight they look for the ticket
       if (b) { var rb = b.getBoundingClientRect(); regarder(vp, rb.left + rb.width / 2, rb.top + rb.height / 2);
         var sur = ev.clientX >= rb.left && ev.clientX <= rb.right && ev.clientY >= rb.top && ev.clientY <= rb.bottom;
-        b.style.outline = sur ? '4px dashed #F28931' : ''; vol.classList.toggle('soleil', sur); }   // over the ticket: sunglasses
+        b.style.outline = sur ? '4px dashed #F28931' : ''; sur40 = sur; etape(); }   // over the ticket: sunglasses
     };
     var fin = function (ev) {
+      removeEventListener('scroll', etape); yeux.classList.remove('etonne');
       yeux.removeEventListener('pointermove', bouge); yeux.removeEventListener('pointerup', fin); yeux.removeEventListener('pointercancel', fin);
       if (!parti) return;
       var b = billet(), rb = b && b.getBoundingClientRect(); if (b) b.style.outline = '';
