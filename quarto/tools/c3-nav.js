@@ -16,16 +16,28 @@
     ['violet', 'violet', 'hue-rotate(165deg)', 'hue-rotate(-165deg)'],
     ['rouge', 'rouge', 'hue-rotate(-110deg)', 'hue-rotate(110deg)'],
     ['clair', 'clair', 'invert(1) hue-rotate(180deg)', 'invert(1) hue-rotate(180deg)'],
-    ['gris', 'gris', 'grayscale(1)', '']];
-  function themeIci() { try { return localStorage.getItem('c3-theme') || 'c3'; } catch (e) { return 'c3'; } }
+    ['gris', 'gris', 'grayscale(1)', ''],
+    // the bonus: disco colours, Comic Sans, everything a bit crooked
+    ['bonus', '★ n\'importe quoi', 'hue-rotate(0deg)', '', 'html{animation:c3disco 3s linear infinite}' +
+      '@keyframes c3disco{to{filter:hue-rotate(360deg)}}@keyframes c3discoinv{to{filter:hue-rotate(-360deg)}}' +
+      'img,video,picture,canvas,iframe,.fl{animation:c3discoinv 3s linear infinite}' +
+      'body,body *:not(svg):not(path){font-family:"Comic Sans MS","Comic Neue","Chalkboard SE","Jersey 10",cursive!important}' +
+      'h1,h2,h3{transform:rotate(-2deg);text-shadow:3px 3px 0 #ff4fa3,-3px -3px 0 #3ad5ff}' +
+      'main p:nth-child(odd),.content p:nth-child(odd){transform:rotate(.6deg)}main p:nth-child(even),.content p:nth-child(even){transform:rotate(-.5deg)}' +
+      'a:hover,button:hover{animation:c3gigote .25s infinite}@keyframes c3gigote{50%{transform:rotate(3deg) scale(1.08)}}' +
+      'body{cursor:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27%3E%3Ctext y=%2726%27 font-size=%2726%27%3E%F0%9F%8D%AC%3C/text%3E%3C/svg%3E") 4 4,auto}']];
+  // a window of the split keeps its OWN theme (key c3-theme:<its id>, the id rides in the iframe's name); until one is
+  // chosen there, it follows the site's theme
+  var TUILE_ID = (CADRE && /^c3-(?:mobile|bureau):(\w+)$/.exec(window.name || '') || [])[1], THEME_CLE = TUILE_ID ? 'c3-theme:' + TUILE_ID : 'c3-theme';
+  function themeIci() { try { return localStorage.getItem(THEME_CLE) || localStorage.getItem('c3-theme') || 'c3'; } catch (e) { return 'c3'; } }
   function themeMettre() {
     var t = THEMES.filter(function (x) { return x[0] === themeIci(); })[0] || THEMES[0], st = document.getElementById('c3-theme');
     if (!st) { st = document.createElement('style'); st.id = 'c3-theme'; (document.head || document.documentElement).appendChild(st); }
-    st.textContent = t[2] ? 'html{filter:' + t[2] + '}' + (t[3] ? 'img,video,picture,canvas,svg image,iframe,.fl{filter:' + t[3] + '}' : 'iframe{filter:none}') : '';
+    st.textContent = t[4] ? t[4] : t[2] ? 'html{filter:' + t[2] + '}' + (t[3] ? 'img,video,picture,canvas,svg image,iframe,.fl{filter:' + t[3] + '}' : 'iframe{filter:none}') : '';
     document.querySelectorAll('#c3-nav .theme li a').forEach(function (a) { var o = a.dataset.t === t[0]; a.classList.toggle('ici', o); a.setAttribute('aria-current', o ? 'true' : 'false'); });
   }
   themeMettre();
-  addEventListener('storage', function (e) { if (e.key === 'c3-theme') themeMettre(); });
+  addEventListener('storage', function (e) { if (e.key === THEME_CLE || e.key === 'c3-theme') themeMettre(); });
   // a window of the split: the band always spread out (never folded behind « menu »), compact so it fits
   var CADRE_ETROIT = false;
   // over the slides (/talk): no band, only the flag of the translation, small, at the top right
@@ -224,7 +236,7 @@
   tb.setAttribute('aria-label', 'thème de couleurs'); tb.appendChild(el('span', 'pal', '◐')); tb.appendChild(el('span', 'tt', 'thème'));
   THEMES.forEach(function (T) {
     var li = el('li'), a = el('a', '', T[1]); a.href = '#'; a.dataset.t = T[0]; a.setAttribute('role', 'button');
-    a.addEventListener('click', function (e) { e.preventDefault(); try { localStorage.setItem('c3-theme', T[0]); } catch (er) {} themeMettre(); ouvrir(null, false); });
+    a.addEventListener('click', function (e) { e.preventDefault(); try { localStorage.setItem(THEME_CLE, T[0]); } catch (er) {} themeMettre(); ouvrir(null, false); });
     li.appendChild(a); tul.appendChild(li);
   });
   tm.appendChild(tb); tm.appendChild(tul); menus.push(tm);
@@ -301,9 +313,22 @@
   }
   function feteSur(n, mot) { requestAnimationFrame(function () { var v = tuileVue.get(n); if (v) fete(place(v), mot); }); }
   function gelee(v) { v.classList.remove('jelly'); void v.offsetWidth; v.classList.add('jelly'); setTimeout(function () { v.classList.remove('jelly'); }, 700); }
+  // a new window of the split gets a theme at random, never its neighbour's
+  function nouvelleTuile(voisin) {
+    var k = Math.random().toString(36).slice(2, 9), deja = 'c3';
+    try { deja = (voisin && voisin.k && localStorage.getItem('c3-theme:' + voisin.k)) || localStorage.getItem('c3-theme') || 'c3';
+      var choix = THEMES.filter(function (t) { return t[0] !== deja && t[0] !== 'bonus'; });
+      if (Math.random() < 0.1) choix = [THEMES[THEMES.length - 1]];       // now and then, the bonus
+      localStorage.setItem('c3-theme:' + k, choix[Math.floor(Math.random() * choix.length)][0]);
+      if (voisin && !voisin.k) { voisin.k = Math.random().toString(36).slice(2, 9); localStorage.setItem('c3-theme:' + voisin.k, deja); }
+    } catch (e) {}
+    return { u: dedans ? '/web/' : '/', k: k };
+  }
   function animer(n, k) { feuilles(n).forEach(function (x) { anim.set(x, k); }); }
   function tuilesLire() { try { var t = JSON.parse(localStorage.getItem('c3-tiles') || 'null'); return t && (t.d || t.u) ? t : null; } catch (e) { return null; } }
-  function tuilesGarder() { try { if (TUILES) localStorage.setItem('c3-tiles', JSON.stringify(TUILES)); else localStorage.removeItem('c3-tiles'); } catch (e) {} }
+  function tuilesGarder() { try { if (TUILES) localStorage.setItem('c3-tiles', JSON.stringify(TUILES)); else localStorage.removeItem('c3-tiles');
+      var ks = {}; feuilles(TUILES).forEach(function (x) { if (x.k) ks['c3-theme:' + x.k] = 1; });   // themes of windows gone: forgotten
+      for (var i = localStorage.length - 1; i >= 0; i--) { var c = localStorage.key(i); if (/^c3-theme:/.test(c) && !ks[c]) localStorage.removeItem(c); } } catch (e) {} }
   function tuilesPeut() { return !MINI && !CADRE && !(window.matchMedia && matchMedia('(max-width:900px)').matches); }
   function feuilles(n, out) { out = out || []; if (!n) return out; if (n.d) { feuilles(n.a, out); feuilles(n.b, out); } else out.push(n); return out; }
   function parentDe(n, x, p) { if (!n || !n.d) return null; if (n.a === x || n.b === x) return n; return parentDe(n.a, x) || parentDe(n.b, x); }
@@ -313,7 +338,7 @@
   function tuileOrdre(quoi) {
     if (CADRE) { try { window.top.postMessage({ c3: 'tuile', quoi: quoi }, location.origin); } catch (e) {} return; }
     if (!tuilesPeut()) return;
-    if (quoi === 'v' || quoi === 'h') { var nb = { u: dedans ? '/web/' : '/' }; TUILES = { d: quoi, f: 0.5, a: { u: adresseIci() }, b: nb };
+    if (quoi === 'v' || quoi === 'h') { var na = { u: adresseIci() }, nb = nouvelleTuile(na); TUILES = { d: quoi, f: 0.5, a: na, b: nb };
       anim.set(nb, 'drop'); anim.set(TUILES.a, 'jelly'); tuilesGarder(); tuilesRendre(); feteSur(nb, 'Sweet!'); }
   }
   addEventListener('message', function (e) {
@@ -321,7 +346,7 @@
     var x = null; tuileVue.forEach(function (v, f) { if (v.querySelector('iframe').contentWindow === e.source) x = f; });
     if (!x) return;
     var q = e.data.quoi;
-    if (q === 'v' || q === 'h') { var nb = { u: dedans ? '/web/' : '/' }; remplacer(x, { d: q, f: 0.5, a: x, b: nb });
+    if (q === 'v' || q === 'h') { var nb = nouvelleTuile(x); remplacer(x, { d: q, f: 0.5, a: x, b: nb });
       anim.set(nb, 'drop'); anim.set(x, 'jelly'); tuilesGarder(); tuilesRendre(); feteSur(nb, 'Sweet!'); }
     else if (q === 'fermer') tuileFermer(x, tuileVue.get(x));
     else if (q === 'tout') tuilesFin(feuilles(TUILES)[0].u);
@@ -382,6 +407,7 @@
     c.appendChild(x); c.appendChild(sep); c.appendChild(y); return c;
   }
   function fenetre(n) {
+    if (!n.k) { n.k = Math.random().toString(36).slice(2, 9); tuilesGarder(); }   // the window's id (its theme)
     var v = el('div', 'vol'), f = el('iframe'), barre = el('div', 'outils');
     f.title = 'le site'; f.setAttribute('allow', 'microphone; autoplay; fullscreen');
     f.src = /^\/[^\/]/.test(n.u || '') || n.u === '/' ? n.u : (dedans ? '/web/' : '/');
@@ -404,7 +430,7 @@
         if (!cible) return;
         var m = null; tuileVue.forEach(function (vv, ff) { if (vv === cible) m = ff; });
         if (!m) return;
-        var t = { u: n.u, b: n.b }; n.u = m.u; n.b = m.b; m.u = t.u; m.b = t.b;
+        var t = { u: n.u, b: n.b, k: n.k }; n.u = m.u; n.b = m.b; n.k = m.k; m.u = t.u; m.b = t.b; m.k = t.k;
         anim.set(n, 'swapa'); anim.set(m, 'swapb'); var rc = place(cible);
         tuilesGarder(); tuilesRendre(); fete(rc, 'Tasty!');
       };
@@ -416,7 +442,7 @@
       if (!n.b) { f.style.width = f.style.height = f.style.transform = ''; return; }
       var k = v.clientWidth / 1280; f.style.width = '1280px'; f.style.height = (v.clientHeight / k) + 'px'; f.style.transform = 'scale(' + k + ')';
     };
-    var mettre = function () { f.name = n.b ? 'c3-bureau' : 'c3-mobile'; lay.textContent = n.b ? 'mobile' : 'bureau';
+    var mettre = function () { f.name = (n.b ? 'c3-bureau' : 'c3-mobile') + ':' + n.k; lay.textContent = n.b ? 'mobile' : 'bureau';
       lay.title = n.b ? 'mise en page mobile' : 'mise en page bureau'; echelle(); };
     lay.addEventListener('click', function () { n.b = n.b ? 0 : 1; tuilesGarder(); mettre(); gelee(v); fete(place(v), 'Yummy!');
       try { f.contentWindow.location.reload(); } catch (e) {} });
