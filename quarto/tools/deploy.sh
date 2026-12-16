@@ -3,7 +3,7 @@
 # Apache on 159.173.149.243, behind Cloudflare).
 # Cloudflare keeps a video 4 hours (max-age=14400): a re-recorded take would not show. So the talk.html
 # sent there names each video and image with ?v=<its md5>: a new take is a new URL. It also gets the
-# site's cookie banner (tools/site-cookies.html), which the talk does not carry. The local
+# site's cookie banner (tools/site-cookies.html) and the flag of the translation (tools/c3-nav.js), which the talk does not carry. The local
 # talk.html is left as Quarto wrote it. Run as the user whose ssh key the server knows (nirvana).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -29,6 +29,9 @@ python3 -I - "$t/talk.html" tools/site-cookies.html <<'PY'
 import sys
 p, b = sys.argv[1], open(sys.argv[2], encoding="utf-8").read()
 s = open(p, encoding="utf-8").read(); i = s.rindex("</body>")
+# and tools/c3-nav.js: over the slides it shows no band, only the flag of the translation (top right)
+import hashlib
+b += '<!--c3-nav--><script src="/c3-nav.js?v=%s"></script><!--/c3-nav-->\n' % hashlib.md5(open("tools/c3-nav.js", "rb").read()).hexdigest()[:10]
 open(p, "w", encoding="utf-8").write(s[:i] + b + s[i:])
 PY
 rsync -a --checksum --relative talk_files fonts screens/ "${M[@]}" "$H:$D/"

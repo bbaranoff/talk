@@ -18,10 +18,11 @@ P = {  # key: (url, name, what it is)
     "dm":    ("/dm/",       "DM",        "casser A5/1 à la main"),
     "fight": ("/fight/",    "FIGHT",     "l'arène A5/1"),
     "cours": ("/cours/",    "cours SDR", "le SDR Blackbook"),
-    "a51":   ("/cours/fr/2G/a51.html", "cours A5/1", "le chapitre du cours"),
-    "gsm":   ("/cours/fr/2G/gsm-basics.html", "cours GSM", "les bases, dans le cours"),
+    "a51":   ("/cours/2G/a51.html", "cours A5/1", "le chapitre du cours"),
+    "gsm":   ("/cours/2G/gsm-basics.html", "cours GSM", "les bases, dans le cours"),
     "me":    ("/me/",       "qui suis-je", "labo, cours, projets"),
     "dino":  ("/dino/",     "dino",      "le jeu"),
+    "telnet": ("/telnet/",  "telnet",    "le VTY de ton mobile émulé"),
 }
 CSS = '''<style>
 a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
@@ -86,12 +87,12 @@ def tree(root, f):
 JOBS = {
     "about": lambda: edit("about/index.html", about),
     "dm":    lambda: edit("hosted/dm/index.html",    lambda s: after(s, r'</h1>', band(["tp", "fight", "a51", "c54x", "talk", "about"]))),
-    "tp":    lambda: edit("hosted/tp/index.html",    lambda s: after(s, r'</h1>', band(["dm", "fight", "gsm", "qosmo", "c54x", "talk"]))),
+    "tp":    lambda: edit("hosted/tp/index.html",    lambda s: after(s, r'</h1>', band(["dm", "fight", "telnet", "gsm", "qosmo", "c54x", "talk"]))),
     "fight": lambda: edit("hosted/fight/index.html", lambda s: after(s, r'</h1>', band(["tp", "dm", "a51", "talk", "about"]))),
-    "c54x_exe": lambda: edit("hosted/c54x_exe/index.html", lambda s: after(s, r'<!--/c3-pdf-->', band(["qosmo", "talk", "tp", "dm", "about"]))),
-    "qosmo": lambda: edit("hosted/qosmo/index.html", lambda s: after(s, r'<!--/c3-pdf-->', band(["c54x", "talk", "tp", "cours", "about"]))),
+    "c54x_exe": lambda: edit("hosted/c54x_exe/index.html", lambda s: after(s, r'<!--/c3-pdf-->', band(["qosmo", "talk", "tp", "telnet", "dm", "about"]))),
+    "qosmo": lambda: edit("hosted/qosmo/index.html", lambda s: after(s, r'<!--/c3-pdf-->', band(["c54x", "talk", "tp", "telnet", "cours", "about"]))),
     "dino":  lambda: edit("hosted/dino/index.html",  lambda s: after(s, r'</footer>', band(["talk", "fight", "tp", "about"], extra=' style="width:min(980px,100%)"'))),
-    "cours": lambda: tree("hosted/cours", lambda s: before(s, r'</div>\s*</div>\s*</nav>', band(["talk", "tp", "dm", "c54x", "qosmo", "me", "about"], side=True))),
+    "cours": lambda: tree("hosted/cours", lambda s: before(s, r'</div>\s*</div>\s*</nav>', band(["talk", "tp", "dm", "c54x", "qosmo", "me", "about"], side=True)) if "wy-nav-side" in s else s),   # not the old-address stubs (fr/, en/)
     "me":    lambda: tree("hosted/me",    lambda s: before(s, r'<a class="sidebar-link"', band(["talk", "cours", "tp", "dm", "c54x", "qosmo", "about"], side=True)) if '<a class="sidebar-link"' in s else s),
 }
 for k in (sys.argv[1:] or list(JOBS)):

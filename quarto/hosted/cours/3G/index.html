@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3G : UMTS/HSPA/HSPA+ — Software Defined Radio 1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3">
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7">
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=29a6c3e3"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../about.html">
+    <link rel="index" title="Index" href="../genindex.html">
+    <link rel="search" title="Search" href="../search.html">
+    <link rel="next" title="L’évolution de la 2G vers la 3G : la révolution de l’internet mobile" href="evolution.html">
+    <link rel="prev" title="A5/1 — Chiffrement GSM" href="../2G/a51.html"> 
+<script>(function(){var l;try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("c3-lang")}catch(e){}
+if(l!=="fr"&&l!=="en")l=/^fr/i.test(navigator.language||"fr")?"fr":"en";document.documentElement.setAttribute("data-lang",l);try{localStorage.setItem("c3-lang",l)}catch(e){}})();</script>
+<style>html[data-lang="en"] .lang-fr,html:not([data-lang="en"]) .lang-en{display:none!important}
+li.c3-en-first>a{display:none!important}
+li.c3-en-first{list-style:none!important}
+#c3-lang{float:right;display:flex;margin:0 0 10px 14px;font:700 14px/1 Hack,monospace;border:2px solid #F28931}
+#c3-lang button{font:inherit;padding:7px 11px;border:0;background:#001300;color:#F28931;cursor:pointer}
+html:not([data-lang="en"]) #c3-lang button[data-l="fr"],html[data-lang="en"] #c3-lang button[data-l="en"]{background:#F28931;color:#001300}
+@media print{#c3-lang{display:none}}</style>
+<link rel="stylesheet" href="/fonts/fonts.css" />
+<link rel="stylesheet" href="../_static/c3-rtd.css?v=daa3a7ed00" />
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Software Defined Radio
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs">
+    <input type="hidden" name="check_keywords" value="yes">
+    <input type="hidden" name="area" value="default">
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Menu SDR</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../sdr/index.html"><span class="lang-fr">SDR</span><span class="lang-en">SDR</span></a></li>
+<li class="toctree-l1 lang-en c3-en-first"><a class="reference internal" href="../sdr/index.html#id1">SDR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../2G/index.html"><span class="lang-fr">2G : GSM/GPRS/EDGE</span><span class="lang-en">2G</span></a></li>
+<li class="toctree-l1 lang-en c3-en-first"><a class="reference internal" href="../2G/index.html#g">2G</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#"><span class="lang-fr">3G : UMTS/HSPA/HSPA+</span><span class="lang-en">3G : UMTS/HSPA/HSPA+</span></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#navigation-rapide">Navigation rapide</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="evolution.html"><span class="lang-fr">L’évolution de la 2G vers la 3G : la révolution de l’internet mobile</span><span class="lang-en">The evolution from 2G to 3G: the mobile internet revolution</span></a></li>
+<li class="toctree-l3 lang-en c3-en-first"><a class="reference internal" href="evolution.html#the-evolution-from-2g-to-3g-the-mobile-internet-revolution">The evolution from 2G to 3G: the mobile internet revolution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tutorial.html"><span class="lang-fr">OpenBTS-UMTS : Installation et utilisation rapide (Ubuntu, USRP)</span><span class="lang-en">OpenBTS-UMTS Quick Install &amp; Usage (Ubuntu, USRP)</span></a></li>
+<li class="toctree-l3 lang-en c3-en-first"><a class="reference internal" href="tutorial.html#openbts-umts-quick-install-usage-ubuntu-usrp">OpenBTS-UMTS Quick Install &amp; Usage (Ubuntu, USRP)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 lang-en c3-en-first"><a class="reference internal" href="#id1">3G : UMTS/HSPA/HSPA+</a><ul>
+<li class="toctree-l2 lang-en"><a class="reference internal" href="#quick-access">Quick Access</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../4G/index.html"><span class="lang-fr">4G : LTE/LTE+</span><span class="lang-en">4G : LTE/LTE+</span></a></li>
+<li class="toctree-l1 lang-en c3-en-first"><a class="reference internal" href="../4G/index.html#id1">4G : LTE/LTE+</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../5G/index.html"><span class="lang-fr">5G : NSA/SA</span><span class="lang-en">5G : NSA/SA</span></a></li>
+<li class="toctree-l1 lang-en c3-en-first"><a class="reference internal" href="../5G/index.html#id1">5G : NSA/SA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html"><span class="lang-fr">Q&amp;A</span><span class="lang-en">Q&amp;A</span></a></li>
+<li class="toctree-l1 lang-en c3-en-first"><a class="reference internal" href="../faq.html#id1">Q&amp;A</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about.html"><span class="lang-fr">Qui suis je</span><span class="lang-en">Who am I</span></a></li>
+<li class="toctree-l1 lang-en c3-en-first"><a class="reference internal" href="../about.html#who-am-i">Who am I</a></li>
+</ul>
+
+        
+
+
+<!--c3-refs--><style>
+a.c3-ref{display:inline-block;margin:0 .2em;padding:.02em .5em;background:#F28931;color:#031202!important;font-weight:700;
+ font-size:.85em;line-height:1.5;text-decoration:none!important;border:0!important;white-space:nowrap;font-family:"Hack",monospace}
+a.c3-ref:hover{background:#FAB93E;color:#031202!important}
+.c3-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:1.2em 0 1.6em;padding:.7em .9em;border:2px solid #F28931;
+ font-family:"Hack",monospace;font-size:.85rem;line-height:1.4;text-align:left}
+.c3-refs .t{font-family:"Jersey 10","Hack",monospace;font-size:1.5rem;line-height:1;color:#F28931;letter-spacing:1px;margin-right:.3em}
+.c3-refs a{display:inline-block;padding:.2em .6em;background:#F28931;color:#031202!important;text-decoration:none!important;border:0!important;font-weight:700}
+.c3-refs a small{font-weight:400;font-size:.92em}
+.c3-refs a:hover{background:#FAB93E;color:#031202!important}
+.c3-refs.side{flex-direction:column;align-items:stretch;margin:1.2em .9em;gap:6px}
+@media print{.c3-refs,a.c3-ref{display:none!important}}
+</style><nav class="c3-refs side" aria-label="Voir aussi"><span class="t">voir aussi</span><a href="/talk/">le talk <small>— les slides du 40C3</small></a><a href="/tp/">TP <small>— le banc GSM sans radio</small></a><a href="/dm/">DM <small>— casser A5/1 à la main</small></a><a href="/c54x_exe/">c54x_exe <small>— l'émulateur du DSP</small></a><a href="/qosmo/">qosmo <small>— le Calypso dans QEMU</small></a><a href="/me/">qui suis-je <small>— labo, cours, projets</small></a><a href="/about/">about <small>— le dossier CCC</small></a></nav><!--/c3-refs-->
+</div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Software Defined Radio</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">3G : UMTS/HSPA/HSPA+</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/3G/index.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div id="c3-lang" role="group" aria-label="Langue / Language"><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div>
+<script>document.querySelectorAll("#c3-lang button").forEach(function(b){b.addEventListener("click",function(){var l=b.getAttribute("data-l");
+document.documentElement.setAttribute("data-lang",l);try{localStorage.setItem("c3-lang",l)}catch(e){}
+if(/[?&]lang=/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}});});</script>
+
+             
+  <section id="g-umts-hspa-hspa" class="lang-fr">
+<h1>3G : UMTS/HSPA/HSPA+<a class="headerlink" href="#g-umts-hspa-hspa" title="Link to this heading"></a></h1>
+<section id="navigation-rapide">
+<h2>Navigation rapide<a class="headerlink" href="#navigation-rapide" title="Link to this heading"></a></h2>
+<p><span id="c3-lang-en"></span></p>
+</section>
+</section>
+<section id="id1" class="lang-en">
+<h1>3G : UMTS/HSPA/HSPA+<a class="headerlink" href="#id1" title="Link to this heading"></a></h1>
+<section id="quick-access">
+<h2>Quick Access<a class="headerlink" href="#quick-access" title="Link to this heading"></a></h2>
+</section>
+</section>
+
+
+           <div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="evolution.html"><span class="lang-fr">L’évolution de la 2G vers la 3G : la révolution de l’internet mobile</span><span class="lang-en">The evolution from 2G to 3G: the mobile internet revolution</span></a></li>
+<li class="toctree-l1 lang-en c3-en-first"><a class="reference internal" href="evolution.html#the-evolution-from-2g-to-3g-the-mobile-internet-revolution">The evolution from 2G to 3G: the mobile internet revolution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html"><span class="lang-fr">OpenBTS-UMTS : Installation et utilisation rapide (Ubuntu, USRP)</span><span class="lang-en">OpenBTS-UMTS Quick Install &amp; Usage (Ubuntu, USRP)</span></a></li>
+<li class="toctree-l1 lang-en c3-en-first"><a class="reference internal" href="tutorial.html#openbts-umts-quick-install-usage-ubuntu-usrp">OpenBTS-UMTS Quick Install &amp; Usage (Ubuntu, USRP)</a></li>
+</ul>
+</div>
+</div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../2G/a51.html" class="btn btn-neutral float-left" title="A5/1 — Chiffrement GSM" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="evolution.html" class="btn btn-neutral float-right" title="L’évolution de la 2G vers la 3G : la révolution de l’internet mobile" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr>
+
+  <div role="contentinfo">
+    <p>© Copyright 2025, Bastien Baranoff.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+<!--c3-cookies-->
+<!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
+     in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
+     The site sets no cookie (curl -sI https://c54x.org/: no Set-Cookie) and tracks nobody: the banner says so.
+     « OK » is kept in localStorage, which is not a cookie either (value ok2 since the banner offers the intro:
+     who had said OK to the first banner is shown the new one once).
+     « watch intro »: a box the visitor ticks (never ticked for them). Then OK plays a terminal gag, all of it
+     drawn by the script below: a pretend nmap of the visitor's own address, a pretend ssh, a pretend ngrok.
+     The address shown is the visitor's real public one, and the banner warns them of it before they tick.
+     NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
+     (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
+     The last line says it was a joke. Also played by the address ending in #intro.
+     « sign in / sign up » is no longer here: it is in the band at the top of the pages (tools/c3-nav.js). -->
+<style>
+#c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
+  padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
+#c3-cookies.on { display: flex; }
+#c3-cookies b { color: #ffbc40; }
+#c3-cookies span { flex: 1; }
+#c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
+#c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
+#c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
+@media (max-width: 700px) { #c3-cookies { flex-wrap: wrap; gap: 12px; font-size: 15px; } }
+#c3-intro { position: fixed; inset: 0; z-index: 2000; background: #001300; color: #ebedf0; overflow: auto; cursor: pointer;
+  padding: 5vh 5vw; font: clamp(13px, 1.25vw + 6px, 22px)/1.45 Hack, "DejaVu Sans Mono", monospace; }
+#c3-intro pre { margin: 0; font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-all; }
+#c3-intro .g { color: #75b44b; } #c3-intro .b { color: #4aa3ff; } #c3-intro .r { color: #ff4a3a; } #c3-intro .y { color: #ffbc40; }
+#c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
+#c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
+@keyframes c3-blink { 50% { opacity: 0; } }
+@media print { #c3-cookies, #c3-intro { display: none !important; } }
+</style>
+<div id="c3-cookies" role="region" aria-label="Cookies">
+  <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
+  <div class="intro">
+    <label><input type="checkbox" id="c3-watch"> watch intro</label>
+    <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
+  </div>
+  <button type="button">OK</button>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('c3-cookies'), vu = false;
+  try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+
+  // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
+  function intro() {
+    if (document.getElementById('c3-intro')) return;
+    var o = document.createElement('div'); o.id = 'c3-intro'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Intro');
+    var pre = document.createElement('pre'), cur = document.createElement('span'); cur.className = 'cur';
+    o.appendChild(pre); pre.appendChild(cur); document.body.appendChild(o);
+    var fini = false, fast = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close() { fini = true; o.remove(); document.removeEventListener('keydown', key);
+      if (location.hash === '#intro') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }   // so it can be played again
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close(); }
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    function put(cls, txt) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; pre.insertBefore(s, cur); o.scrollTop = o.scrollHeight; return s; }
+    function wait(ms) { return new Promise(function (ok) { setTimeout(ok, fast ? 0 : ms); }); }
+    async function type(txt) { for (var i = 0; i < txt.length && !fini; i++) { put('', txt[i]); await wait(35 + Math.random() * 70); } }
+    async function out(lines, ms) { for (var i = 0; i < lines.length && !fini; i++) { var l = lines[i]; put(l[0], l[1] + '\n'); await wait(ms); } }
+    function me() { put('g', 'nirvana'); put('', '@'); put('b', 'c54x.org'); put('', ':# '); }
+    function root(ip) { put('r', 'root'); put('', '@'); put('y', ip); put('', ':# '); }
+    function myip() {   // « what is my address », asked to this very site (Cloudflare's trace page): no third party
+      return fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { var m = /^ip=(.+)$/m.exec(t); return m ? m[1].trim() : 'your-public-ip'; })
+        .catch(function () { return 'your-public-ip'; });
+    }
+    (async function () {
+      var ip = await myip(), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var quand = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var port = 10000 + Math.floor(Math.random() * 9000);
+      await wait(500); me(); await wait(600); await type('nmap ' + ip); put('', '\n'); await wait(500);
+      await out([['d', 'Starting Nmap 7.94SVN ( https://nmap.org ) at ' + quand],
+                 ['', 'Nmap scan report for ' + ip], ['', 'Host is up (0.021s latency).'],
+                 ['d', 'Not shown: 999 filtered tcp ports (no-response)'],
+                 ['', 'PORT   STATE SERVICE']], 380);
+      put('', '22/tcp '); put('g', 'open'); put('', '  ssh\n'); await wait(700);
+      await out([['d', '\nNmap done: 1 IP address (1 host up) scanned in 4.20 seconds']], 500);
+      me(); await wait(500); await type('ssh root@' + ip); put('', '\n'); await wait(700);
+      put('', "root@" + ip + "'s password: "); await wait(900); await type('********'); put('', '\n'); await wait(600);
+      await out([['d', 'Last login: ' + d.toDateString() + ' from 10.99.0.2'], ['', '']], 300);
+      root(ip); await wait(600); await type('ngrok tcp 22'); put('', '\n\n'); await wait(700);
+      put('b', 'ngrok'); put('d', '                                            (Ctrl+C to quit)\n\n'); await wait(250);
+      await out([['', 'Session Status                '], ['', 'Account                       nirvana (Plan: Free)'],
+                 ['', 'Version                       3.14.1'], ['', 'Region                        Europe (eu)'],
+                 ['', 'Latency                       21ms'],
+                 ['', 'Web Interface                 http://127.0.0.1:4040'],
+                 ['y', 'Forwarding                    tcp://0.tcp.eu.ngrok.io:' + port + ' -> localhost:22'],
+                 ['', ''], ['d', 'Connections                   ttl     opn     rt1     rt5     p50     p90'],
+                 ['d', '                              1       1       0.00    0.00    0.00    0.00'], ['', '']], 220);
+      var st = pre.querySelectorAll('span'); for (var i = 0; i < st.length; i++) if (st[i].textContent === 'Session Status                \n') { st[i].textContent = 'Session Status                '; var on = document.createElement('span'); on.className = 'g'; on.textContent = 'online\n'; st[i].after(on); }
+      await wait(1400);
+      await out([['o', '# Just kidding. Nothing was scanned, nothing was opened: this was JavaScript, drawn in your own browser.'],
+                 ['o', '# Your address was shown to you only, and kept nowhere. Welcome to c54x.org.'],
+                 ['d', '\n[ click, Enter or Esc to close ]']], 500);
+    })();
+  }
+  if (location.hash === '#intro') intro();
+  window.addEventListener('hashchange', function () { if (location.hash === '#intro') intro(); });   // a link to #intro on the page
+  if (vu) return;
+  b.classList.add('on');
+  b.querySelector('button').addEventListener('click', function () {
+    try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {}
+    b.classList.remove('on');
+    if (document.getElementById('c3-watch').checked) intro();
+  });
+})();
+</script>
+<!--/c3-cookies-->
+<!--c3-nav--><script src="/c3-nav.js?v=0e3a9d1db1"></script><!--/c3-nav-->
+</body>
+</html>

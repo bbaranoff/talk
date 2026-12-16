@@ -39,5 +39,7 @@ if os.path.exists(p):
     json.dump(j, open(p, "w", encoding="utf-8"), ensure_ascii=False)
 print("c3:", n, "pages")
 PY
+python3 -I tools/videos.py > /dev/null   # the videos hosted on the site, in the pages they fit (see PLACES there)
 python3 -I tools/refs.py me   # the orange cross-references to the other pages of c54x.org
 find "$OUT" -name "*.html" -print0 | xargs -0 python3 -I tools/cookies.py --top > /dev/null   # the site cookie banner (and its intro), at the top
+find "$OUT" -name "*.html" -print0 | xargs -0 python3 -I tools/nav.py > /dev/null   # the band at the top: menus, FAQ, sign in / sign up

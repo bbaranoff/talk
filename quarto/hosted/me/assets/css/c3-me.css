@@ -33,3 +33,6 @@ h1,h2,.prose h1,.prose h2,.prose .hero h1,.brand-text strong,.topbar-title,.nav-
 ::selection{ background:#75b44b; color:#001300; }
 .hero{ background:#0a1f08!important; background-image:none!important; }
 .prose h1 code{ font-size:.8em; background:transparent; border:0; color:#ffbc40; }
+
+/* the text two sizes up */
+html{ font-size:120%; }

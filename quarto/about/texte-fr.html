@@ -569,7 +569,7 @@ dans l’ancien dépôt, ARM7 sur la slide 4).</li>
      NOTHING is scanned or contacted: the address is read from Cloudflare's own /cdn-cgi/trace on this site
      (the visitor's browser asking c54x.org « what is my address »), shown to them only, kept nowhere.
      The last line says it was a joke. Also played by the address ending in #intro.
-     It also carries « sign in / sign up » (top right of every page but the slides): the web console, /web. -->
+     « sign in / sign up » is no longer here: it is in the band at the top of the pages (tools/c3-nav.js). -->
 <style>
 #c3-cookies { position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 1000; display: none; align-items: center; gap: 24px;
   padding: 16px 22px; background: #001300; color: #ebedf0; border: 2px solid #75b44b; font: 18px/1.4 Hack, monospace; }
@@ -589,11 +589,7 @@ dans l’ancien dépôt, ARM7 sur la slide 4).</li>
 #c3-intro .d { color: #9fc9a8; } #c3-intro .o { color: #F28931; font-weight: 700; }
 #c3-intro .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: #75b44b; animation: c3-blink 1s steps(1) infinite; }
 @keyframes c3-blink { 50% { opacity: 0; } }
-#c3-auth { position: fixed; top: 14px; right: 18px; z-index: 900; display: flex; gap: 8px; font: 700 15px/1 Hack, monospace; }
-#c3-auth a { padding: 8px 12px; text-decoration: none; border: 2px solid #F28931; background: #001300; color: #F28931; }
-#c3-auth a.up { background: #F28931; color: #001300; }
-@media (max-width: 700px) { #c3-auth { position: absolute; top: 8px; right: 8px; font-size: 13px; } }
-@media print { #c3-cookies, #c3-intro, #c3-auth { display: none !important; } }
+@media print { #c3-cookies, #c3-intro { display: none !important; } }
 </style>
 <div id="c3-cookies" role="region" aria-label="Cookies">
   <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics. Your OK is kept in your browser's local storage, nowhere else.</span>
@@ -605,16 +601,6 @@ dans l’ancien dépôt, ARM7 sur la slide 4).</li>
 </div>
 <script>
 (function () {
-  // sign in / sign up, top right of every page (not over the slides): the web console of the bench (/web).
-  // Signed in (marker cookie c54x_in, left by the sign-in): the console and sign out instead.
-  if (!document.querySelector('.reveal') && !document.getElementById('c3-auth')) {
-    var n = document.createElement('nav'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
-    n.id = 'c3-auth'; n.setAttribute('aria-label', 'Web console');
-    (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
-            : [['sign in', '/web/_auth/', ''], ['sign up', '/web/_auth/signup', 'up']]).forEach(function (l) {
-      var a = document.createElement('a'); a.textContent = l[0]; a.href = l[1]; if (l[2]) a.className = l[2]; n.appendChild(a); });
-    document.body.appendChild(n);
-  }
   var b = document.getElementById('c3-cookies'), vu = false;
   try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
 
@@ -682,5 +668,6 @@ dans l’ancien dépôt, ARM7 sur la slide 4).</li>
 })();
 </script>
 <!--/c3-cookies-->
+<!--c3-nav--><script src="/c3-nav.js?v=0e3a9d1db1"></script><!--/c3-nav-->
 </body>
 </html>

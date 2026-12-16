@@ -5,14 +5,14 @@
   --dark:#001300; --neutral:#ebedf0; --primary:#75b44b;
   --teal:#15ada3; --amber:#ffbc40; --soft:#9fc9a8;
 }
-html{color:var(--neutral)!important;background:var(--dark)!important}
+html{color:var(--neutral)!important;background:var(--dark)!important;font-size:120%}   /* the text two sizes up (16 -> 19 px) */
 body{
   background:var(--dark)!important;color:var(--neutral)!important;
   font-family:"Hack","DejaVu Sans Mono",monospace!important;
-  max-width:62em!important;line-height:1.55;
-  margin:0 auto!important;padding:3vh 3vw 7vh!important;
+  max-width:80vw!important;line-height:1.55;          /* margins: 10% - 80% - 10% of the window */
+  margin:0 auto!important;padding:3vh 0 7vh!important;
 }
-@media(max-width:600px){body{padding:3vh 4vw 7vh!important;font-size:0.95em}}
+@media(max-width:600px){body{max-width:none!important;padding:3vh 4vw 7vh!important;font-size:0.95em}}
 a{color:var(--primary)!important;text-decoration:none;border-bottom:2px solid var(--teal)}
 a:hover{color:var(--amber)!important;border-color:var(--amber)!important}
 a:visited{color:var(--primary)!important}

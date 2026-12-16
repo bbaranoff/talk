@@ -1,0 +1,122 @@
+# 4G : LTE/LTE+
+
+Retrouve ici les principales solutions logicielles pour déployer, expérimenter ou auditer des réseaux 4G/LTE :
+— pour la recherche, les tests sécurité, l’enseignement ou le prototypage.
+
+---
+
+## Navigation rapide
+
+```{toctree}
+:maxdepth: 2
+:caption: Menu 4G
+srsran.md
+```
+
+---
+
+## Présentation rapide des stacks
+
+### srsRAN (ex-srsLTE)
+
+* **Description** : Suite logicielle complète (eNodeB, EPC, UE) pour LTE (4G) et NR (5G), très utilisée en recherche et prototypage.
+* **Points forts** : Facile à installer (PPA dispo), docs claires, compatible SDR, supporte 4G/5G, mode standalone ou intégré.
+* **Usage** : eNodeB, EPC, UE logiciel, analyse réseau, tests sécurité, PoC radio.
+
+### OpenLTE
+
+* **Description** : Projet plus minimaliste, focalisé sur la réception LTE, décodage de signaux et expérimentation SDR.
+* **Points forts** : Ultra-léger, simple pour décodage cellId et démo LTE, peu adapté aux déploiements complets.
+* **Usage** : Décodage de signaux LTE, identification cellId, analyse spectrale, démos SDR.
+
+### OpenAirInterface (OAI)
+
+* **Description** : Plateforme de recherche télécom très complète (4G, 5G), compatible eNodeB, EPC, gNodeB.
+* **Points forts** : Architecture fidèle aux standards 3GPP, nombreux modules, forte communauté académique.
+* **Usage** : Recherche, tests avancés (core + RAN), expérimentation multi-cellules, protocoles 3GPP à jour.
+
+### Open5GS
+
+* **Description** : Core réseau EPC (LTE/4G) et 5GC (5G) en open source, API moderne, très modulaire.
+* **Points forts** : Core pur (pas de RAN), facile à intégrer avec eNodeB tiers (srsRAN, OAI…), support Docker/K8s, API REST.
+* **Usage** : Déploiement d’un cœur LTE/5G, intégration réseaux privés, test core standalone ou mixte, dev d’applications réseau.
+
+---
+
+## Comparatif rapide
+
+| **Stack**   | **Rôle**        | **Licence** | **Points forts**       | **Limites**                   |
+| ----------- | --------------- | ----------- | ---------------------- | ----------------------------- |
+| **srsRAN**  | eNodeB, EPC, UE | AGPLv3      | Facile, 4G/5G, SDR     | Perf. modérée, support SDR    |
+| **OpenLTE** | Rx LTE, analyse | GPLv3       | Léger, décodage facile | Incomplet, pas EPC natif      |
+| **OAI**     | eNB, EPC, gNB   | OAI Public  | Fidèle 3GPP, modulaire | Setup complexe, doc technique |
+| **Open5GS** | EPC, 5GC (core) | AGPLv3      | Core pur, API, moderne | Pas de RAN inclus             |
+
+---
+
+## Pour aller plus loin
+
+* [srsRAN Project Docs](https://docs.srsran.com/projects/4g/en/latest/)
+* [OpenLTE GitHub](https://github.com/evilsocket/openlte)
+* [OpenAirInterface](https://www.openairinterface.org/)
+* [Open5GS Project](https://open5gs.org/)
+
+
+<span id="c3-lang-en"></span>
+
+# 4G : LTE/LTE+
+
+Find below the main software solutions to deploy, experiment with, or audit 4G/LTE networks — for research, security testing, teaching, or prototyping.
+
+---
+
+## Quick Navigation
+
+
+---
+
+## Overview of Each Stack
+
+### srsRAN (formerly srsLTE)
+
+* **Description:** Complete software suite (eNodeB, EPC, UE) for LTE (4G) and NR (5G), widely used for research and prototyping.
+* **Highlights:** Easy to install (official PPA available), good documentation, SDR support, works for both 4G/5G, standalone or integrated use.
+* **Typical use:** eNodeB, EPC, software UE, network analysis, security testing, SDR PoC.
+
+### OpenLTE
+
+* **Description:** More minimal project, focused on LTE reception, signal decoding, and SDR experimentation.
+* **Highlights:** Ultra-lightweight, simple for decoding cellId and LTE demo, less suited for full deployments.
+* **Typical use:** LTE signal decoding, cellId identification, spectrum analysis, SDR demos.
+
+### OpenAirInterface (OAI)
+
+* **Description:** Highly complete telecom research platform (4G, 5G), supporting eNodeB, EPC, gNodeB.
+* **Highlights:** Architecture faithful to 3GPP standards, many modules, strong academic community.
+* **Typical use:** Research, advanced core+RAN tests, multi-cell experimentation, up-to-date 3GPP protocol implementation.
+
+### Open5GS
+
+* **Description:** Open source core network EPC (LTE/4G) and 5GC (5G), modern API, highly modular.
+* **Highlights:** Core only (no RAN), easy to integrate with 3rd-party eNodeBs (srsRAN, OAI, etc.), supports Docker/K8s, REST API.
+* **Typical use:** LTE/5G core deployments, private network integration, standalone or mixed core testing, network application development.
+
+---
+
+## Quick Comparison Table
+
+| **Stack**   | **Role**         | **License** | **Highlights**           | **Limitations**              |
+| ----------- | ---------------- | ----------- | ------------------------ | ---------------------------- |
+| **srsRAN**  | eNodeB, EPC, UE  | AGPLv3      | Easy, 4G/5G, SDR support | Moderate perf., SDR focus    |
+| **OpenLTE** | LTE Rx, Analysis | GPLv3       | Lightweight, simple Rx   | Not complete, no native EPC  |
+| **OAI**     | eNB, EPC, gNB    | OAI Public  | 3GPP accurate, modular   | Complex setup, technical doc |
+| **Open5GS** | EPC, 5GC (Core)  | AGPLv3      | Pure core, modern API    | No RAN included              |
+
+---
+
+## Useful Links
+
+* [srsRAN Project Docs](https://docs.srsran.com/projects/4g/en/latest/)
+* [OpenLTE GitHub](https://github.com/evilsocket/openlte)
+* [OpenAirInterface](https://www.openairinterface.org/)
+* [Open5GS Project](https://open5gs.org/)

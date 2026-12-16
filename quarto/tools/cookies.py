@@ -7,9 +7,9 @@ B = open(os.path.join(ICI, "site-cookies.html"), encoding="utf-8").read()
 OLD = [re.compile(r'<!--c3-cookies-->.*?<!--/c3-cookies-->\n?', re.S),
        re.compile(r'(?:<!-- tools/site-cookies\.html.*?-->\s*|<!-- site cookie banner[^>]*-->\s*)?<style>\s*#c3-cookies \{.*?</script>\n?', re.S)]
 # --top: the banner at the top of the window, for the pages that already have something at the bottom
-# (/me: the consent box of bbaranoff.github.io, for its YouTube videos)
+# (/me: the consent box of bbaranoff.github.io, for its YouTube videos); 60px: under the band of tools/c3-nav.js
 TOP = "--top" in sys.argv
-if TOP: B = B.replace("<!--/c3-cookies-->", "<style>#c3-cookies { top: 24px; bottom: auto; }</style>\n<!--/c3-cookies-->")
+if TOP: B = B.replace("<!--/c3-cookies-->", "<style>#c3-cookies { top: 60px; bottom: auto; }</style>\n<!--/c3-cookies-->")
 for p in [a for a in sys.argv[1:] if a != "--top"]:
     s = open(p, encoding="utf-8").read()
     for rx in OLD: s = rx.sub("", s)
