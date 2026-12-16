@@ -7,7 +7,8 @@
   if (document.getElementById('c3-nav')) return;
   // in the split pane (a page of the site inside another): its own band, to browse there too, but no split in it
   var CADRE = window.self !== window.top;
-  var CADRE_ETROIT = CADRE && window.name !== 'c3-bureau';   // a pane of the split in the desktop layout: its normal band
+  // a window of the split: the band always spread out (never folded behind « menu »), compact so it fits
+  var CADRE_ETROIT = false;
   // over the slides (/talk): no band, only the flag of the translation, small, at the top right
   var MINI = !!document.querySelector('.reveal');
   var H = 44;
@@ -103,7 +104,7 @@
     '.wy-nav-side{top:' + H + 'px!important}' +                                  /* /cours (Read the Docs theme) */
     'body>header.topbar{top:' + H + 'px!important}body>aside.sidebar{top:' + H + 'px!important}' +   /* /me */
     '#c3-cookies{z-index:1000}' +
-    (CADRE_ETROIT ? '@media all{' : '@media(max-width:1000px){') +     /* the split pane: the responsive (narrow) band, whatever its width */
+    (CADRE ? '@media not all{' : '@media(max-width:1000px){') +     /* in a window of the split: never folded */
       '#c3-nav .burger{display:flex}' +
       '#c3-nav .bar{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;max-height:calc(100vh - ' + H + 'px);overflow:auto;background:#001300;border-bottom:2px solid #75b44b}' +
       '#c3-nav.dep .bar{display:flex}' +
@@ -113,6 +114,9 @@
       '#c3-nav li a{white-space:normal}' +
       '#c3-nav .sp{display:none}#c3-nav .auth{padding:12px 16px;flex-wrap:wrap}' +
     '}' +
+    (CADRE ? '#c3-nav{font-size:12.5px}#c3-nav .home{padding:0 8px}#c3-nav .m>button,#c3-nav .bar>a{padding:0 6px;gap:4px}' +
+             '#c3-nav .m>button::after{border-width:4px}#c3-nav .auth{gap:5px;padding:0 6px}#c3-nav .auth a{padding:4px 7px}' +
+             '#c3-nav .split>button.car{padding:0 6px}#c3-nav .lang>button{padding:0 6px}#c3-nav .bar{min-width:0}' : '') +
     '@media print{#c3-nav{display:none!important}html body{margin-top:0!important}}' +
     '.print-pdf #c3-nav{display:none!important}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -208,7 +212,7 @@
   bar.appendChild(auth);
   bar.appendChild(lm);
 
-  function etroit() { return CADRE_ETROIT || (window.matchMedia && matchMedia('(max-width:1000px)').matches); }
+  function etroit() { return !CADRE && (window.matchMedia && matchMedia('(max-width:1000px)').matches); }
   function ouvrir(m, oui) {
     menus.forEach(function (x) { var o = x === m && oui; x.classList.toggle('open', o); x.firstChild.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   }
