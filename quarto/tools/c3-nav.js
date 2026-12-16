@@ -294,6 +294,48 @@
   // divider drags; a divider dragged to the edge squashes that window away (unsplit); a window dragged by its ✥ onto
   // another swaps with it. The tree is kept in localStorage c3-tiles: {d:'v'|'h', f, a, b} or {u: address, b: desktop}.
   var TUILES = null, tuileVue = new Map(), anim = new Map();
+  // ── SOAP BUBBLES: they rise wobbling, shimmer, and pop (on their own at the top of their climb, or when the pointer
+  // touches them). window.c3Bulles(x, y, n, {zone, monte, ecart, taille, cadence, passif}) for the other scripts of the site.
+  var CALME = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function eclat(x, y, s) {
+    var o = el('span', 'c3-plop'); o.style.left = (x - s / 2) + 'px'; o.style.top = (y - s / 2) + 'px'; o.style.width = o.style.height = s + 'px';
+    document.body.appendChild(o);
+    o.animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 220, easing: 'ease-out' }).onfinish = function () { o.remove(); };
+    for (var i = 0; i < 6; i++) {
+      var g = el('span', 'c3-goutte'), an = i * 1.047 + Math.random() * .5, d = s * .5 + 6 + Math.random() * 10;
+      g.style.left = x + 'px'; g.style.top = y + 'px'; document.body.appendChild(g);
+      g.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(an) * d + 'px),calc(-50% + ' + (Math.sin(an) * d + 8) + 'px)) scale(.3)', opacity: 0 }],
+        { duration: 320, easing: 'ease-out' }).onfinish = g.remove.bind(g);
+    }
+  }
+  function bulle(x, y, o) {
+    var s = o.taille ? o.taille * (.7 + Math.random() * .6) : 12 + Math.random() * 30, b = el('span', 'c3-bulle');
+    b.style.width = b.style.height = s + 'px'; b.style.left = (x - s / 2) + 'px'; b.style.top = (y - s / 2) + 'px';
+    b.style.setProperty('--t', Math.floor(Math.random() * 360) + 'deg'); if (o.z) b.style.zIndex = o.z; document.body.appendChild(b);
+    var h = o.monte < 0 ? o.monte - Math.random() * 60 : (o.monte || 140) + Math.random() * 200, dx = (Math.random() - .5) * (o.ecart || 120), w = 6 + Math.random() * 14,
+      a = b.animate([
+        { transform: 'translate(0,0) scale(.15)', opacity: 0 },
+        { transform: 'translate(' + (dx * .2 + w) + 'px,' + (-h * .2) + 'px) scale(1)', opacity: 1, offset: .15 },
+        { transform: 'translate(' + (dx * .45 - w) + 'px,' + (-h * .45) + 'px) scale(1.06,.94)', offset: .4 },
+        { transform: 'translate(' + (dx * .7 + w) + 'px,' + (-h * .7) + 'px) scale(.95,1.05)', offset: .68 },
+        { transform: 'translate(' + dx + 'px,' + (-h) + 'px) scale(1)', opacity: .95 }],
+        { duration: 1500 + Math.random() * 1700, easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'forwards' }), fini = false;
+    function pete() { if (fini) return; fini = true; var r = b.getBoundingClientRect(); a.cancel(); b.remove(); eclat(r.left + r.width / 2, r.top + r.height / 2, r.width); }
+    a.onfinish = pete;
+    if (!o.passif) setTimeout(function () { b.style.pointerEvents = 'auto'; b.addEventListener('pointerenter', pete); b.addEventListener('pointerdown', pete); }, 350);
+  }
+  window.c3Bulles = function (x, y, n, o) {
+    if (CALME || !document.body || !document.body.animate) return; o = o || {}; var z = o.zone || 20;
+    for (var i = 0; i < (n || 10); i++) (function (i) { setTimeout(function () {
+      bulle(x + (Math.random() - .5) * z, y + (Math.random() - .5) * z, o); }, i * (o.cadence == null ? 45 : o.cadence)); })(i);
+  };
+  // a click anywhere on the site: a few small bubbles (not over the slides); in a window of the split, the window wobbles
+  var boingA = 0;
+  if (!MINI) document.addEventListener('pointerdown', function (e) {
+    if (CADRE && Date.now() - boingA > 450) { boingA = Date.now(); try { window.top.postMessage({ c3: 'tuile', quoi: 'boing' }, location.origin); } catch (er) {} }
+    if (e.button || e.target.closest && e.target.closest('.c3-bulle,input,textarea,select,[contenteditable],#c3-split .sep')) return;
+    window.c3Bulles(e.clientX, e.clientY, 4 + Math.floor(Math.random() * 3), { taille: 14, monte: 70, ecart: 70, passif: 1, cadence: 30 });
+  }, true);
   // CANDY EFFECTS: a burst of sweets and a word, at a window's place (split: Sweet!, unsplit: Divine!, swap: Tasty!)
   function fete(r, mot) {
     if (!r) return;
@@ -305,6 +347,7 @@
       if (i % 3 === 0) p.style.borderRadius = '3px';
       document.body.appendChild(p); setTimeout(p.remove.bind(p), 1150);
     }
+    window.c3Bulles(cx, cy + r.height * .15, mot === 'Sugar Crush!' ? 40 : 16, { zone: Math.min(r.width, 600) * .6, taille: 34, monte: 220, ecart: 260, cadence: 25 });
     if (mot) { var m = el('span', 'c3-mot', mot); m.style.left = cx + 'px'; m.style.top = cy + 'px'; document.body.appendChild(m); setTimeout(m.remove.bind(m), 1100); }
   }
   function place(v) {   // a window's box without its animation's transform (offsets ignore transforms)
@@ -349,8 +392,10 @@
     if (q === 'v' || q === 'h') { var nb = nouvelleTuile(x); remplacer(x, { d: q, f: 0.5, a: x, b: nb });
       anim.set(nb, 'drop'); anim.set(x, 'jelly'); tuilesGarder(); tuilesRendre(); feteSur(nb, 'Sweet!'); }
     else if (q === 'fermer') tuileFermer(x, tuileVue.get(x));
+    else if (q === 'boing') { var bv = tuileVue.get(x); if (bv && !bv.classList.contains('pop')) { bv.classList.remove('boing'); void bv.offsetWidth; bv.classList.add('boing'); setTimeout(function () { bv.classList.remove('boing'); }, 750); } }
     else if (q === 'tout') tuilesFin(feuilles(TUILES)[0].u);
   });
+  function eclatFen(r) { if (r && !CALME) eclat(r.left + r.width / 2, r.top + r.height / 2, Math.min(r.width, r.height) * .8); }
   function tuileFermer(x, vol) {         // the window pops, its neighbour takes its place with a jelly bounce
     var r = vol && place(vol);
     var fin = function () {
@@ -360,12 +405,12 @@
       if (!TUILES.d) return tuilesFin(TUILES.u);
       animer(reste, 'jelly'); tuilesGarder(); tuilesRendre(); fete(r, 'Divine!');
     };
-    if (vol) { vol.classList.add('pop'); setTimeout(fin, 320); } else fin();
+    if (vol) { vol.classList.add('pop'); setTimeout(function () { eclatFen(r); }, 200); setTimeout(fin, 320); } else fin();
   }
   function tuilesFin(u) {      // the end of the split: every window bursts in a cascade, then the page comes back
     var vols = [].slice.call(document.querySelectorAll('#c3-split .vol')), r = { left: 0, top: 0, width: innerWidth, height: innerHeight };
     TUILES = null; tuilesGarder();
-    vols.forEach(function (v, i) { setTimeout(function () { fete(place(v)); v.classList.add('pop'); }, i * 110); });
+    vols.forEach(function (v, i) { setTimeout(function () { var pv = place(v); fete(pv); v.classList.add('pop'); setTimeout(function () { eclatFen(pv); }, 200); }, i * 110); });
     setTimeout(function () { fete(r, 'Sugar Crush!'); }, vols.length * 110);
     setTimeout(function () { location.href = u || adresseIci(); }, vols.length * 110 + 650);
   }
@@ -450,7 +495,7 @@
     var ferme = el('button', 'o ferme', '✕'); ferme.type = 'button'; ferme.title = 'fermer cette fenêtre';
     ferme.addEventListener('click', function () { tuileFermer(n, v); });
     barre.appendChild(bouger); barre.appendChild(lay); barre.appendChild(ferme);
-    var k = anim.get(n); if (k) { anim.delete(n); v.classList.add(k); setTimeout(function () { v.classList.remove(k); }, 800); }
+    var k = anim.get(n); if (k) { anim.delete(n); v.classList.add(k, 'irise'); setTimeout(function () { v.classList.remove(k, 'irise'); }, 900); }
     v.appendChild(f); v.appendChild(barre); mettre(); tuileVue.set(n, v); return v;
   }
   var cssTuiles = 'html.c3-split,html.c3-split body{overflow:hidden!important}html.c3-split #c3-nav{display:none!important}' +
@@ -475,11 +520,21 @@
     '@keyframes c3swapb{0%{transform:translate(14%,0) scale(.9)}50%{transform:translate(-4%,0) scale(1.06,.94)}75%{transform:scale(.97,1.03)}100%{transform:none}}' +
     '@keyframes c3bonbon{0%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2) rotate(540deg);opacity:0}}' +
     '@keyframes c3mot{0%{transform:translate(-50%,-50%) scale(.2) rotate(-10deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25) rotate(3deg);opacity:1}45%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}' +
-    '#c3-split .vol.drop{animation:c3drop .55s cubic-bezier(.2,.9,.3,1.2)}#c3-split .vol.jelly{animation:c3jelly .6s ease-out}' +
+    '@keyframes c3gonfle{0%{transform:scale(.12);border-radius:50%;opacity:0}35%{transform:scale(1.06,.94);border-radius:34%;opacity:1}55%{transform:scale(.95,1.05);border-radius:16%}75%{transform:scale(1.02,.98);border-radius:5%}100%{transform:none;border-radius:0}}' +
+    '@keyframes c3boing{0%{transform:none}20%{transform:scale(.985,1.015);border-radius:14px}45%{transform:scale(1.012,.988);border-radius:22px}70%{transform:scale(.996,1.004);border-radius:8px}100%{transform:none;border-radius:0}}' +
+    '@keyframes c3bpop{0%{transform:none}55%{transform:scale(1.05);border-radius:24%;opacity:1}100%{transform:scale(1.14);border-radius:50%;opacity:0}}' +
+    '@keyframes c3irise{0%{opacity:0;filter:hue-rotate(0deg)}30%{opacity:1}100%{opacity:0;filter:hue-rotate(300deg)}}' +
+    '#c3-split .vol::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(58,213,255,.7),inset 0 0 22px rgba(255,79,163,.55),inset 0 0 60px rgba(255,210,63,.3);background:radial-gradient(ellipse at 22% 14%,rgba(255,255,255,.35),transparent 30%)}' +
+    '#c3-split .vol.irise::after,#c3-split .vol.boing::after,#c3-split .vol.pop::after{animation:c3irise .85s ease-out}' +
+    '#c3-split .vol.boing{animation:c3boing .7s ease-out}' +
+    '#c3-split .vol.drop{animation:c3gonfle .75s cubic-bezier(.2,.9,.3,1.2)}#c3-split .vol.jelly{animation:c3jelly .6s ease-out}' +
     '#c3-split .vol.swapa{animation:c3swapa .6s ease-out}#c3-split .vol.swapb{animation:c3swapb .6s ease-out}' +
-    '#c3-split .vol.pop{animation:c3pop .32s ease-in forwards}' +
+    '#c3-split .vol.pop{animation:c3bpop .3s ease-in forwards}' +
     '.c3-bonbon{position:fixed;z-index:2100;width:24px;height:24px;border-radius:50%;pointer-events:none;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25),inset 2px 2px 0 rgba(255,255,255,.6);animation:c3bonbon 1.1s cubic-bezier(.15,.6,.35,1) forwards}' +
     '.c3-mot{position:fixed;z-index:2101;pointer-events:none;white-space:nowrap;font:400 64px/1 "Jersey 10",Hack,monospace;color:#ffd23f;text-shadow:3px 3px 0 #d6247a,-2px -2px 0 #3ad5ff,0 0 14px #ff4fa3;animation:c3mot 1.05s ease-out forwards}' +
+    '.c3-bulle{position:fixed;z-index:2099;border-radius:50%;pointer-events:none;filter:hue-rotate(var(--t));background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.2) 11%,transparent 40%),radial-gradient(circle at 50% 50%,transparent 56%,rgba(58,213,255,.28) 70%,rgba(255,79,163,.42) 85%,rgba(255,210,63,.65) 100%);box-shadow:inset 0 0 7px rgba(255,255,255,.55),0 0 6px rgba(58,213,255,.35)}' +
+    '.c3-plop{position:fixed;z-index:5000;border-radius:50%;pointer-events:none;border:2px solid rgba(255,255,255,.85)}' +
+    '.c3-goutte{position:fixed;z-index:5000;width:5px;height:5px;border-radius:50%;pointer-events:none;background:rgba(200,240,255,.95)}' +
     '#c3-nav .splitm>ul{left:auto;right:0;min-width:250px}';
   var st2 = document.createElement('style'); st2.textContent = cssTuiles; document.head.appendChild(st2);
   addEventListener('resize', function () {      // only when crossing 900 px: rebuilding would reload every window

@@ -106,6 +106,14 @@ B = r'''<!--c3-visite--><style>
   yeux.style.cursor = 'grab'; yeux.style.touchAction = 'none';
   yeux.addEventListener('click', function (e) { if (yeux.dataset.tire) { e.preventDefault(); e.stopPropagation(); delete yeux.dataset.tire; } }, true);
   a.addEventListener('click', function (e) { if (yeux.dataset.tire) { e.preventDefault(); delete yeux.dataset.tire; } });
+  // BUBBLES (window.c3Bulles, from c3-nav.js): a stream while the pointer is on the button, a burst on a click
+  var B = function (x, y, n, o) { if (window.c3Bulles) window.c3Bulles(x, y, n, o); }, flux = null;
+  a.addEventListener('pointerenter', function () { if (flux) return; flux = setInterval(function () { var r = a.getBoundingClientRect();
+    B(r.left + 20 + Math.random() * (r.width - 40), r.top + 6, 1, { taille: 22, monte: 120, ecart: 80 }); }, 160); });
+  a.addEventListener('pointerleave', function () { clearInterval(flux); flux = null; });
+  a.addEventListener('click', function () { if (yeux.dataset.tire) return; var r = a.getBoundingClientRect();
+    B(r.left + r.width / 2, r.top + r.height / 2, 24, { zone: r.width * .8, taille: 30, monte: 200, ecart: 220, cadence: 15 }); });
+  var traine = 0;
   yeux.addEventListener('pointerdown', function (e) {
     e.preventDefault(); var x0 = e.clientX, y0 = e.clientY, r0 = yeux.getBoundingClientRect(), parti = false;
     yeux.classList.add('etonne');                    // grabbed: discreetly, they are surprised
@@ -119,6 +127,8 @@ B = r'''<!--c3-visite--><style>
         // pulled out of their button, they go through the five stages of grief as they are taken DOWN the page, towards the ticket
         y0page = r0.top + scrollY; addEventListener('scroll', etape, { passive: true }); }
       dernierY = ev.clientY;
+      if (Date.now() - traine > 90) { traine = Date.now();     // a trail of bubbles behind them (tears, in the depression)
+        var dep = vol.classList.contains('depr'); B(ev.clientX, ev.clientY + (dep ? 10 : 0), dep ? 2 : 1, { taille: dep ? 12 : 20, monte: dep ? -60 : 90, ecart: 50, passif: 1, z: 3001 }); }
       vol.style.left = (r0.left + ev.clientX - x0) + 'px'; vol.style.top = (r0.top + ev.clientY - y0) + 'px';
       var b = billet(), vp = vol.querySelectorAll('b');                  // in flight they look for the ticket
       if (b) { var rb = b.getBoundingClientRect(); regarder(vp, rb.left + rb.width / 2, rb.top + rb.height / 2);
@@ -132,7 +142,8 @@ B = r'''<!--c3-visite--><style>
       var b = billet(), rb = b && b.getBoundingClientRect(); if (b) b.style.outline = '';
       var dessus = rb && ev.clientX >= rb.left && ev.clientX <= rb.right && ev.clientY >= rb.top && ev.clientY <= rb.bottom;
       var v = vol; vol = null;
-      if (dessus) { v.remove(); yeux.style.visibility = ''; ouvrir(); return; }
+      if (dessus) { B(ev.clientX, ev.clientY, 30, { zone: 120, taille: 30, monte: 220, ecart: 260, cadence: 12, z: 2600 });
+        v.remove(); yeux.style.visibility = ''; ouvrir(); return; }
       v.style.transition = 'left .45s cubic-bezier(.3,1.4,.5,1),top .45s cubic-bezier(.3,1.4,.5,1)';   // back home, with a bounce
       var rr = yeux.getBoundingClientRect(); v.style.left = rr.left + 'px'; v.style.top = rr.top + 'px';
       setTimeout(function () { v.remove(); yeux.style.visibility = ''; }, 480);
@@ -154,6 +165,7 @@ B = r'''<!--c3-visite--><style>
     document.body.appendChild(fen);
     // THE GRADUATION: the congress's mascot (top left of the capture) hands them their diploma, cap on, confetti
     setTimeout(function () { if (!fen) return; fen.classList.add('remise');
+      for (var j = 0; j < 4; j++) setTimeout(function () { if (fen) B(innerWidth * (.15 + Math.random() * .7), innerHeight - 30, 14, { zone: 160, taille: 40, monte: innerHeight * .5, ecart: 200, cadence: 30, z: 2600 }); }, j * 500);
       var cad = fen.querySelector('.cadre'), cols = ['#75b44b', '#F28931', '#ffd23f', '#3ad5ff', '#ff4fa3', '#fff'];
       for (var i = 0; i < 70; i++) { var c = document.createElement('span'); c.className = 'confetti';
         c.style.left = (Math.random() * 100) + '%'; c.style.background = cols[i % cols.length];
