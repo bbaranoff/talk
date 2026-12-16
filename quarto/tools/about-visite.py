@@ -55,8 +55,25 @@ B = r'''<!--c3-visite--><style>
 #c3-40c3 .barre button{font:700 18px/1 Hack,monospace;background:#001300;color:#75b44b;border:0;width:34px;height:30px;cursor:pointer}
 #c3-40c3 .cadre{position:relative;flex:1;border:3px solid #75b44b;border-top:0;background:#e1f0d6}
 #c3-40c3 iframe{width:100%;height:100%;border:0;display:block}
-#c3-40c3 .yeux.gros{position:absolute;left:clamp(90px,10%,150px);top:22px;display:inline-flex;gap:8px;pointer-events:none}
+#c3-40c3 .yeux.gros{position:absolute;left:clamp(90px,10%,150px);top:48px;display:inline-flex;gap:8px;pointer-events:none}
 #c3-40c3 .yeux.gros i{position:relative;width:54px;height:62px;border-radius:50%;background:#fff;border:4px solid #001300;animation:c3-cligne2 4.5s infinite}
+#c3-40c3 .toque{position:absolute;left:50%;top:-30px;width:86px;height:14px;margin-left:-43px;background:#111;transform:perspective(90px) rotateX(48deg) translateY(-60px);opacity:0;transition:all .6s cubic-bezier(.3,1.5,.5,1)}
+#c3-40c3 .toque::before{content:"";position:absolute;left:24px;top:10px;width:38px;height:18px;background:#111;border-radius:0 0 6px 6px}
+#c3-40c3 .toque::after{content:"";position:absolute;right:6px;top:6px;width:3px;height:26px;background:#ffd23f;box-shadow:0 26px 0 2px #ffd23f}
+#c3-40c3.remise .toque{opacity:1;transform:perspective(90px) rotateX(48deg)}
+#c3-40c3 .diplome{position:absolute;left:30px;top:70px;width:230px;padding:14px 14px 18px;background:#fff8e1;color:#3a2a00;border:3px double #b8860b;
+  box-shadow:4px 6px 0 rgba(0,0,0,.35);text-align:center;font:13px/1.35 Hack,monospace;transform:scale(.1) rotate(-30deg);opacity:0;pointer-events:none;z-index:2}
+#c3-40c3 .diplome em{display:block;font:400 30px/1 "Jersey 10",Hack,monospace;font-style:normal;letter-spacing:2px;color:#7a5200}
+#c3-40c3 .diplome strong{display:block;margin:6px 0;font:400 28px/1 "Jersey 10",Hack,monospace;color:#75b44b;text-shadow:1px 1px 0 #001300}
+#c3-40c3 .diplome .sceau{position:absolute;right:-14px;bottom:-14px;width:44px;height:44px;border-radius:50%;background:#c0392b;color:#fff;font:700 15px/44px Hack,monospace;font-style:normal;box-shadow:0 0 0 4px #e74c3c inset}
+#c3-40c3.remise .diplome{animation:c3-tendre 1.4s cubic-bezier(.3,1.3,.5,1) .5s forwards}
+@keyframes c3-tendre{0%{transform:translate(0,0) scale(.1) rotate(-30deg);opacity:0}30%{opacity:1}100%{transform:translate(clamp(120px,9vw,200px),90px) scale(1) rotate(-4deg);opacity:1}}
+#c3-40c3 .ovation{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.2);opacity:0;padding:14px 26px;background:#001300;color:#ffd23f;border:3px solid #75b44b;
+  font:400 clamp(28px,4vw,54px)/1 "Jersey 10",Hack,monospace;white-space:nowrap;box-shadow:8px 8px 0 #F28931;pointer-events:none;z-index:3}
+#c3-40c3.remise .ovation{animation:c3-ovation 3.2s ease-out 1.6s forwards}
+@keyframes c3-ovation{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1) rotate(-2deg);opacity:1}25%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1}100%{transform:translate(-50%,-80%);opacity:0}}
+#c3-40c3 .confetti{position:absolute;top:-12px;width:9px;height:14px;pointer-events:none;z-index:4;animation:c3-confetti 2.5s linear forwards;opacity:.95}
+@keyframes c3-confetti{to{transform:translateY(calc(100vh - 8vh)) rotate(var(--r));opacity:.2}}
 #c3-40c3 .yeux.gros b{position:absolute;left:50%;top:50%;width:23px;height:23px;margin:-11.5px 0 0 -11.5px;border-radius:50%;background:#001300;transition:transform .08s}
 </style>
 <a class="c3-visite" id="c3-visite-accueil" href="/web/_auth/visiteur"><span class="yeux" aria-hidden="true"><i><b></b></i><i><b></b></i></span><span>visit console<small>no need for a mail: read only as a visitor, or your own console when signed in</small></span></a>
@@ -128,8 +145,19 @@ B = r'''<!--c3-visite--><style>
     fen = document.createElement('div'); fen.id = 'c3-40c3'; fen.setAttribute('role', 'dialog'); fen.setAttribute('aria-label', '40C3');
     fen.innerHTML = '<div class="barre"><span>40C3 · Model Citizens · 27-30.12.2026 · Hamburg Messe</span><button type="button" aria-label="fermer">✕</button></div>' +
       '<div class="cadre"><iframe src="/about/40c3.html" title="40C3, aperçu du site officiel"></iframe>' +
-      '<span class="yeux gros" aria-hidden="true"><i><b></b></i><i><b></b></i></span></div>';
+      '<span class="yeux gros" aria-hidden="true"><span class="toque"></span><i><b></b></i><i><b></b></i></span>' +
+      '<div class="diplome" role="img" aria-label="Diplôme de citoyen modèle, 40C3"><em>DIPLÔME</em><strong>Model Citizen</strong>' +
+      '<span>décerné aux yeux de c54x.org<br>40C3 · Hamburg · 27-30.12.2026</span><i class="sceau">c3</i></div>' +
+      '<div class="ovation">🎓 félicitations, citoyens modèles !</div></div>';
     document.body.appendChild(fen);
+    // THE GRADUATION: the congress's mascot (top left of the capture) hands them their diploma, cap on, confetti
+    setTimeout(function () { if (!fen) return; fen.classList.add('remise');
+      var cad = fen.querySelector('.cadre'), cols = ['#75b44b', '#F28931', '#ffd23f', '#3ad5ff', '#ff4fa3', '#fff'];
+      for (var i = 0; i < 70; i++) { var c = document.createElement('span'); c.className = 'confetti';
+        c.style.left = (Math.random() * 100) + '%'; c.style.background = cols[i % cols.length];
+        c.style.animationDelay = (Math.random() * 1.2) + 's'; c.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+        c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg'); cad.appendChild(c); }
+    }, 700);
     var gp = fen.querySelectorAll('.yeux b'), f = fen.querySelector('iframe');
     var suivre = function (e) { regarder(gp, e.clientX, e.clientY); };
     document.addEventListener('pointermove', suivre);
