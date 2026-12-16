@@ -177,6 +177,7 @@ versionnement Git — les fondamentaux pour construire et livrer proprement.</p>
     <a href="../../privacy.html#cookies-et-traceurs">Politique de confidentialité</a>
   </p>
 </section>
+<!--c3-nav--><script src="/c3-nav.js?v=19f3ce04d4"></script><!--/c3-nav-->
 <!--c3-cookies-->
 <!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
      in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
@@ -198,6 +199,13 @@ versionnement Git — les fondamentaux pour construire et livrer proprement.</p>
 #c3-cookies span { flex: 1; }
 #c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
 #c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies a.visite { display: block; margin: 0 0 12px; padding: 12px 16px; background: #F28931; color: #001300; text-align: center;
+  font: 400 40px/1 "Jersey 10", Hack, monospace; text-decoration: none; box-shadow: 6px 6px 0 #75b44b; }
+#c3-cookies a.visite:hover { background: #FAB93E; }
+#c3-cookies .yeux { display: inline-flex; gap: 5px; margin-right: 14px; vertical-align: middle; }
+#c3-cookies .yeux i { position: relative; width: 30px; height: 34px; border-radius: 50%; background: #fff; border: 3px solid #001300; animation: c3-cligne 4s infinite; }
+#c3-cookies .yeux b { position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #001300; color: inherit; transition: transform .08s; }
+@keyframes c3-cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 #c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
 #c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
 #c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
@@ -214,6 +222,7 @@ versionnement Git — les fondamentaux pour construire et livrer proprement.</p>
 <div id="c3-cookies" role="region" aria-label="Cookies">
   <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics script: the site is served through Cloudflare, which counts visits on its side, without any cookie. Your OK is kept in your browser's local storage, nowhere else.</span>
   <div class="intro">
+    <a class="visite" id="c3-visite" href="/web/_auth/visiteur"><span class="yeux" aria-hidden="true"><i><b></b></i><i><b></b></i></span>visit console</a>
     <label><input type="checkbox" id="c3-watch"> watch intro</label>
     <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
   </div>
@@ -223,6 +232,18 @@ versionnement Git — les fondamentaux pour construire et livrer proprement.</p>
 (function () {
   var b = document.getElementById('c3-cookies'), vu = false;
   try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+  // « visit console »: signed in, the console itself; otherwise the visitor's way in (read only, no mail). It says OK too.
+  var vis = document.getElementById('c3-visite');
+  if (vis) {
+    if (/(?:^|;\s*)c54x_in=1/.test(document.cookie)) vis.href = '/web/';
+    vis.addEventListener('click', function () { try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {} });
+    // the little eyes look at the pointer
+    var pup = vis.querySelectorAll('.yeux b');
+    document.addEventListener('pointermove', function (e) {
+      pup.forEach(function (p) { var r = p.parentNode.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2),
+        d = Math.hypot(dx, dy) || 1, k = Math.min(8, d / 12); p.style.transform = 'translate(' + (dx / d * k) + 'px,' + (dy / d * k) + 'px)'; });
+    });
+  }
 
   // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
   function intro() {
@@ -289,6 +310,5 @@ versionnement Git — les fondamentaux pour construire et livrer proprement.</p>
 </script>
 <style>#c3-cookies { top: 60px; bottom: auto; }</style>
 <!--/c3-cookies-->
-<!--c3-nav--><script src="/c3-nav.js?v=19f3ce04d4"></script><!--/c3-nav-->
 </body>
 </html>

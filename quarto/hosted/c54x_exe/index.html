@@ -24011,6 +24011,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 
 
 <script>!function(t,e){"function"==typeof define&&define.amd?define([],e()):"object"==typeof module&&module.exports?module.exports=e():function n(){document&&document.body?t.zenscroll=e():setTimeout(n,9)}()}(this,function(){"use strict";var t=function(t){return t&&"getComputedStyle"in window&&"smooth"===window.getComputedStyle(t)["scroll-behavior"]};if("undefined"==typeof window||!("document"in window))return{};var e=function(e,n,o){n=n||999,o||0===o||(o=9);var i,r=function(t){i=t},u=function(){clearTimeout(i),r(0)},c=function(t){return Math.max(0,e.getTopOf(t)-o)},a=function(o,i,c){if(u(),0===i||i&&i<0||t(e.body))e.toY(o),c&&c();else{var a=e.getY(),f=Math.max(0,o)-a,s=(new Date).getTime();i=i||Math.min(Math.abs(f),n),function t(){r(setTimeout(function(){var n=Math.min(1,((new Date).getTime()-s)/i),o=Math.max(0,Math.floor(a+f*(n<.5?2*n*n:n*(4-2*n)-1)));e.toY(o),n<1&&e.getHeight()+o<e.body.scrollHeight?t():(setTimeout(u,99),c&&c())},9))}()}},f=function(t,e,n){a(c(t),e,n)},s=function(t,n,i){var r=t.getBoundingClientRect().height,u=e.getTopOf(t)+r,s=e.getHeight(),l=e.getY(),d=l+s;c(t)<l||r+o>s?f(t,n,i):u+o>d?a(u-s+o,n,i):i&&i()},l=function(t,n,o,i){a(Math.max(0,e.getTopOf(t)-e.getHeight()/2+(o||t.getBoundingClientRect().height/2)),n,i)};return{setup:function(t,e){return(0===t||t)&&(n=t),(0===e||e)&&(o=e),{defaultDuration:n,edgeOffset:o}},to:f,toY:a,intoView:s,center:l,stop:u,moving:function(){return!!i},getY:e.getY,getTopOf:e.getTopOf}},n=document.documentElement,o=function(){return window.scrollY||n.scrollTop},i=e({body:document.scrollingElement||document.body,toY:function(t){window.scrollTo(0,t)},getY:o,getHeight:function(){return window.innerHeight||n.clientHeight},getTopOf:function(t){return t.getBoundingClientRect().top+o()-n.offsetTop}});if(i.createScroller=function(t,o,i){return e({body:t,toY:function(e){t.scrollTop=e},getY:function(){return t.scrollTop},getHeight:function(){return Math.min(t.clientHeight,window.innerHeight||n.clientHeight)},getTopOf:function(t){return t.offsetTop}},o,i)},"addEventListener"in window&&!window.noZensmooth&&!t(document.body)){var r="history"in window&&"pushState"in history,u=r&&"scrollRestoration"in history;u&&(history.scrollRestoration="auto"),window.addEventListener("load",function(){u&&(setTimeout(function(){history.scrollRestoration="manual"},9),window.addEventListener("popstate",function(t){t.state&&"zenscrollY"in t.state&&i.toY(t.state.zenscrollY)},!1)),window.location.hash&&setTimeout(function(){var t=i.setup().edgeOffset;if(t){var e=document.getElementById(window.location.href.split("#")[1]);if(e){var n=Math.max(0,i.getTopOf(e)-t),o=i.getY()-n;0<=o&&o<9&&window.scrollTo(0,n)}}},9)},!1);var c=new RegExp("(^|\\s)noZensmooth(\\s|$)");window.addEventListener("click",function(t){for(var e=t.target;e&&"A"!==e.tagName;)e=e.parentNode;if(!(!e||1!==t.which||t.shiftKey||t.metaKey||t.ctrlKey||t.altKey)){if(u){var n=history.state&&"object"==typeof history.state?history.state:{};n.zenscrollY=i.getY();try{history.replaceState(n,"")}catch(t){}}var o=e.getAttribute("href")||"";if(0===o.indexOf("#")&&!c.test(e.className)){var a=0,f=document.getElementById(o.substring(1));if("#"!==o){if(!f)return;a=i.getTopOf(f)}t.preventDefault();var s=function(){window.location=o},l=i.setup().edgeOffset;l&&(a=Math.max(0,a-l),r&&(s=function(){history.pushState({},"",o)})),i.toY(a,null,s)}}},!1)}return i});</script>
+<!--c3-nav--><script src="/c3-nav.js?v=19f3ce04d4"></script><!--/c3-nav-->
 <!--c3-cookies-->
 <!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
      in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).
@@ -24032,6 +24033,13 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 #c3-cookies span { flex: 1; }
 #c3-cookies label { flex: none; display: flex; align-items: center; gap: 8px; color: #F28931; font-weight: 700; cursor: pointer; white-space: nowrap; }
 #c3-cookies .intro { flex: none; width: min(420px, 100%); }
+#c3-cookies a.visite { display: block; margin: 0 0 12px; padding: 12px 16px; background: #F28931; color: #001300; text-align: center;
+  font: 400 40px/1 "Jersey 10", Hack, monospace; text-decoration: none; box-shadow: 6px 6px 0 #75b44b; }
+#c3-cookies a.visite:hover { background: #FAB93E; }
+#c3-cookies .yeux { display: inline-flex; gap: 5px; margin-right: 14px; vertical-align: middle; }
+#c3-cookies .yeux i { position: relative; width: 30px; height: 34px; border-radius: 50%; background: #fff; border: 3px solid #001300; animation: c3-cligne 4s infinite; }
+#c3-cookies .yeux b { position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #001300; color: inherit; transition: transform .08s; }
+@keyframes c3-cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 #c3-cookies small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; font-weight: 400; color: #9fc9a8; }
 #c3-cookies input { width: 20px; height: 20px; accent-color: #F28931; cursor: pointer; }
 #c3-cookies button { font: inherit; font-weight: 700; padding: 8px 20px; background: #75b44b; color: #001300; border: 0; cursor: pointer; }
@@ -24048,6 +24056,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 <div id="c3-cookies" role="region" aria-label="Cookies">
   <span><b>Cookies:</b> none, unless you sign in to the web console (then two: your session). No tracker, no analytics script: the site is served through Cloudflare, which counts visits on its side, without any cookie. Your OK is kept in your browser's local storage, nowhere else.</span>
   <div class="intro">
+    <a class="visite" id="c3-visite" href="/web/_auth/visiteur"><span class="yeux" aria-hidden="true"><i><b></b></i><i><b></b></i></span>visit console</a>
     <label><input type="checkbox" id="c3-watch"> watch intro</label>
     <small><b>Warning:</b> the intro prints your real public IP address on your screen. It is the address every website you visit already sees, as a « what is my IP » page shows you. Here it is read from Cloudflare (which serves this site), shown to you only, and stored nowhere.</small>
   </div>
@@ -24057,6 +24066,18 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 (function () {
   var b = document.getElementById('c3-cookies'), vu = false;
   try { vu = localStorage.getItem('c3-cookies') === 'ok2'; } catch (e) {}
+  // « visit console »: signed in, the console itself; otherwise the visitor's way in (read only, no mail). It says OK too.
+  var vis = document.getElementById('c3-visite');
+  if (vis) {
+    if (/(?:^|;\s*)c54x_in=1/.test(document.cookie)) vis.href = '/web/';
+    vis.addEventListener('click', function () { try { localStorage.setItem('c3-cookies', 'ok2'); } catch (e) {} });
+    // the little eyes look at the pointer
+    var pup = vis.querySelectorAll('.yeux b');
+    document.addEventListener('pointermove', function (e) {
+      pup.forEach(function (p) { var r = p.parentNode.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2),
+        d = Math.hypot(dx, dy) || 1, k = Math.min(8, d / 12); p.style.transform = 'translate(' + (dx / d * k) + 'px,' + (dy / d * k) + 'px)'; });
+    });
+  }
 
   // ---- the intro: a terminal that pretends. Nothing below opens a connection to the visitor.
   function intro() {
@@ -24122,5 +24143,4 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 })();
 </script>
 <!--/c3-cookies-->
-<!--c3-nav--><script src="/c3-nav.js?v=19f3ce04d4"></script><!--/c3-nav-->
 </body></html>
