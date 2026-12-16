@@ -5,6 +5,8 @@
    The menus open on hover, on click and with the keyboard (Tab, Enter, Esc); under 1000 px they fold behind « menu ». */
 (function () {
   if (document.getElementById('c3-nav')) return;
+  // in the split pane (a page of the site inside another): its own band, to browse there too, but no split in it
+  var CADRE = window.self !== window.top;
   // over the slides (/talk): no band, only the flag of the translation, small, at the top right
   var MINI = !!document.querySelector('.reveal');
   var H = 44;
@@ -73,6 +75,14 @@
     '#c3-nav .auth a{padding:7px 11px;border:2px solid #F28931!important;color:#F28931!important;white-space:nowrap}' +
     '#c3-nav .auth a.up{background:#F28931;color:#001300!important}' +
     '#c3-nav .auth a:hover{background:#FAB93E;border-color:#FAB93E!important;color:#001300!important}' +
+    '#c3-nav .split{position:relative;display:flex;align-items:stretch;align-self:center}' +
+    '#c3-nav .split>a{order:0;border-right:0!important}' +
+    '#c3-nav .split>button.car{order:1;display:flex;align-items:center;padding:0 9px;background:#F28931;border:2px solid #F28931;border-left:2px solid #001300;cursor:pointer}' +
+    '#c3-nav .split>button.car::after{content:"";border:5px solid transparent;border-top-color:#001300;margin-top:5px}' +
+    '#c3-nav .split>button.car:hover,#c3-nav .split.open>button.car{background:#FAB93E;border-color:#FAB93E}' +
+    '#c3-nav .split>ul{order:2;left:auto;right:0;min-width:260px}' +
+    '#c3-nav .split li a{border:0!important;color:#ebedf0!important;padding:9px 16px}' +
+    '#c3-nav .split li a:hover,#c3-nav .split li a:focus{color:#001300!important}' +
     '#c3-nav .lang{align-self:stretch}#c3-nav .lang>button{padding:0 12px;height:100%;display:flex;align-items:center;gap:7px}' +
     '#c3-nav .lang .fl{font:400 20px/1 "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}' +
     '#c3-nav .lang>ul{left:auto;right:0;min-width:210px;max-height:calc(100vh - ' + (H + 20) + 'px);overflow:auto}' +
@@ -88,7 +98,7 @@
     '.wy-nav-side{top:' + H + 'px!important}' +                                  /* /cours (Read the Docs theme) */
     'body>header.topbar{top:' + H + 'px!important}body>aside.sidebar{top:' + H + 'px!important}' +   /* /me */
     '#c3-cookies{z-index:1000}' +
-    '@media(max-width:1000px){' +
+    (CADRE ? '@media all{' : '@media(max-width:1000px){') +     /* the split pane: the responsive (narrow) band, whatever its width */
       '#c3-nav .burger{display:flex}' +
       '#c3-nav .bar{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;max-height:calc(100vh - ' + H + 'px);overflow:auto;background:#001300;border-bottom:2px solid #75b44b}' +
       '#c3-nav.dep .bar{display:flex}' +
@@ -137,7 +147,35 @@
   var auth = el('div', 'auth'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
   (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
           : [['sign in / sign up', '/web/_auth/', 'up']]).forEach(function (l) {
-    var a = el('a', l[2], l[0]); a.href = l[1]; if (!dedans) a.title = 'Google, GitHub ou e-mail'; auth.appendChild(a); });
+    var a = el('a', l[2], l[0]); a.href = l[1]; if (!dedans) a.title = 'Google, GitHub ou e-mail';
+    if (dedans && l[1] === '/web/') {
+      // split button: the name opens the console, the arrow its sections, from any page (/web/#<section>)
+      var sm = el('div', 'm split'), sb = el('button', 'car'), sul = el('ul');
+      sb.type = 'button'; sb.setAttribute('aria-expanded', 'false'); sb.setAttribute('aria-haspopup', 'true');
+      sb.setAttribute('aria-label', 'les sections de la console'); sb.title = 'les sections de la console';
+      sul.id = 'c3-nav-console'; sb.setAttribute('aria-controls', sul.id);
+      [['/web/#etat', "Vue d'ensemble", 'le banc, tes mobiles, les appels'], ['/web/#machine', 'Machine et services', ''],
+       ['/web/#journaux', 'Journaux', 'par instance'], ['/web/#spectres', 'Spectres', 'les deux porteuses'],
+       ['/web/#trames', 'Trames', ''], ['/web/#sms', 'Messager', 'les SMS de ton mobile'],
+       ['/telnet/', 'Telnet', 'le VTY de ton mobile']].forEach(function (L) {
+        var li = el('li'), x = el('a', '', L[1]); x.href = L[0]; if (L[2]) x.appendChild(el('small', '', L[2]));
+        li.appendChild(x); sul.appendChild(li);
+      });
+      if (!CADRE) {      // the split: a second window on the site at the right of every page, the console first
+        var li = el('li'), x = el('a', 'split-bascule', ''); x.href = '#'; x.setAttribute('role', 'button');
+        var dire = function () { x.textContent = splitOuvert() ? 'fermer le split' : '▌ split vertical';
+          x.appendChild(el('small', '', splitOuvert() ? 'la console quitte le côté droit' : 'le site deux fois, côte à côte (la console à droite)')); };
+        dire(); x.addEventListener('click', function (e) { e.preventDefault(); splitBasculer(); dire(); });
+        li.appendChild(x); sul.appendChild(li);
+      }
+      sm.appendChild(sb); sm.appendChild(a); sm.appendChild(sul); auth.appendChild(sm); menus.push(sm);
+      sb.addEventListener('click', function (e) { e.stopPropagation(); ouvrir(sm, !sm.classList.contains('open')); });
+      sm.addEventListener('mouseenter', function () { if (!etroit()) ouvrir(sm, true); });
+      sm.addEventListener('mouseleave', function () { if (!etroit()) ouvrir(sm, false); });
+      sul.addEventListener('click', function () { ouvrir(null, false); nav.classList.remove('dep'); });
+      return;
+    }
+    auth.appendChild(a); });
   // the flag: the language being read, and the others in a drop-down
   var lm = el('div', 'm lang'), lb = el('button'), lul = el('ul'), cur = LANGS.filter(function (L) { return L[0] === langIci; })[0] || LANGS[1];
   lb.type = 'button'; lb.setAttribute('aria-expanded', 'false'); lb.setAttribute('aria-haspopup', 'true'); lb.title = 'traduire la page / translate this page';
@@ -157,7 +195,7 @@
   bar.appendChild(auth);
   bar.appendChild(lm);
 
-  function etroit() { return window.matchMedia && matchMedia('(max-width:1000px)').matches; }
+  function etroit() { return CADRE || (window.matchMedia && matchMedia('(max-width:1000px)').matches); }
   function ouvrir(m, oui) {
     menus.forEach(function (x) { var o = x === m && oui; x.classList.toggle('open', o); x.firstChild.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   }
@@ -183,6 +221,54 @@
     };
     document.head.appendChild(mm);
   }
+  // ── THE SPLIT: the web console in a pane at the right of every page of the site, a vertical bar to drag.
+  // Open/closed, width and section kept in localStorage: it follows from page to page. Not over the slides,
+  // not on /web/ itself, not under 900 px.
+  function splitOuvert() { try { return localStorage.getItem('c3-split') === '1'; } catch (e) { return false; } }
+  function splitBasculer() { try { localStorage.setItem('c3-split', splitOuvert() ? '0' : '1'); } catch (e) {} splitMettre(); }
+  function splitMettre() {
+    var a = document.getElementById('c3-split'), oui = dedans && !MINI && !CADRE && splitOuvert() &&
+            !(window.matchMedia && matchMedia('(max-width:900px)').matches);
+    if (!oui) { if (a) a.remove(); document.documentElement.style.removeProperty('--c3-split'); document.documentElement.classList.remove('c3-split'); return; }
+    var w = 0; try { w = parseInt(localStorage.getItem('c3-split-w'), 10) || 0; } catch (e) {}
+    if (!w) w = Math.round(innerWidth * 0.45);
+    w = Math.max(320, Math.min(innerWidth - 320, w));
+    document.documentElement.style.setProperty('--c3-split', w + 'px'); document.documentElement.classList.add('c3-split');
+    if (a) return;
+    a = el('aside'); a.id = 'c3-split'; a.setAttribute('aria-label', 'la console web');
+    var poignee = el('div', 'poignee'); poignee.title = 'glisser pour changer la largeur'; poignee.setAttribute('role', 'separator'); poignee.setAttribute('aria-orientation', 'vertical');
+    var ferme = el('button', 'ferme', '×'); ferme.type = 'button'; ferme.title = 'fermer le split'; ferme.setAttribute('aria-label', 'fermer le split');
+    ferme.addEventListener('click', function () { splitBasculer(); var x = document.querySelector('#c3-nav .split-bascule'); if (x) { x.firstChild.textContent = '▌ split vertical'; } });
+    var f = el('iframe'); f.title = 'le site, deuxième fenêtre'; var u = ''; try { u = localStorage.getItem('c3-split-u') || ''; } catch (e) {}
+    f.src = /^\/[^\/]/.test(u) || u === '/' ? u : '/web/';
+    f.setAttribute('allow', 'microphone; autoplay');
+    f.addEventListener('load', function () {          // where the pane is, for the next page (same site only)
+      try { var cw = f.contentWindow, garder = function () { try { var l = cw.location;
+              if (l.origin === location.origin) localStorage.setItem('c3-split-u', l.pathname + l.search + l.hash); } catch (e) {} };
+            cw.addEventListener('hashchange', garder); garder(); } catch (e) {}
+    });
+    poignee.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); poignee.setPointerCapture(e.pointerId); a.classList.add('glisse');
+      var bouge = function (ev) { var x = Math.max(320, Math.min(innerWidth - 320, innerWidth - ev.clientX));
+        document.documentElement.style.setProperty('--c3-split', x + 'px'); try { localStorage.setItem('c3-split-w', x); } catch (er) {} };
+      var fin = function () { a.classList.remove('glisse'); poignee.removeEventListener('pointermove', bouge); poignee.removeEventListener('pointerup', fin); poignee.removeEventListener('pointercancel', fin); };
+      poignee.addEventListener('pointermove', bouge); poignee.addEventListener('pointerup', fin); poignee.addEventListener('pointercancel', fin);
+    });
+    a.appendChild(poignee); a.appendChild(f); a.appendChild(ferme); document.body.appendChild(a);
+  }
+  var cssSplit = 'html.c3-split body{margin-right:var(--c3-split)!important}' +
+    'html.c3-split #c3-nav{right:var(--c3-split)}' +
+    '#c3-split{position:fixed;z-index:999;top:0;right:0;bottom:0;width:var(--c3-split);background:#001300;border-left:2px solid #75b44b}' +
+    '#c3-split iframe{width:100%;height:100%;border:0;display:block}' +
+    '#c3-split.glisse iframe{pointer-events:none}' +
+    '#c3-split .poignee{position:absolute;left:-7px;top:0;bottom:0;width:12px;cursor:col-resize;z-index:2}' +
+    '#c3-split .poignee:hover,#c3-split.glisse .poignee{background:linear-gradient(90deg,transparent 4px,#F28931 4px,#F28931 8px,transparent 8px)}' +
+    '#c3-split .ferme{position:absolute;bottom:8px;right:8px;z-index:2;width:30px;height:30px;border:2px solid #F28931;background:#001300;color:#F28931;font:700 18px/1 monospace;cursor:pointer}' +
+    '#c3-split .ferme:hover{background:#F28931;color:#001300}';
+  var st2 = document.createElement('style'); st2.textContent = cssSplit; document.head.appendChild(st2);
+  addEventListener('resize', splitMettre);
+  addEventListener('storage', function (e) { if (e.key === 'c3-split') splitMettre(); });
   var old = document.getElementById('c3-auth'); if (old) old.remove();   // the two buttons the cookie banner used to add
   document.body.insertBefore(nav, document.body.firstChild);
+  splitMettre();
 })();
