@@ -135,7 +135,9 @@
       '#c3-nav li a{white-space:normal}' +
       '#c3-nav .sp{display:none}#c3-nav .auth{padding:12px 16px;flex-wrap:wrap}' +
     '}' +
-    (CADRE ? '#c3-nav{font-size:12.5px}#c3-nav .home{padding:0 8px}#c3-nav .m>button,#c3-nav .bar>a{padding:0 6px;gap:4px}' +
+    (CADRE ? '#c3-nav{font-size:12.5px;height:auto;min-height:' + H + 'px;flex-wrap:wrap}#c3-nav .bar{flex-wrap:wrap}' +
+             '#c3-nav .m,#c3-nav .bar>a,#c3-nav .auth,#c3-nav .home{height:' + (H - 2) + 'px}#c3-nav .sp{min-width:0}#c3-nav .m.split{height:auto;align-self:center}' +
+             '#c3-nav .home{padding:0 8px}#c3-nav .m>button,#c3-nav .bar>a{padding:0 6px;gap:4px}' +
              '#c3-nav .m>button::after{border-width:4px}#c3-nav .auth{gap:5px;padding:0 6px}#c3-nav .auth a{padding:4px 7px}' +
              '#c3-nav .split>button.car{padding:0 6px}#c3-nav .lang>button{padding:0 6px}#c3-nav .bar{min-width:0}' : '') +
     '@media print{#c3-nav{display:none!important}html body{margin-top:0!important}}' +
@@ -356,6 +358,12 @@
     if (!splitOuvert() && document.getElementById('c3-split')) location.reload(); else splitMettre(); });
   var old = document.getElementById('c3-auth'); if (old) old.remove();   // the two buttons the cookie banner used to add
   document.body.insertBefore(nav, document.body.firstChild);
+  if (CADRE && !MINI) {   // a narrow window of the split: the band wraps onto more lines, the page starts below it
+    var hauteur = function () { document.body.style.setProperty('margin-top', nav.offsetHeight + 'px', 'important');
+      document.documentElement.style.setProperty('scroll-padding-top', (nav.offsetHeight + 12) + 'px'); };
+    if (window.ResizeObserver) new ResizeObserver(hauteur).observe(nav); else addEventListener('resize', hauteur);
+    hauteur();
+  }
   themeMettre();
   splitMettre();
 })();
