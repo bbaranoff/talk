@@ -76,6 +76,10 @@
     '#c3-nav .auth a{padding:7px 11px;border:2px solid #F28931!important;color:#F28931!important;white-space:nowrap}' +
     '#c3-nav .auth a.up{background:#F28931;color:#001300!important}' +
     '#c3-nav .auth a:hover{background:#FAB93E;border-color:#FAB93E!important;color:#001300!important}' +
+    '#c3-nav .bsplit{padding:7px 12px;border:2px solid #15ada3;background:#15ada3;color:#001300;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}' +
+    '#c3-nav .bsplit:hover{background:#FAB93E;border-color:#FAB93E}' +
+    '#c3-nav .bsplit[aria-pressed=true]{background:#001300;color:#15ada3}' +
+    '@media(max-width:900px){#c3-nav .bsplit{display:none}}' +
     '#c3-nav .split{position:relative;display:flex;align-items:stretch;align-self:center}' +
     '#c3-nav .split>a{order:0;border-right:0!important}' +
     '#c3-nav .split>button.car{order:1;display:flex;align-items:center;padding:0 9px;background:#F28931;border:2px solid #F28931;border-left:2px solid #001300;cursor:pointer}' +
@@ -146,6 +150,14 @@
   bar.appendChild(el('span', 'sp'));
   // sign in / sign up: one link to the door (/web/_auth/: Google, GitHub, e-mail). Signed in (marker cookie c54x_in, no secret): the console and sign out.
   var auth = el('div', 'auth'), dedans = /(?:^|;\s*)c54x_in=1/.test(document.cookie);
+  if (dedans && !CADRE) {   // the split, in sight on every page: two windows on the site side by side
+    var bsp = el('button', 'bsplit'); bsp.type = 'button';
+    var direSp = function () { var o = splitOuvert(); bsp.textContent = o ? '✕ split' : '▌▐ split';
+      bsp.title = o ? 'fermer le split (garder la fenêtre de gauche)' : 'split vertical : deux fenêtres mobiles côte à côte, la console à droite';
+      bsp.setAttribute('aria-pressed', o ? 'true' : 'false'); };
+    direSp(); bsp.addEventListener('click', function (e) { e.stopPropagation(); splitBasculer(); direSp(); });
+    auth.appendChild(bsp);
+  }
   (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
           : [['sign in / sign up', '/web/_auth/', 'up']]).forEach(function (l) {
     var a = el('a', l[2], l[0]); a.href = l[1]; if (!dedans) a.title = 'Google, GitHub ou e-mail';
