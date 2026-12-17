@@ -82,24 +82,9 @@
   var langIci = traduit ? ((location.search.match(/[?&]_x_tr_tl=([^&]+)/) || [])[1] || 'en') : 'fr';
   function versLangue(code) {
     var q = location.search.replace(/[?&]_x_tr_[a-z]+=[^&]*/g, '').replace(/^&/, '?'), chemin = location.pathname;
-    if (code === 'fr') return 'https://c54x.org' + chemin + (q ? q + '&' : '?') + 'c3lang=fr' + location.hash;   // c3lang=fr: « I want the original » (kept, see below)
+    if (code === 'fr') return 'https://c54x.org' + chemin + q + location.hash;
     return 'https://c54x-org.translate.goog' + chemin + (q ? q + '&' : '?') + '_x_tr_sl=fr&_x_tr_tl=' + code + '&_x_tr_hl=' + code + location.hash;
   }
-  // ENGLISH BY DEFAULT (2026-12-17): a visitor who has chosen nothing is sent, once, to the English reading of the page
-  // (Google Translate); choosing « Français » (or any other language) in the flag menu is remembered and wins from then on.
-  // Left alone: the slides, the split's windows, the console, git, telnet, the TP's pages, robots and automated browsers.
-  try {
-    if (!traduit && /^c54x\.org$/.test(location.hostname)) {
-      var mq = location.search.match(/[?&]c3lang=([\w-]+)/);
-      if (mq) { localStorage.setItem('c3-lang', mq[1]); history.replaceState(null, '', location.pathname + location.search.replace(/([?&])c3lang=[\w-]+&?/, '$1').replace(/[?&]$/, '') + location.hash); }
-      var pref = localStorage.getItem('c3-lang') || 'en';
-      if (pref !== 'fr' && !CADRE && !document.querySelector('.reveal') && !navigator.webdriver && !/bot|crawl|spider|slurp|headless|preview|facebookexternalhit/i.test(navigator.userAgent) &&
-          !/^\/(web|git|telnet|resultats|[0-9a-f]{40})(\/|$)/.test(location.pathname) && !sessionStorage.getItem('c3-tr') && !/translate\.goog/.test(document.referrer)) {
-        sessionStorage.setItem('c3-tr', '1');                   // once per tab: the « back » button does not trap the reader
-        location.replace(versLangue(pref));
-      }
-    }
-  } catch (e) {}
   var css = '' +
     '#c3-nav{position:fixed;top:0;left:0;right:0;height:' + H + 'px;z-index:950;display:flex;align-items:stretch;box-sizing:border-box;' +
     'background:#001300;color:#ebedf0;border-bottom:2px solid #75b44b;font:700 17px/1 Hack,"DejaVu Sans Mono",monospace;text-align:left;letter-spacing:0}' +
@@ -269,7 +254,6 @@
     var li = el('li'), a = el('a'); a.href = versLangue(L[0]); a.setAttribute('hreflang', L[0]); a.setAttribute('lang', L[0]);
     a.appendChild(el('span', 'fl', L[1])); a.appendChild(el('span', '', L[2])); if (L[3]) a.appendChild(el('small', '', L[3]));
     if (L[0] === langIci) { a.className = 'ici'; a.setAttribute('aria-current', 'true'); }
-    a.addEventListener('click', function () { try { localStorage.setItem('c3-lang', L[0]); } catch (e) {} });
     li.appendChild(a); lul.appendChild(li);
   });
   lm.appendChild(lb); lm.appendChild(lul); menus.push(lm);
