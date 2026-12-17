@@ -30,7 +30,7 @@ IMAGES = [  # file under about/img/, caption, credit
     ("operator-logo.gif", "osmo-operator, le banc : « One operator, some ms and norf. »", ""),
 ]
 CSS = '''<style>
-.c3-demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px;margin:1.2em 0 2em}
+.c3-demos{display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;gap:22px;margin:1.2em 0 2em}.c3-demos figure{display:flex;flex-wrap:wrap}.c3-demos figure video{flex:2 1 440px;width:auto;min-width:0}.c3-demos figure figcaption{flex:1 1 240px;min-width:0;align-self:center}
 .c3-demos figure{margin:0;border:2px solid #75B54B;background:#031202}
 .c3-demos video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
 .c3-demos figcaption{padding:.6em .8em .7em;font-size:.85em;line-height:1.4;color:#9fc9a8;text-align:left}

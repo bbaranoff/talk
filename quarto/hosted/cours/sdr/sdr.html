@@ -453,7 +453,7 @@ if(/[?&]lang=/.test(location.search))try{history.replaceState(null,"",location.p
           </div>
           
 <!--c3-vidband--><style>
-.c3-vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px;margin:1.2em 0 2em;text-align:left}
+.c3-vids{display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;gap:20px;margin:1.2em 0 2em;text-align:left}.c3-vids figure{display:flex;flex-wrap:wrap}.c3-vids figure video{flex:2 1 440px;width:auto;min-width:0}.c3-vids figure figcaption{flex:1 1 240px;min-width:0;align-self:center}
 .c3-vids figure{margin:0;border:2px solid #75b44b;background:#031202;position:relative;min-width:0}
 .c3-vids video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
 .c3-vids figcaption{padding:.55em .8em .65em;font:400 .85rem/1.4 Hack,monospace;color:#9fc9a8}
@@ -478,8 +478,8 @@ pre.mermaid svg{max-width:100%!important;height:auto!important}
 .c3-vidband .c3-vids{margin:.8em 0 .9em}
 @media print{.c3-vidband,.c3-vids{display:none}}
 </style><div class="c3-vidband"><a href="/videos/">toutes les vidéos →</a><span class="t">en vidéo</span><div class="c3-vids">
-<figure><video controls preload="none" playsinline poster="/videos/v/yzgKKJ4b3JQ.jpg?v=eef644d2" src="/videos/v/yzgKKJ4b3JQ.mp4?v=eef644d2"></video><figcaption><b>SIP Trunking from LoRa to GSM</b><span>2025-05-04 · 4:23</span><span class="d">Le même trunk SIP, cette fois de LoRa jusqu&#x27;à un réseau GSM de laboratoire.</span></figcaption></figure>
-<figure><video controls preload="none" playsinline poster="/videos/v/Wt3Up5A56ns.jpg?v=fe7aa415" src="/videos/v/Wt3Up5A56ns.mp4?v=fe7aa415"></video><figcaption><b>SMS over LoRa !!!</b><span>2026-03-22 · 0:32</span><span class="d">Un SMS qui passe par LoRa.</span></figcaption></figure>
+<figure><video controls preload="none" playsinline poster="/videos/v/yzgKKJ4b3JQ.jpg?v=eef644d2" src="/videos/v/yzgKKJ4b3JQ.mp4?v=eef644d2"></video><figcaption><b>SIP Trunking from LoRa to GSM</b><span>2025-05-04 · 4:23</span><span class="d">Le même trunk SIP, cette fois de LoRa jusqu&#x27;à un réseau GSM de laboratoire. Le même lien, mais l&#x27;appel va jusqu&#x27;à un réseau GSM de laboratoire : un téléphone SIP d&#x27;un côté, un mobile GSM de l&#x27;autre, avec de la radio longue portée au milieu.</span></figcaption></figure>
+<figure><video controls preload="none" playsinline poster="/videos/v/Wt3Up5A56ns.jpg?v=fe7aa415" src="/videos/v/Wt3Up5A56ns.mp4?v=fe7aa415"></video><figcaption><b>SMS over LoRa !!!</b><span>2026-03-22 · 0:32</span><span class="d">Un SMS qui passe par LoRa. Un message texte qui voyage sur une liaison LoRa, la radio longue portée à très faible débit, avant de rejoindre le réseau : un essai court, filmé tel quel.</span></figcaption></figure>
 <figure><video controls preload="none" playsinline poster="/videos/v/Cyx0zwTriBA.jpg?v=d1aacc18" src="/videos/v/Cyx0zwTriBA.mp4?v=d1aacc18"></video><figcaption><b>Nohl &quot;attacking phone privacy&quot; #a51 #blackhat 2010 minus the waves demo video by forging IQ</b><span>2026-10-07 · 6:12</span><span class="d">La démo de Karsten Nohl (« attacking phone privacy », Black Hat 2010) refaite sans les ondes : l&#x27;I/Q est forgé par le banc. À l&#x27;écran, le spectre de la cellule et les terminaux qui captent et décodent.</span></figcaption></figure>
 </div></div><script>
 (function () {   // « PiP »: the video in a small window that stays above the others, where the browser can

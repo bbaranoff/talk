@@ -151,6 +151,62 @@ DESC.update({
     "7yEhc6XRVpc": "Casser de la cryptographie : une séance.",
     "XprLmHSvaAU": "Convertir une réponse de GPT en document LibreOffice / Word.",
 })
+PLUS = {
+    'Wt3Up5A56ns': 'Un message texte qui voyage sur une liaison LoRa, la radio longue portée à très faible débit, avant de rejoindre le réseau : un essai court, filmé tel quel.',
+    '0tQz19_6sg8': "C'est la première fois qu'un SMS traverse le baseband virtuel de bout en bout : la BTS l'envoie, le Calypso émulé le reçoit et le firmware l'affiche. Tout ce qui suit (appels, voix, chiffrement) part de là.",
+    'menmwre8sVw': "La voix demande beaucoup plus que le signal : un canal de trafic, un codec, de l'audio dans les deux sens, et l'émulation doit suivre le rythme des trames. C'est la première fois qu'on l'entend passer.",
+    '1DBcFHerwsg': "« Maison » veut dire que le DSP n'est plus celui du fabricant : c'est notre émulateur C54x qui exécute le code, instruction par instruction, et la voix passe quand même.",
+    'Vg5hdkcQmSY': 'Le banc est empaqueté dans une image ISO : on la démarre sur une machine ou dans une VM, et le réseau, le DSP et le mobile émulé se lancent sans rien installer à la main.',
+    'BtoItXvEmHw': 'Une séance de travail enregistrée telle quelle, sans montage ni commentaire : on y voit surtout les terminaux du banc et leurs journaux défiler.',
+    'okvXoV0f5P8': 'Les cartes Mifare Classic sont connues pour leurs clés faibles. Ici, sur une carte de test à soi, une démonstration de ce que cela permet : lire une carte puis en écrire une copie.',
+    'awiWaB0isIk': "Rien à voir avec les télécoms, juste une pause : la carte OrangePi 5 Plus, un petit ordinateur ARM, fait tourner des jeux d'arcade rétro.",
+    '39nY4-2f3ts': "TETRA est la radio numérique des services de secours et de la police. Son chiffrement TEA1, public depuis 2023, a une clé effective réduite qui se casse en quelques minutes : c'est la faille CVE-2022-24402.",
+    'eg1LXAH8EDA': "L'outil qui exploite cette faiblesse : à partir d'un échantillon de flux chiffré en TEA1, il retrouve la clé effective, bien plus courte que les 80 bits annoncés.",
+    'X0jir2wqcZI': "Essai sur une machine de test à soi : un programme essaie les mots de passe l'un après l'autre jusqu'à trouver le bon. Un mot de passe long et aléatoire rend cette méthode inutile.",
+    '_iFvAZoXIqI': 'Une autre séance de la même expérience : le temps que prend la force brute dépend entièrement de la longueur et du hasard du mot de passe.',
+    'TiEYapGeJmU': "sudo demande le mot de passe de l'utilisateur : sur une machine de test, un essai automatique de mots de passe pour voir à quelle vitesse il tombe.",
+    'vibcq9lJnPI': "Une seconde passe de l'expérience, avec d'autres réglages, sur la même machine de test.",
+    '09n56o4VZrU': "Une clé USB qui se fait passer pour un clavier et tape toute seule des commandes : l'attaque BadUSB, ici sur une machine de test. La parade est de ne pas brancher une clé dont on ne connaît pas l'origine.",
+    'aXoWpTccLAk': "La suite de l'étude du DST80, le chiffrement de transpondeurs d'immobilisation de voitures : comment on remonte du défi/réponse à la clé quand la structure du calcul est connue.",
+    '7yEhc6XRVpc': "Une séance de cryptanalyse enregistrée en direct : on part d'un chiffrement faible, on cherche où il fuit, puis on le casse.",
+    'qlN9KafGbpo': "La présentation de Dolores, une IA pensée pour assister les tests d'intrusion : à quoi elle sert, comment elle s'intègre au travail d'un auditeur, et ce qu'elle ne fait pas à sa place.",
+    'usViw3G2VYw': "Les premiers essais de Dolores sur des machines de laboratoire : l'IA propose des pistes, l'humain décide de ce qui est testé.",
+    'ti1oQ6LwPFE': "Havoc est un framework de commande et contrôle libre, utilisé par les équipes de test d'intrusion. Ici, sur un Windows 11 de laboratoire, la démonstration de ce que voit un défenseur.",
+    'ex3JXJ-YPs4': "Avec un accès physique, on démarre la machine sur un autre système, on monte le disque et on change le mot de passe en chroot : c'est pourquoi le chiffrement du disque compte.",
+    'XprLmHSvaAU': 'Une petite astuce de bureau : récupérer une réponse de GPT et la convertir proprement en document LibreOffice ou Word, avec ses titres et ses listes.',
+    'FLUPr-bv35w': "SIP est le protocole de la téléphonie sur IP, LoRa une radio à très faible débit : faire passer l'un sur l'autre est un défi, tant la bande passante est étroite.",
+    'yzgKKJ4b3JQ': "Le même lien, mais l'appel va jusqu'à un réseau GSM de laboratoire : un téléphone SIP d'un côté, un mobile GSM de l'autre, avec de la radio longue portée au milieu.",
+    '9oZVPRsaMN8': "Une passerelle SIP entre le réseau GSM sans radio du banc et un softphone : on compose, ça sonne de l'autre côté, la voix passe dans les deux sens.",
+    'UJ1aw4P7SKE': 'Le mobile OsmocomBB émulé, sans la moindre onde, appelle un iPhone réel grâce à une passerelle SIP : le pont entre le banc et le téléphone de tous les jours.',
+    'IwHX-HgcbU8': "osmoload est l'outil qui charge un programme dans un Calypso. Son « ping/pong » prouve que le chargeur du Calypso virtuel est vivant, c'était la première marche de tout le reste.",
+    'v9z-jreuFqw': "Le réseau virtuel n'est plus enfermé dans une seule machine : les mobiles et la BTS peuvent maintenant se parler à travers un réseau, d'un poste à l'autre.",
+    '8Q6De7mv_ig': "osmo-gapk est la brique qui encode et décode la voix : en l'ajoutant au réseau virtuel, les appels transportent enfin du son et plus seulement de la signalisation.",
+    'XjhaP6O2xf0': "Le « Hello World » d'OsmocomBB : le firmware du mobile démarre sur le Calypso émulé et affiche son message. Pour un firmware de téléphone, c'est le premier signe qu'il vit.",
+    'pez7A6uYUwY': "Un point d'étape dans la construction de qemu-calypso : ce qui marche, ce qui ne marche pas encore, et ce qu'il reste à émuler avant de pouvoir appeler.",
+    'JZwI4ULVlfg': "Un bogue qu'on traque : le SMS reçu par le mobile (MT) arrive, mais seulement une fois sur deux. Les essais ici servent à voir quand ça casse.",
+    'FbwVb6BkNyo': "Le moment où le banc arrête d'être un chantier : le réseau démarre, le mobile s'inscrit, on peut enfin essayer des choses sans tout redémarrer.",
+    'GStHswf25Ac': 'Le SMS dans les deux sens : MO (envoyé par le mobile) et MT (reçu par lui). Les deux chemins passent par la couche 2 et par le centre de messages du réseau.',
+    '30LJZB8Wxbk': "Tout le banc, réseau Osmocom et qemu-calypso, est gravé dans une image ISO bootable : l'idée est que n'importe qui puisse le reproduire sans passer par la compilation.",
+    'NlVGCBQXEF4': "Un SMS dont les bursts sont chiffrés en A5/1, le chiffrement du GSM : le banc le fabrique de bout en bout, de quoi ensuite l'attaquer sur une capture.",
+    'OUNHvZf6maM': 'La voix elle-même chiffrée en A5/1 : le flux du codec est mélangé à la suite pseudo-aléatoire, trame par trame, et le mobile émulé le déchiffre comme un vrai.',
+    's13TDfBw5v4': "Forger un appel chiffré, puis le casser : la capture est faite sur le banc lui-même, donc sans rien émettre, et l'attaque retrouve la clé à partir des tables arc-en-ciel.",
+    'kJr8B2xkvL4': "Un « drapeau » est ici une valeur que le firmware doit lire : avec gdb branché sur l'ARM émulé, on pose un point d'arrêt et on l'attrape en plein vol.",
+    'aJRNoW1p7BI': 'La « noRF box » est le nom de la boîte : tout le banc GSM, sans antenne ni SDR, sur une seule machine. La vidéo montre son démarrage et ses premiers résultats.',
+    'fQ6IiJT433A': "L'image du banc sans radio et la démo d'A5/1, mises à disposition sur pl4y.store : on la télécharge, on la démarre et on refait l'expérience chez soi.",
+    '94yr3t3wzy4': "Quelques secondes d'émulation, mais c'est le moment où le DSP du Calypso, un TMS320C54x, exécute pour la première fois les instructions de sa propre ROM dans notre émulateur.",
+    'uJdDcKQurfE': "Le corrélateur est la partie du DSP qui cherche la séquence d'apprentissage dans le signal reçu : c'est lui qui dit où commence un burst, donc c'est lui qui rend la réception possible.",
+    'oB0RBw7ibqw': "Les journaux de l'émulateur C54x : adresses, instructions décodées, accès mémoire. C'est la vue d'un développeur d'émulateur plutôt que celle d'un utilisateur.",
+    'HhoW_LLW_Rk': "Douze minutes de travail brut sur le banc, avec ses essais et ses retours en arrière : pas de montage, c'est la manière dont le projet avance au quotidien.",
+    'ka1ULDzbcR8': "Les tests de non-régression : le DSP émulé et la pile Osmocom tournent ensemble, et on vérifie que le mobile s'inscrit encore après chaque changement.",
+    'VJNy2I-ZTfs': 'Un iPhone 11 sous iOS 18.5 est redirigé de la 4G vers un réseau plus ancien : le test sert à comprendre quelles redirections un iPhone accepte et lesquelles il ignore.',
+    'o_UBszip8LA': "Une série d'essais côté réseau d'accès radio sur un iPhone de test : on change un paramètre de la cellule, on observe si le téléphone suit, on note.",
+    'sQ3MSYnGc-I': "Une version courte de l'attaque : capture, recherche de la clé Kc dans les tables, déchiffrement. La version complète est dans le chapitre A5/1 du cours.",
+    'X2NrNWfmvFM': 'Un téléphone ramené en 2G ne repasse pas toujours en 4G tout de suite : la mesure compte combien de temps il reste en 2G, et comment un réglage de la cellule ramène cette durée à dix minutes.',
+    'LPRLLKoSKKY': "Avec la clé Kc, on peut se faire passer pour l'abonné : le réseau reconnaît le chiffrement et ne voit pas la différence. Une raison de plus pour laquelle A5/1 est abandonné.",
+    'WWdUX66lsnU': "Retrouver Kc : on cherche dans des tables arc-en-ciel calculées à l'avance le bout de suite pseudo-aléatoire connu de la capture, avec une carte graphique via OpenCL.",
+}
+for _k, _v in PLUS.items():
+    DESC[_k] = DESC[_k] + " " + _v
 # Before the story of the autumn: the older videos, by period (oldest first), each period led in by a sentence.
 AVANT = [
     ("2024 : déchiffrer le GSM", "Le point de départ, deux ans avant le talk : comprendre A5/1 en le cassant, sur des captures publiques.", ["GOt0Hav3Np8", "WWdUX66lsnU", "LPRLLKoSKKY"]),
@@ -227,7 +283,7 @@ def fig(j):
             '<figcaption><b>%s</b><span>%s · %s</span><span class="d">%s</span></figcaption></figure>\n') % (poster, i, ver(i), e(j["title"]), date(j.get("upload_date", "")), dur(j.get("duration") or 0), e(DESC.get(i, "")))
 
 CSS = '''<style>
-.c3-vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px;margin:1.2em 0 2em;text-align:left}
+.c3-vids{display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;gap:20px;margin:1.2em 0 2em;text-align:left}.c3-vids figure{display:flex;flex-wrap:wrap}.c3-vids figure video{flex:2 1 440px;width:auto;min-width:0}.c3-vids figure figcaption{flex:1 1 240px;min-width:0;align-self:center}
 .c3-vids figure{margin:0;border:2px solid #75b44b;background:#031202;position:relative;min-width:0}
 .c3-vids video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
 .c3-vids figcaption{padding:.55em .8em .65em;font:400 .85rem/1.4 Hack,monospace;color:#9fc9a8}
@@ -269,7 +325,7 @@ JS = '''<script>
 </script>'''
 
 # ---- /videos/
-TEASER = ('<div class="c3-vids" style="grid-template-columns:minmax(0,760px)"><figure><video controls preload="none" playsinline poster="/videos/bande-annonce.jpg" src="/videos/bande-annonce.mp4"></video>'
+TEASER = ('<div class="c3-vids" style="grid-template-columns:minmax(0,1fr);max-width:760px"><figure><video controls preload="none" playsinline poster="/videos/bande-annonce.jpg" src="/videos/bande-annonce.mp4"></video>'
           '<figcaption><b>La bande-annonce</b><span>1:00 · trois secondes de chacune, dans l\'ordre, sans le son</span></figcaption></figure></div>\n') if os.path.exists("hosted/videos/bande-annonce.mp4") else ""
 def groupe(titre, intro, ids, n):
     ids = [i for i in ids if i in BY]
@@ -334,7 +390,7 @@ def orig(j):   # the description the video has on YouTube, when it has one
 CSS1 = '''<style>
 .c3-yt article{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;margin:0 0 28px;padding:0 0 28px;border-bottom:2px solid rgba(117,180,75,.3);align-items:start}
 .c3-yt article:last-child{border-bottom:0}
-.c3-yt .c3-vids{display:block;margin:0}
+.c3-yt .c3-vids{display:block;margin:0;max-width:none;width:auto}.c3-yt .c3-vids figure{display:block}.c3-yt .c3-vids figure video{width:100%}
 .c3-yt h3{margin:0 0 .3em;font:700 1.05rem/1.35 Hack,monospace;color:#F28931;border:0;overflow-wrap:anywhere}
 .c3-yt .quand{font-size:.8rem;color:#9fc9a8;margin:0 0 .7em}
 .c3-yt .desc{font-size:.9rem;line-height:1.5;margin:0}

@@ -366,7 +366,7 @@ if(/[?&]lang=/.test(location.search))try{history.replaceState(null,"",location.p
           </div>
           
 <!--c3-vidband--><style>
-.c3-vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px;margin:1.2em 0 2em;text-align:left}
+.c3-vids{display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;gap:20px;margin:1.2em 0 2em;text-align:left}.c3-vids figure{display:flex;flex-wrap:wrap}.c3-vids figure video{flex:2 1 440px;width:auto;min-width:0}.c3-vids figure figcaption{flex:1 1 240px;min-width:0;align-self:center}
 .c3-vids figure{margin:0;border:2px solid #75b44b;background:#031202;position:relative;min-width:0}
 .c3-vids video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
 .c3-vids figcaption{padding:.55em .8em .65em;font:400 .85rem/1.4 Hack,monospace;color:#9fc9a8}
@@ -392,8 +392,8 @@ pre.mermaid svg{max-width:100%!important;height:auto!important}
 @media print{.c3-vidband,.c3-vids{display:none}}
 </style><div class="c3-vidband"><a href="/videos/">toutes les vidéos →</a><span class="t">en vidéo</span><div class="c3-vids">
 <figure><video controls preload="none" playsinline poster="/videos/v/PXLblq6JDss.jpg?v=295fd24b" src="/videos/v/PXLblq6JDss.mp4?v=295fd24b"></video><figcaption><b>4G LTE/5G NSA Redirection Attack</b><span>2025-06-02 · 10:02</span><span class="d">Banc de test 4G LTE / 5G NSA : la redirection d&#x27;un téléphone de test vers une autre cellule. Recherche en laboratoire, sur son propre matériel.</span></figcaption></figure>
-<figure><video controls preload="none" playsinline poster="/videos/v/VJNy2I-ZTfs.jpg?v=31207407" src="/videos/v/VJNy2I-ZTfs.mp4?v=31207407"></video><figcaption><b>Intercept iPhone 11 iOS 18.5 with redirection</b><span>2025-06-26 · 1:53</span><span class="d">Le même repli par redirection, sur un iPhone 11 de test sous iOS 18.5.</span></figcaption></figure>
-<figure><video controls preload="none" playsinline poster="/videos/v/o_UBszip8LA.jpg?v=4492f7b1" src="/videos/v/o_UBszip8LA.mp4?v=4492f7b1"></video><figcaption><b>Playing with iPhone security - Radio Access Network</b><span>2025-07-01 · 5:37</span><span class="d">Ce qu&#x27;un iPhone accepte ou refuse côté réseau d&#x27;accès radio, essai après essai.</span></figcaption></figure>
+<figure><video controls preload="none" playsinline poster="/videos/v/VJNy2I-ZTfs.jpg?v=31207407" src="/videos/v/VJNy2I-ZTfs.mp4?v=31207407"></video><figcaption><b>Intercept iPhone 11 iOS 18.5 with redirection</b><span>2025-06-26 · 1:53</span><span class="d">Le même repli par redirection, sur un iPhone 11 de test sous iOS 18.5. Un iPhone 11 sous iOS 18.5 est redirigé de la 4G vers un réseau plus ancien : le test sert à comprendre quelles redirections un iPhone accepte et lesquelles il ignore.</span></figcaption></figure>
+<figure><video controls preload="none" playsinline poster="/videos/v/o_UBszip8LA.jpg?v=4492f7b1" src="/videos/v/o_UBszip8LA.mp4?v=4492f7b1"></video><figcaption><b>Playing with iPhone security - Radio Access Network</b><span>2025-07-01 · 5:37</span><span class="d">Ce qu&#x27;un iPhone accepte ou refuse côté réseau d&#x27;accès radio, essai après essai. Une série d&#x27;essais côté réseau d&#x27;accès radio sur un iPhone de test : on change un paramètre de la cellule, on observe si le téléphone suit, on note.</span></figcaption></figure>
 <figure><video controls preload="none" playsinline poster="/videos/v/3cZM96enpFw.jpg?v=a2920277" src="/videos/v/3cZM96enpFw.mp4?v=a2920277"></video><figcaption><b>Make a stingray from scratch</b><span>2025-06-05 · 42:34</span><span class="d">Quarante minutes : monter de zéro un banc d&#x27;étude des IMSI-catchers avec des logiciels libres, pour comprendre comment ces appareils fonctionnent et comment s&#x27;en protéger.</span></figcaption></figure>
 </div></div><script>
 (function () {   // « PiP »: the video in a small window that stays above the others, where the browser can
