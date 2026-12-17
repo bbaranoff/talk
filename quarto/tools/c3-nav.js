@@ -225,9 +225,10 @@
     spm.addEventListener('mouseenter', function () { if (!etroit()) ouvrir(spm, true); });
     spm.addEventListener('mouseleave', function () { if (!etroit()) ouvrir(spm, false); });
   }
-  (dedans ? [['web console', '/web/', 'up'], ['sign out', '/web/_auth/signout', '']]
+  (dedans ? [['web console', '/web/', 'up'], ['📱 QR appli', '#c3-qr', ''], ['sign out', '/web/_auth/signout', '']]
           : [['sign in / sign up', '/web/_auth/', 'up']]).forEach(function (l) {
     var a = el('a', l[2], l[0]); a.href = l[1]; if (!dedans) a.title = T('Google, GitHub ou e-mail');
+    if (l[1] === '#c3-qr') { a.title = T('se connecter dans l’appli Android en scannant'); a.addEventListener('click', function (e) { e.preventDefault(); qrOuvrir(); }); }
     if (dedans && l[1] === '/web/') {
       // split button: the name opens the console, the arrow its sections, from any page (/web/#<section>)
       var sm = el('div', 'm split'), sb = el('button', 'car'), sul = el('ul');
@@ -564,11 +565,11 @@
   // THE ANDROID APP: a big orange banner on the home page (/, /en/, /de/), its APK served from /apk/. Class .fl: the
   // colour themes leave it as it is (orange in every theme).
   if (!MINI && /^\/(?:(?:en|de)\/)?(?:index\.html)?$/.test(location.pathname)) {
-    var APK = '/apk/network-monitor-0.14.0.apk';
+    var APK = '/apk/network-monitor-0.16.1.apk';
     var ab = document.createElement('a'); ab.id = 'c3-apk'; ab.className = 'fl'; ab.href = APK; ab.setAttribute('download', '');
-    var at = {fr: ['📱 Nouveau : Network Monitor 0.14.0 pour Android', 'le banc dans ta poche, connexion c54x.org intégrée — télécharger l’APK (77 Mo)'],
-              en: ['📱 New: Network Monitor 0.14.0 for Android', 'the bench in your pocket, c54x.org sign-in built in — download the APK (77 MB)'],
-              de: ['📱 Neu: Network Monitor 0.14.0 für Android', 'der Prüfstand in der Tasche, c54x.org-Anmeldung eingebaut — APK herunterladen (77 MB)']}[LG] ;
+    var at = {fr: ['📱 Nouveau : Network Monitor 0.16.1 pour Android', 'le banc dans ta poche, connexion c54x.org intégrée — télécharger l’APK (77 Mo)'],
+              en: ['📱 New: Network Monitor 0.16.1 for Android', 'the bench in your pocket, c54x.org sign-in built in — download the APK (77 MB)'],
+              de: ['📱 Neu: Network Monitor 0.16.1 für Android', 'der Prüfstand in der Tasche, c54x.org-Anmeldung eingebaut — APK herunterladen (77 MB)']}[LG] ;
     var ab1 = document.createElement('strong'); ab1.textContent = at[0];
     var ab2 = document.createElement('span'); ab2.textContent = at[1];
     ab.appendChild(ab1); ab.appendChild(ab2);
@@ -578,9 +579,16 @@
       'text-decoration:none!important;text-align:center;box-shadow:0 8px 28px rgba(255,122,0,.45);font-family:inherit;' +
       'border:3px solid #ffb35c;transition:transform .15s}#c3-apk:hover{transform:scale(1.02)}' +
       '#c3-apk strong{font-size:1.7em;line-height:1.2}#c3-apk span{font-size:1.1em;font-weight:600}' +
-      '@media print{#c3-apk{display:none}}';
+      '#c3-apk-qr{display:block;margin:-6px auto 18px;padding:10px 18px;border-radius:12px;border:2px solid #ff7a00;background:#fff3e6;color:#111;font:inherit;font-weight:600;cursor:pointer}' +
+      '@media print{#c3-apk,#c3-apk-qr{display:none}}';
     document.head.appendChild(sa);
     document.body.insertBefore(ab, nav.nextSibling);
+    if (dedans) {
+      var qb = document.createElement('button'); qb.type = 'button'; qb.id = 'c3-apk-qr'; qb.className = 'fl';
+      qb.textContent = {fr: '📷 Déjà connecté ? Ouvre l’appli connectée : QR code', en: '📷 Signed in? Open the app signed in: QR code', de: '📷 Angemeldet? App angemeldet öffnen: QR-Code'}[LG] || '📷 QR code';
+      qb.addEventListener('click', qrOuvrir);
+      document.body.insertBefore(qb, ab.nextSibling);
+    }
   }
   if (CADRE && !MINI) {   // a narrow window of the split: the band wraps onto more lines, the page starts below it
     var hauteur = function () { document.body.style.setProperty('margin-top', nav.offsetHeight + 'px', 'important');
@@ -590,4 +598,49 @@
   }
   themeMettre();
   if (!CADRE) { TUILES = tuilesLire(); tuilesRendre(); }
+
+  // [2026-12-17] THE APP'S SIGN-IN QR CODE, signed in on the site: the Worker (_auth/app/qr) draws a one-time
+  // jeton of 2 minutes; scanned by the phone, Network Monitor opens signed in as this account.
+  function qrOuvrir() {
+    var TQ = {fr: ['Ouvre l’appli Network Monitor connectée', 'Scanne avec l’appareil photo du téléphone (ou « Scanner le QR code de la console » dans l’appli). Une seule fois, 2 minutes ; ne le montre à personne.', 'expire dans ', 'nouveau code', 'fermer', 'QR code indisponible : reconnecte-toi', 'pas encore l’appli ? télécharger l’APK'],
+              en: ['Open Network Monitor signed in', 'Scan with the phone camera (or “Scan the console QR code” in the app). Once only, 2 minutes; show it to nobody.', 'expires in ', 'new code', 'close', 'QR code unavailable: sign in again', 'no app yet? download the APK'],
+              de: ['Network Monitor angemeldet öffnen', 'Mit der Handykamera scannen (oder „QR-Code der Konsole scannen“ in der App). Einmalig, 2 Minuten; niemandem zeigen.', 'läuft ab in ', 'neuer Code', 'schließen', 'QR-Code nicht verfügbar: neu anmelden', 'noch keine App? APK herunterladen']}[LG] || null;
+    TQ = TQ || {}; if (!TQ[0]) TQ = ['Ouvre l’appli Network Monitor connectée', '', 'expire dans ', 'nouveau code', 'fermer', 'QR code indisponible', 'télécharger l’APK'];
+    var old = document.getElementById('c3-qr'); if (old) old.remove();
+    var fond = document.createElement('div'); fond.id = 'c3-qr';
+    fond.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center';
+    var bo = document.createElement('div');
+    bo.style.cssText = 'background:#fff;color:#111;border:3px solid #ff7a00;border-radius:16px;padding:18px 22px;max-width:360px;text-align:center;font-family:inherit';
+    var h = document.createElement('b'); h.textContent = '📱 ' + TQ[0];
+    var im = document.createElement('div'); im.style.cssText = 'width:240px;height:240px;margin:12px auto;background:#fff';
+    var p = document.createElement('p'); p.style.cssText = 'margin:6px 0;font-size:.9em'; p.textContent = TQ[1];
+    var et = document.createElement('div'); et.style.cssText = 'font-family:monospace;margin:6px 0';
+    var dl = document.createElement('a'); dl.href = '/apk/'; dl.textContent = TQ[6]; dl.style.cssText = 'display:block;margin:6px 0;color:#c45c00';
+    var bn = document.createElement('button'), bf = document.createElement('button');
+    bn.type = bf.type = 'button'; bn.textContent = TQ[3]; bf.textContent = TQ[4];
+    [bn, bf].forEach(function (b) { b.style.cssText = 'margin:4px;padding:6px 14px;border-radius:8px;border:2px solid #ff7a00;background:#ff7a00;color:#111;font:inherit;cursor:pointer'; });
+    bo.appendChild(h); bo.appendChild(im); bo.appendChild(et); bo.appendChild(p); bo.appendChild(dl); bo.appendChild(bn); bo.appendChild(bf);
+    fond.appendChild(bo); document.body.appendChild(fond);
+    var fin = 0, tours = 0, minu = null;
+    function fermer() { clearInterval(minu); fond.remove(); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') fermer(); }
+    function compter() {
+      var r = Math.round((fin - Date.now()) / 1000);
+      if (r <= 0) { im.replaceChildren(); et.textContent = ''; clearInterval(minu); minu = null; if (tours < 5 && !document.hidden) tirer(); return; }
+      et.textContent = TQ[2] + r + ' s';
+    }
+    function tirer() {
+      et.textContent = '...';
+      fetch('/web/_auth/app/qr', {credentials: 'same-origin', cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.ok || !/^<svg[\s>]/.test(d.svg || '')) { et.textContent = TQ[5]; return; }
+        im.innerHTML = d.svg; var sv = im.querySelector('svg'); if (sv) { sv.setAttribute('width', '240'); sv.setAttribute('height', '240'); }
+        fin = d.expires; tours++; if (!minu) minu = setInterval(compter, 1000); compter();
+      }).catch(function () { et.textContent = TQ[5]; });
+    }
+    bn.addEventListener('click', function () { tours = 0; tirer(); });
+    bf.addEventListener('click', fermer);
+    fond.addEventListener('click', function (e) { if (e.target === fond) fermer(); });
+    document.addEventListener('keydown', esc);
+    tirer();
+  }
 })();
