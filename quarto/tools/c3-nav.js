@@ -564,11 +564,11 @@
   // THE ANDROID APP: a big orange banner on the home page (/, /en/, /de/), its APK served from /apk/. Class .fl: the
   // colour themes leave it as it is (orange in every theme).
   if (!MINI && /^\/(?:(?:en|de)\/)?(?:index\.html)?$/.test(location.pathname)) {
-    var APK = '/apk/network-monitor-0.13.0.apk';
+    var APK = '/apk/network-monitor-0.14.0.apk';
     var ab = document.createElement('a'); ab.id = 'c3-apk'; ab.className = 'fl'; ab.href = APK; ab.setAttribute('download', '');
-    var at = {fr: ['📱 Nouveau : Network Monitor 0.13.0 pour Android', 'le banc dans ta poche, connexion c54x.org intégrée — télécharger l’APK (77 Mo)'],
-              en: ['📱 New: Network Monitor 0.13.0 for Android', 'the bench in your pocket, c54x.org sign-in built in — download the APK (77 MB)'],
-              de: ['📱 Neu: Network Monitor 0.13.0 für Android', 'der Prüfstand in der Tasche, c54x.org-Anmeldung eingebaut — APK herunterladen (77 MB)']}[LG] ;
+    var at = {fr: ['📱 Nouveau : Network Monitor 0.14.0 pour Android', 'le banc dans ta poche, connexion c54x.org intégrée — télécharger l’APK (77 Mo)'],
+              en: ['📱 New: Network Monitor 0.14.0 for Android', 'the bench in your pocket, c54x.org sign-in built in — download the APK (77 MB)'],
+              de: ['📱 Neu: Network Monitor 0.14.0 für Android', 'der Prüfstand in der Tasche, c54x.org-Anmeldung eingebaut — APK herunterladen (77 MB)']}[LG] ;
     var ab1 = document.createElement('strong'); ab1.textContent = at[0];
     var ab2 = document.createElement('span'); ab2.textContent = at[1];
     ab.appendChild(ab1); ab.appendChild(ab2);
