@@ -561,6 +561,27 @@
     if (CADRE) return; var la = !!document.getElementById('c3-split'); if (la !== !!(TUILES && tuilesPeut())) tuilesRendre(); });
   var old = document.getElementById('c3-auth'); if (old) old.remove();   // the two buttons the cookie banner used to add
   document.body.insertBefore(nav, document.body.firstChild);
+  // THE ANDROID APP: a big orange banner on the home page (/, /en/, /de/), its APK served from /apk/. Class .fl: the
+  // colour themes leave it as it is (orange in every theme).
+  if (!MINI && /^\/(?:(?:en|de)\/)?(?:index\.html)?$/.test(location.pathname)) {
+    var APK = '/apk/network-monitor-0.12.0.apk';
+    var ab = document.createElement('a'); ab.id = 'c3-apk'; ab.className = 'fl'; ab.href = APK; ab.setAttribute('download', '');
+    var at = {fr: ['📱 Nouveau : Network Monitor 0.12.0 pour Android', 'le banc dans ta poche, connexion c54x.org intégrée — télécharger l’APK (77 Mo)'],
+              en: ['📱 New: Network Monitor 0.12.0 for Android', 'the bench in your pocket, c54x.org sign-in built in — download the APK (77 MB)'],
+              de: ['📱 Neu: Network Monitor 0.12.0 für Android', 'der Prüfstand in der Tasche, c54x.org-Anmeldung eingebaut — APK herunterladen (77 MB)']}[LG] ;
+    var ab1 = document.createElement('strong'); ab1.textContent = at[0];
+    var ab2 = document.createElement('span'); ab2.textContent = at[1];
+    ab.appendChild(ab1); ab.appendChild(ab2);
+    var sa = document.createElement('style');
+    sa.textContent = '#c3-apk{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px auto;max-width:980px;' +
+      'padding:22px 26px;border-radius:16px;background:linear-gradient(135deg,#ff7a00,#ff9a1f);color:#111!important;' +
+      'text-decoration:none!important;text-align:center;box-shadow:0 8px 28px rgba(255,122,0,.45);font-family:inherit;' +
+      'border:3px solid #ffb35c;transition:transform .15s}#c3-apk:hover{transform:scale(1.02)}' +
+      '#c3-apk strong{font-size:1.7em;line-height:1.2}#c3-apk span{font-size:1.1em;font-weight:600}' +
+      '@media print{#c3-apk{display:none}}';
+    document.head.appendChild(sa);
+    document.body.insertBefore(ab, nav.nextSibling);
+  }
   if (CADRE && !MINI) {   // a narrow window of the split: the band wraps onto more lines, the page starts below it
     var hauteur = function () { document.body.style.setProperty('margin-top', nav.offsetHeight + 'px', 'important');
       document.documentElement.style.setProperty('scroll-padding-top', (nav.offsetHeight + 12) + 'px'); };
