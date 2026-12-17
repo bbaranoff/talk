@@ -111,6 +111,8 @@ def mt1(text, tl):
 def need(keys, lang):
     todo = [k for k in keys if lang not in cat.get(k, {})]
     print("i18n: %s: %d texts to translate" % (lang, len(todo))); done = 0
+    if os.environ.get("I18N_NOMT"):      # list them (tools/i18n-missing.json) instead of calling Google: translate them by hand with `set`
+        json.dump(todo, open("/tmp/i18n-missing-%s.json" % lang, "w", encoding="utf-8"), ensure_ascii=False, indent=1); return
     def one(k):
         t = mt(k, lang)
         return k, t

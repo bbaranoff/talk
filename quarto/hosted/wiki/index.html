@@ -76,7 +76,7 @@ var A=[],cur=null,secs=[],T=document.getElementById('tree'),R=document.getElemen
 function $(i){return document.getElementById(i)}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
-fetch('data.json?v=03ec17d325').then(function(r){return r.json()}).then(function(d){A=d;tree();route();});
+fetch('data.json?v=028548de7c').then(function(r){return r.json()}).then(function(d){A=d;tree();route();});
 function tree(){
  T.innerHTML=A.map(function(a){return '<div class="art" data-k="'+a.k+'"><a href="#/'+a.k+'">'+esc(a.t)+'<small>'+esc(a.d)+'</small></a><ul>'+
   a.s.filter(function(s){return s.id}).map(function(s){return '<li class="l'+s.lv+'"><a class="sec" data-id="'+s.id+'" href="#/'+a.k+'/'+s.id+'">'+esc(s.t)+'</a></li>'}).join('')+'</ul></div>'}).join('');
@@ -158,7 +158,7 @@ addEventListener('keydown',function(e){
 });
 })();
 </script>
-<!--c3-nav--><script src="/c3-nav.js?v=86d6945d85"></script><!--/c3-nav-->
+<!--c3-nav--><script src="/c3-nav.js?v=973639f479"></script><!--/c3-nav-->
 <!--c3-cookies-->
 <!-- tools/site-cookies.html: the cookie banner of the SITE (c54x.org), not of the talk: tools/deploy.sh puts it
      in the talk.html it sends, before </body>, and tools/cookies.py in the other pages that carry it (about).

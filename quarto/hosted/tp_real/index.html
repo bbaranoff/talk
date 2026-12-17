@@ -195,7 +195,7 @@ réseau GSM complet sur un seul PC, sans radio (4 h)</h1>
 <p><em><a href="https://c54x.org/tp/en/">English version</a></em> ·
 <strong>Votre variante, avec vos propres valeurs aléatoires : <a
 href="https://c54x.org/tp/gen_seed/">c54x.org/tp/gen_seed</a></strong></p>
-<p>Ce TP utilise les paquets du PPA <code>ppa:pl4ystore/ppa</code>. Sur
+<p>Ce TP utilise les paquets du dépôt apt de c54x.org, hébergé sur son <a href="/git/c54x/">Gitea</a>. Sur
 un seul ordinateur, on monte :</p>
 <ul>
 <li>un réseau Osmocom complet : STP, HLR, MGW, MSC, BSC et BTS ;</li>
@@ -301,7 +301,8 @@ shell et <code>&gt;</code> une commande à taper dans un VTY Osmocom
 <h2 id="1-installation-30-min">1. Installation (30 min)</h2>
 <h3 id="11-le-dépôt-et-les-paquets">1.1 Le dépôt et les paquets</h3>
 <pre><code>$ sudo apt install -y curl
-$ sudo add-apt-repository -y ppa:pl4ystore/ppa
+$ sudo curl -fsSL https://c54x.org/git/api/packages/c54x/debian/repository.key -o /etc/apt/keyrings/c54x.asc
+$ echo "deb [signed-by=/etc/apt/keyrings/c54x.asc] https://c54x.org/git/api/packages/c54x/debian noble main" | sudo tee /etc/apt/sources.list.d/c54x.list
 $ sudo apt update &amp;&amp; sudo apt install -y osmo-banc-repo
 $ sudo apt update &amp;&amp; sudo apt install -y operator-full</code></pre>
 <p>L'ordre compte. <code>osmo-banc-repo</code> ajoute le dépôt apt
@@ -922,7 +923,7 @@ utilisés</h2>
   }
 })();
 </script>
-<!--c3-nav--><script src="/c3-nav.js?v=86d6945d85"></script><!--/c3-nav-->
+<!--c3-nav--><script src="/c3-nav.js?v=973639f479"></script><!--/c3-nav-->
 
 <!--c3-vidband--><style>
 .c3-vids{display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;gap:20px;margin:1.2em 0 2em;text-align:left}.c3-vids figure{display:flex;flex-wrap:wrap}.c3-vids figure video{flex:2 1 440px;width:auto;min-width:0}.c3-vids figure figcaption{flex:1 1 240px;min-width:0;align-self:center}

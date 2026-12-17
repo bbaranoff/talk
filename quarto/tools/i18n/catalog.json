@@ -5059,6 +5059,16 @@
 "mt"
 ]
 },
+"<t1>github.com/bbaranoff/c54x_exe</t1><t2>L'émulateur du DSP TMS320C54x du Calypso : il exécute la ROM de TI instruction par instruction, synchronisé trame par trame avec QEMU.</t2><t3>sur le Gitea →</t3> <t4>sur ce site : /c54x_exe/ →</t4>": {
+"de": [
+"<t1>github.com/bbaranoff/c54x_exe</t1><t2>Der Emulator des TMS320C54x-DSP des Calypso: Er führt die TI-ROM Instruktion für Instruktion aus, Frame für Frame mit QEMU synchronisiert.</t2><t3>auf dem Gitea →</t3> <t4>auf dieser Seite: /c54x_exe/ →</t4>",
+"n"
+],
+"en": [
+"<t1>github.com/bbaranoff/c54x_exe</t1><t2>The Calypso TMS320C54x DSP emulator: it executes the TI ROM instruction by instruction, synchronized frame by frame with QEMU.</t2><t3>on the Gitea →</t3> <t4>on this site: /c54x_exe/ →</t4>",
+"n"
+]
+},
 "<t1>github.com/bbaranoff/interface</t1><t2>Les réglages partagés par no_rf, dspcon et qosmocon : ce qui relie le réseau, le DSP et l'ARM du banc.</t2>": {
 "de": [
 "<t1>github.com/bbaranoff/interface</t1><t2>Die gemeinsamen Einstellungen von no_rf, dspcon und qosmocon: was Netz, DSP und ARM des Testbench verbindet.</t2>",
@@ -5067,6 +5077,16 @@
 "en": [
 "<t1>github.com/bbaranoff/interface</t1><t2>The settings shared by no_rf, dspcon and qosmocon: what connects the network, the DSP and the ARM of the bench.</t2>",
 "mt"
+]
+},
+"<t1>github.com/bbaranoff/interface</t1><t2>Les réglages partagés par no_rf, dspcon et qosmocon : ce qui relie le réseau, le DSP et l'ARM du banc.</t2><t3>sur le Gitea →</t3>": {
+"de": [
+"<t1>github.com/bbaranoff/interface</t1><t2>Die gemeinsamen Einstellungen von no_rf, dspcon und qosmocon: was Netz, DSP und ARM des Testbench verbindet.</t2><t3>auf dem Gitea →</t3>",
+"n"
+],
+"en": [
+"<t1>github.com/bbaranoff/interface</t1><t2>The settings shared by no_rf, dspcon and qosmocon: what connects the network, the DSP and the ARM of the bench.</t2><t3>on the Gitea →</t3>",
+"n"
 ]
 },
 "<t1>github.com/bbaranoff/operator-full</t1><t2>Le banc en une commande : installer (operator-dsp, operator-grgsm, operator-full), choisir ses outils un par un, le lancer.</t2><t3>sur ce site : /tp/ →</t3>": {
@@ -5079,6 +5099,16 @@
 "mt"
 ]
 },
+"<t1>github.com/bbaranoff/operator-full</t1><t2>Le banc en une commande : installer (operator-dsp, operator-grgsm, operator-full), choisir ses outils un par un, le lancer.</t2><t3>sur le Gitea →</t3> <t4>sur ce site : /tp/ →</t4>": {
+"de": [
+"<t1>github.com/bbaranoff/operator-full</t1><t2>Der Testbench mit einem Befehl: installieren (operator-dsp, operator-grgsm, operator-full), die Werkzeuge einzeln auswählen, starten.</t2><t3>auf dem Gitea →</t3> <t4>auf dieser Seite: /tp/ →</t4>",
+"n"
+],
+"en": [
+"<t1>github.com/bbaranoff/operator-full</t1><t2>bench in one command: install (operator-dsp, operator-grgsm, operator-full), choose its tools one by one, launch it.</t2><t3>on the Gitea →</t3> <t4>on this site: /tp/ →</t4>",
+"n"
+]
+},
 "<t1>github.com/bbaranoff/operator-iso</t1><t2>La construction de l'ISO live du banc à partir des paquets du PPA.</t2>": {
 "de": [
 "<t1>github.com/bbaranoff/operator-iso</t1><t2>Der Bau der Live-ISO des Testbench aus den Paketen des PPA.</t2>",
@@ -5087,6 +5117,16 @@
 "en": [
 "<t1>github.com/bbaranoff/operator-iso</t1><t2>Building the bench live ISO from the PPA packages.</t2>",
 "mt"
+]
+},
+"<t1>github.com/bbaranoff/operator-iso</t1><t2>La construction de l'ISO live du banc à partir des paquets du PPA.</t2><t3>sur le Gitea →</t3>": {
+"de": [
+"<t1>github.com/bbaranoff/operator-iso</t1><t2>Der Bau der Live-ISO des Testbench aus den Paketen des PPA.</t2><t3>auf dem Gitea →</t3>",
+"n"
+],
+"en": [
+"<t1>github.com/bbaranoff/operator-iso</t1><t2>Building the bench live ISO from the PPA packages.</t2><t3>on the Gitea →</t3>",
+"n"
 ]
 },
 "<t1>github.com/bbaranoff/operator</t1><t2>Le réseau Osmocom du banc : configurations, lanceur, operator et op_norf.</t2>": {
@@ -5099,6 +5139,16 @@
 "mt"
 ]
 },
+"<t1>github.com/bbaranoff/operator</t1><t2>Le réseau Osmocom du banc : configurations, lanceur, operator et op_norf.</t2><t3>sur le Gitea →</t3>": {
+"de": [
+"<t1>github.com/bbaranoff/operator</t1><t2>Das Osmocom-Netz des Testbench: Konfigurationen, Launcher, operator und op_norf.</t2><t3>auf dem Gitea →</t3>",
+"n"
+],
+"en": [
+"<t1>github.com/bbaranoff/operator</t1><t2>The bench Osmocom network: configurations, launcher, operator and op_norf.</t2><t3>on the Gitea →</t3>",
+"n"
+]
+},
 "<t1>github.com/bbaranoff/osmo-gtk</t1><t2>La fenêtre GTK du banc GSM et du Motorola C123 émulé ; elle contient aussi la console web de ce site.</t2><t3>sur ce site : /web/ →</t3>": {
 "de": [
 "<t1>github.com/bbaranoff/osmo-gtk</t1><t2>Das GTK-Fenster des GSM-Testbench und des emulierten Motorola C123; es enthält auch die Webkonsole dieser Seite.</t2><t3>auf dieser Seite: /web/ →</t3>",
@@ -5107,6 +5157,16 @@
 "en": [
 "<t1>github.com/bbaranoff/osmo-gtk</t1><t2>The GTK window of the bench GSM and the emulated Motorola C123; it also contains the web console of this site.</t2><t3>on this site: /web/ →</t3>",
 "mt"
+]
+},
+"<t1>github.com/bbaranoff/osmo-gtk</t1><t2>La fenêtre GTK du banc GSM et du Motorola C123 émulé ; elle contient aussi la console web de ce site.</t2><t3>sur le Gitea →</t3> <t4>sur ce site : /web/ →</t4>": {
+"de": [
+"<t1>github.com/bbaranoff/osmo-gtk</t1><t2>Das GTK-Fenster des GSM-Testbench und des emulierten Motorola C123; es enthält auch die Webkonsole dieser Seite.</t2><t3>auf dem Gitea →</t3> <t4>auf dieser Seite: /web/ →</t4>",
+"n"
+],
+"en": [
+"<t1>github.com/bbaranoff/osmo-gtk</t1><t2>The GTK window of the bench GSM and the emulated Motorola C123; it also contains the web console of this site.</t2><t3>on the Gitea →</t3> <t4>on this site: /web/ →</t4>",
+"n"
 ]
 },
 "<t1>github.com/bbaranoff/osmo-operator</t1><t2>Le banc : un opérateur GSM complet sur un seul PC, sans radio.</t2>": {
@@ -5129,6 +5189,16 @@
 "mt"
 ]
 },
+"<t1>github.com/bbaranoff/osmo-ppa</t1><t2>CI/CD : les dépôts du banc en paquets sources, envoyés à un PPA Launchpad (Ubuntu 24.04).</t2><t3>sur le Gitea →</t3>": {
+"de": [
+"<t1>github.com/bbaranoff/osmo-ppa</t1><t2>CI/CD: die Repositories des Testbench als Quellpakete, an ein Launchpad-PPA geschickt (Ubuntu 24.04).</t2><t3>auf dem Gitea →</t3>",
+"n"
+],
+"en": [
+"<t1>github.com/bbaranoff/osmo-ppa</t1><t2>CI/CD: bench repositories in source packages, sent to a PPA Launchpad (Ubuntu 24.04).</t2><t3>on the Gitea →</t3>",
+"n"
+]
+},
 "<t1>github.com/bbaranoff/qosmo</t1><t2>Le Calypso dans QEMU : la partie ARM du téléphone, qui fait tourner le firmware OsmocomBB non modifié.</t2><t3>sur ce site : /qosmo/ →</t3>": {
 "de": [
 "<t1>github.com/bbaranoff/qosmo</t1><t2>Der Calypso in QEMU: der ARM-Teil des Telefons, auf dem die unveränderte OsmocomBB-Firmware läuft.</t2><t3>auf dieser Seite: /qosmo/ →</t3>",
@@ -5137,6 +5207,16 @@
 "en": [
 "<t1>github.com/bbaranoff/qosmo</t1><t2>The Calypso in QEMU: the ARM part of the phone, which runs the unmodified OsmocomBB firmware.</t2><t3>on this site: /qosmo/ →</t3>",
 "mt"
+]
+},
+"<t1>github.com/bbaranoff/qosmo</t1><t2>Le Calypso dans QEMU : la partie ARM du téléphone, qui fait tourner le firmware OsmocomBB non modifié.</t2><t3>sur le Gitea →</t3> <t4>sur ce site : /qosmo/ →</t4>": {
+"de": [
+"<t1>github.com/bbaranoff/qosmo</t1><t2>Der Calypso in QEMU: der ARM-Teil des Telefons, auf dem die unveränderte OsmocomBB-Firmware läuft.</t2><t3>auf dem Gitea →</t3> <t4>auf dieser Seite: /qosmo/ →</t4>",
+"n"
+],
+"en": [
+"<t1>github.com/bbaranoff/qosmo</t1><t2>The Calypso in QEMU: the ARM part of the phone, which runs the unmodified OsmocomBB firmware.</t2><t3>on the Gitea →</t3> <t4>on this site: /qosmo/ →</t4>",
+"n"
 ]
 },
 "<t1>gr-gsm</t1> — <x2></x2>, <x3></x3>.": {
@@ -6759,6 +6839,16 @@
 "mt"
 ]
 },
+"Ce TP utilise les paquets du dépôt apt de c54x.org, hébergé sur son <t1>Gitea</t1>. Sur un seul ordinateur, on monte :": {
+"de": [
+"Dieses Praktikum verwendet die Pakete aus dem apt-Repository von c54x.org, gehostet auf dessen <t1>Gitea</t1>. Auf einem einzigen Computer richten wir ein:",
+"n"
+],
+"en": [
+"This lab uses the packages of the apt repository of c54x.org, hosted on its <t1>Gitea</t1>. On a single computer, we set up:",
+"n"
+]
+},
 "Ce n'est pas un vrai <x1></x1> ouvert sur Internet : le port du VTY n'est pas exposé. Chaque ligne tapée passe par le serveur du banc, qui vérifie qui tu es et ne parle qu'à ton mobile.": {
 "de": [
 "Das ist kein echtes <x1></x1>, das im Internet offen wäre: Der VTY-Port ist nicht exponiert. Jede getippte Zeile läuft über den Server des Testbench, der prüft, wer du bist, und nur mit deinem Handy spricht.",
@@ -7247,6 +7337,16 @@
 "en": [
 "How to register and log in?",
 "mt"
+]
+},
+"Comment vous écrire ?": {
+"de": [
+"Wie kann ich euch schreiben?",
+"n"
+],
+"en": [
+"How can I contact you?",
+"n"
 ]
 },
 "Compte rendu d’un grand média technique allemand : congrès complet, conférences sur des fuites de données et des logiciels électoraux.": {
@@ -9619,6 +9719,16 @@
 "mt"
 ]
 },
+"Le code source : <t1>github.com/bbaranoff/qemu-calypso</t1>. Pour l'essayer, le plus court est de suivre le <t2>TP</t2> : il installe le banc sur Ubuntu 24.04 à partir du dépôt apt de c54x.org, étape par étape. Tout le code (le banc, le PPA d'avant, les paquets) est aussi sur le <t3>Gitea</t3>.": {
+"de": [
+"Der Quellcode: <t1>github.com/bbaranoff/qemu-calypso</t1>. Zum Ausprobieren folgst du am besten dem <t2>Praktikum</t2>: Es installiert den Testbench unter Ubuntu 24.04 aus dem apt-Repository von c54x.org, Schritt für Schritt. Der gesamte Code (der Testbench, das frühere PPA, die Pakete) liegt auch im <t3>Gitea</t3>.",
+"n"
+],
+"en": [
+"The source code: <t1>github.com/bbaranoff/qemu-calypso</t1>. To try it, the shortest way is to follow the <t2>lab</t2>: it installs the bench on Ubuntu 24.04 from the apt repository of c54x.org, step by step. All the code (the bench, the former PPA, the packages) is also on the <t3>Gitea</t3>.",
+"n"
+]
+},
 "Le code source de mon émulateur du téléphone Calypso, en libre accès. Support de la conférence : https://c54x.org <t1>le talk →</t1><t2>qosmo →</t2><t3>c54x_exe →</t3>": {
 "de": [
 "Der Quellcode meines Emulators für das Calypso-Telefon, frei zugänglich. Material zum Vortrag: https://c54x.org <t1>der Talk →</t1><t2>qosmo →</t2><t3>c54x_exe →</t3>",
@@ -11027,6 +11137,16 @@
 "en": [
 "No need to compile to try: the packages are in the PPA <x1></x1> (Ubuntu 24.04). The <t2>TP</t2> starts from there.",
 "mt"
+]
+},
+"Pas besoin de compiler pour essayer : les paquets sont dans le dépôt apt de c54x.org, sur son <t1>Gitea</t1> (Ubuntu 24.04). Le <t2>TP</t2> part de là.": {
+"de": [
+"Zum Ausprobieren muss nichts kompiliert werden: Die Pakete liegen im apt-Repository von c54x.org, auf dessen <t1>Gitea</t1> (Ubuntu 24.04). Das <t2>Praktikum</t2> geht von dort aus.",
+"n"
+],
+"en": [
+"No need to compile to try it: the packages are in the apt repository of c54x.org, on its <t1>Gitea</t1> (Ubuntu 24.04). The <t2>lab</t2> starts from there.",
+"n"
 ]
 },
 "Pas besoin de connaître le GSM pour celle-ci. Écoutez.": {
@@ -12517,6 +12637,16 @@
 "en": [
 "Everything is free and public. The project repositories, on GitHub:",
 "mt"
+]
+},
+"Tout est libre et public. Les dépôts du projet, sur GitHub et sur le <t1>Gitea</t1> de ce site :": {
+"de": [
+"Alles ist frei und öffentlich. Die Repositories des Projekts, auf GitHub und im <t1>Gitea</t1> dieser Seite:",
+"n"
+],
+"en": [
+"Everything is free and public. The project's repositories, on GitHub and on this site's <t1>Gitea</t1>:",
+"n"
 ]
 },
 "Tout le dispositif repose sur une <t1>asymétrie</t1> : l'enseignant détient tout, l'étudiant ne reçoit qu'un fichier. Les deux rôles ne se croisent jamais.": {
@@ -16287,6 +16417,16 @@
 "en": [
 "“Telecom Operator: Open Source. RF No. Full Stack. » The complete bench on an Ubuntu desktop: BTS, BSC, MSC and core network, the spectrum and the cascade of carriers, a call to the 600 from a softphone, then the screen of the emulated Motorola.",
 "mt"
+]
+},
+"À <t1>admin@c54x.org</t1> : un problème de connexion, une question sur le TP, un bug, une idée.": {
+"de": [
+"An <t1>admin@c54x.org</t1>: ein Anmeldeproblem, eine Frage zum Praktikum, ein Bug, eine Idee.",
+"n"
+],
+"en": [
+"At <t1>admin@c54x.org</t1>: a sign-in problem, a question about the lab, a bug, an idea.",
+"n"
 ]
 },
 "À côté": {
