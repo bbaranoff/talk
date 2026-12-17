@@ -5602,8 +5602,8 @@ html{font-size:120%}   /* the text two sizes up */
 #le-chaos-computer-club-et-mon-travail-sur-le-calypso>section.level2>h2+.c3-slide+p::first-letter{float:left;font:400 4.6em/.74 "Jersey 10",Hack,monospace;color:#F28931;padding:.08em .1em 0 0}
 /* the articles: short items set on a grid, each under a rule, like the news in brief of a magazine */
 @media(min-width:1100px){
-#articles{display:grid;grid-template-columns:1fr 1fr;gap:0 2.6em;align-items:start}
-#articles>h1,#articles>#mon-projet-qemu-calypso{grid-column:1/-1}
+#articles{display:block;column-count:2;column-gap:2.6em}#articles .c3-yt article{break-inside:avoid}@media(max-width:900px){#articles{column-count:1}}
+#articles>h1,#articles>#mon-projet-qemu-calypso{column-span:all}
 }
 #articles>section.level2{border-top:3px solid #75b44b;padding-top:.6em;margin-top:1.6em;min-width:0}
 #articles>section.level2>p{hyphens:auto;-webkit-hyphens:auto}
