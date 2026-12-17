@@ -7,3 +7,4 @@
 # the videos of c54x.org/videos (several GB): on the server, and the originals in quarto/hosted/videos/orig, not in git
 *.mp4
 *.zoom1.5
+quarto/i18n-out/
