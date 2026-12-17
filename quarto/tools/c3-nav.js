@@ -10,12 +10,12 @@
   // ── THE COLOUR THEMES: the c3 theme by default; the others are a colour filter on the whole page (the pages have
   // their colours written in, from many sources), undone on pictures, videos, canvases and the split's windows
   // (each applies the theme itself). Kept in localStorage c3-theme, followed by every tab and window.
-  var THEMES = [['c3', 'c3 (défaut)', '', ''],
+  var THEMES = [['c3', 'c3 (sombre)', '', ''],
     ['ambre', 'ambre', 'hue-rotate(-62deg) saturate(1.2)', 'saturate(.833) hue-rotate(62deg)'],
     ['bleu', 'bleu', 'hue-rotate(105deg)', 'hue-rotate(-105deg)'],
     ['violet', 'violet', 'hue-rotate(165deg)', 'hue-rotate(-165deg)'],
     ['rouge', 'rouge', 'hue-rotate(-110deg)', 'hue-rotate(110deg)'],
-    ['clair', 'clair', 'invert(1) hue-rotate(180deg)', 'invert(1) hue-rotate(180deg)'],
+    ['clair', 'clair (défaut)', 'invert(1) hue-rotate(180deg)', 'invert(1) hue-rotate(180deg)'],
     ['gris', 'gris', 'grayscale(1)', ''],
     // the bonus: disco colours, Comic Sans, everything a bit crooked
     ['bonus', '★ n\'importe quoi', 'hue-rotate(0deg)', '', 'html{animation:c3disco 3s linear infinite}' +
@@ -29,7 +29,8 @@
   // a window of the split keeps its OWN theme (key c3-theme:<its id>, the id rides in the iframe's name); until one is
   // chosen there, it follows the site's theme
   var TUILE_ID = (CADRE && /^c3-(?:mobile|bureau):(\w+)$/.exec(window.name || '') || [])[1], THEME_CLE = TUILE_ID ? 'c3-theme:' + TUILE_ID : 'c3-theme';
-  function themeIci() { try { return localStorage.getItem(THEME_CLE) || localStorage.getItem('c3-theme') || 'c3'; } catch (e) { return 'c3'; } }
+  var THEME_DEFAUT = 'clair';   // the site is light by default (2026-12-17); the menu keeps the others
+  function themeIci() { try { return localStorage.getItem(THEME_CLE) || localStorage.getItem('c3-theme') || THEME_DEFAUT; } catch (e) { return THEME_DEFAUT; } }
   function themeMettre() {
     var t = THEMES.filter(function (x) { return x[0] === themeIci(); })[0] || THEMES[0], st = document.getElementById('c3-theme');
     if (!st) { st = document.createElement('style'); st.id = 'c3-theme'; (document.head || document.documentElement).appendChild(st); }
@@ -81,9 +82,24 @@
   var langIci = traduit ? ((location.search.match(/[?&]_x_tr_tl=([^&]+)/) || [])[1] || 'en') : 'fr';
   function versLangue(code) {
     var q = location.search.replace(/[?&]_x_tr_[a-z]+=[^&]*/g, '').replace(/^&/, '?'), chemin = location.pathname;
-    if (code === 'fr') return 'https://c54x.org' + chemin + q + location.hash;
+    if (code === 'fr') return 'https://c54x.org' + chemin + (q ? q + '&' : '?') + 'c3lang=fr' + location.hash;   // c3lang=fr: « I want the original » (kept, see below)
     return 'https://c54x-org.translate.goog' + chemin + (q ? q + '&' : '?') + '_x_tr_sl=fr&_x_tr_tl=' + code + '&_x_tr_hl=' + code + location.hash;
   }
+  // ENGLISH BY DEFAULT (2026-12-17): a visitor who has chosen nothing is sent, once, to the English reading of the page
+  // (Google Translate); choosing « Français » (or any other language) in the flag menu is remembered and wins from then on.
+  // Left alone: the slides, the split's windows, the console, git, telnet, the TP's pages, robots and automated browsers.
+  try {
+    if (!traduit && /^c54x\.org$/.test(location.hostname)) {
+      var mq = location.search.match(/[?&]c3lang=([\w-]+)/);
+      if (mq) { localStorage.setItem('c3-lang', mq[1]); history.replaceState(null, '', location.pathname + location.search.replace(/([?&])c3lang=[\w-]+&?/, '$1').replace(/[?&]$/, '') + location.hash); }
+      var pref = localStorage.getItem('c3-lang') || 'en';
+      if (pref !== 'fr' && !CADRE && !document.querySelector('.reveal') && !navigator.webdriver && !/bot|crawl|spider|slurp|headless|preview|facebookexternalhit/i.test(navigator.userAgent) &&
+          !/^\/(web|git|telnet|resultats|[0-9a-f]{40})(\/|$)/.test(location.pathname) && !sessionStorage.getItem('c3-tr') && !/translate\.goog/.test(document.referrer)) {
+        sessionStorage.setItem('c3-tr', '1');                   // once per tab: the « back » button does not trap the reader
+        location.replace(versLangue(pref));
+      }
+    }
+  } catch (e) {}
   var css = '' +
     '#c3-nav{position:fixed;top:0;left:0;right:0;height:' + H + 'px;z-index:950;display:flex;align-items:stretch;box-sizing:border-box;' +
     'background:#001300;color:#ebedf0;border-bottom:2px solid #75b44b;font:700 17px/1 Hack,"DejaVu Sans Mono",monospace;text-align:left;letter-spacing:0}' +
@@ -253,6 +269,7 @@
     var li = el('li'), a = el('a'); a.href = versLangue(L[0]); a.setAttribute('hreflang', L[0]); a.setAttribute('lang', L[0]);
     a.appendChild(el('span', 'fl', L[1])); a.appendChild(el('span', '', L[2])); if (L[3]) a.appendChild(el('small', '', L[3]));
     if (L[0] === langIci) { a.className = 'ici'; a.setAttribute('aria-current', 'true'); }
+    a.addEventListener('click', function () { try { localStorage.setItem('c3-lang', L[0]); } catch (e) {} });
     li.appendChild(a); lul.appendChild(li);
   });
   lm.appendChild(lb); lm.appendChild(lul); menus.push(lm);
@@ -358,8 +375,8 @@
   function gelee(v) { v.classList.remove('jelly'); void v.offsetWidth; v.classList.add('jelly'); setTimeout(function () { v.classList.remove('jelly'); }, 700); }
   // a new window of the split gets a theme at random, never its neighbour's
   function nouvelleTuile(voisin) {
-    var k = Math.random().toString(36).slice(2, 9), deja = 'c3';
-    try { deja = (voisin && voisin.k && localStorage.getItem('c3-theme:' + voisin.k)) || localStorage.getItem('c3-theme') || 'c3';
+    var k = Math.random().toString(36).slice(2, 9), deja = THEME_DEFAUT;
+    try { deja = (voisin && voisin.k && localStorage.getItem('c3-theme:' + voisin.k)) || localStorage.getItem('c3-theme') || THEME_DEFAUT;
       var choix = THEMES.filter(function (t) { return t[0] !== deja && t[0] !== 'bonus'; });
       if (Math.random() < 0.1) choix = [THEMES[THEMES.length - 1]];       // now and then, the bonus
       localStorage.setItem('c3-theme:' + k, choix[Math.floor(Math.random() * choix.length)][0]);
