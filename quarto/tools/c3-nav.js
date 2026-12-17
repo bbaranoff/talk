@@ -89,7 +89,7 @@
     ['ru', '\uD83C\uDDF7\uD83C\uDDFA', 'Русский'], ['uk', '\uD83C\uDDFA\uD83C\uDDE6', 'Українська'], ['tr', '\uD83C\uDDF9\uD83C\uDDF7', 'Türkçe'],
     ['ar', '\uD83C\uDDF8\uD83C\uDDE6', 'العربية'], ['zh-CN', '\uD83C\uDDE8\uD83C\uDDF3', '中文'], ['ja', '\uD83C\uDDEF\uD83C\uDDF5', '日本語'],
     ['ko', '\uD83C\uDDF0\uD83C\uDDF7', '한국어'], ['hi', '\uD83C\uDDEE\uD83C\uDDF3', 'हिन्दी']];
-  var NATIF = ['fr', 'en'];   // the languages with our own pages (add 'de' when /de/ is deployed)
+  var NATIF = ['fr', 'en', 'de'];   // the languages with our own pages (static copies built by tools/i18n.py)
   var traduit = /\.translate\.goog$/.test(location.hostname);
   var langIci = traduit ? ((location.search.match(/[?&]_x_tr_tl=([^&]+)/) || [])[1] || 'en') : LG;
   function sansPref(p) { return p.replace(/^\/(?:en|de)(?=\/|$)/, '') || '/'; }
