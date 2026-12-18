@@ -583,6 +583,26 @@
       '@media print{#c3-apk,#c3-apk-qr{display:none}}';
     document.head.appendChild(sa);
     document.body.insertBefore(ab, nav.nextSibling);
+    // THE COUNTER: sign-ups and sign-ins on c54x.org (anonymous, counted by the Worker: /web/_auth/api/stats)
+    var cp = document.createElement('div'); cp.id = 'c3-compteur'; cp.className = 'fl'; cp.hidden = true;
+    var sc = document.createElement('style');
+    sc.textContent = '#c3-compteur{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin:0 auto 18px;max-width:980px;padding:12px 20px;' +
+      'border-radius:12px;border:2px solid #ff7a00;background:#1b1b1b;color:#eee;font-family:inherit;text-align:center}' +
+      '#c3-compteur[hidden]{display:none}#c3-compteur b{display:block;font-size:1.6em;color:#ff9a1f;line-height:1.1}#c3-compteur small{font-size:.85em;opacity:.85}' +
+      '@media print{#c3-compteur{display:none}}';
+    document.head.appendChild(sc);
+    ab.parentNode.insertBefore(cp, ab.nextSibling);
+    fetch('/web/_auth/api/stats', {credentials: 'omit'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+      if (!s) return;
+      var L = {fr: ['comptes', 'inscriptions cette semaine', 'connexions cette semaine', 'connexions aujourd’hui'],
+               en: ['accounts', 'sign-ups this week', 'sign-ins this week', 'sign-ins today'],
+               de: ['Konten', 'Anmeldungen diese Woche', 'Logins diese Woche', 'Logins heute']}[LG] || ['comptes', 'inscriptions cette semaine', 'connexions cette semaine', 'connexions aujourd’hui'];
+      [[s.comptes, L[0]], [s.semaine.inscriptions, L[1]], [s.semaine.connexions, L[2]], [s.aujourdhui.connexions, L[3]]].forEach(function (x) {
+        var d = document.createElement('div'), n = document.createElement('b'), t = document.createElement('small');
+        n.textContent = String(x[0] | 0); t.textContent = x[1]; d.appendChild(n); d.appendChild(t); cp.appendChild(d);
+      });
+      cp.hidden = false;
+    }).catch(function () {});
     if (dedans) {
       var qb = document.createElement('button'); qb.type = 'button'; qb.id = 'c3-apk-qr'; qb.className = 'fl';
       qb.textContent = {fr: '📷 Déjà connecté ? Ouvre l’appli connectée : QR code', en: '📷 Signed in? Open the app signed in: QR code', de: '📷 Angemeldet? App angemeldet öffnen: QR-Code'}[LG] || '📷 QR code';
