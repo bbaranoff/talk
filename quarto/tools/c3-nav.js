@@ -591,7 +591,22 @@
       '#c3-compteur[hidden]{display:none}#c3-compteur b{display:block;font-size:1.6em;color:#ff9a1f;line-height:1.1}#c3-compteur small{font-size:.85em;opacity:.85}' +
       '@media print{#c3-compteur{display:none}}';
     document.head.appendChild(sc);
-    ab.parentNode.insertBefore(cp, ab.nextSibling);
+    // THE RASPBERRY PI 4 IMAGE (postmarketOS + Phosh): the same orange, under the APK's
+    var rb = document.createElement('a'); rb.id = 'c3-rpi'; rb.className = 'fl'; rb.href = '/rpi/';
+    var rt = {fr: ['🍓 Nouveau : c54x.org sur Raspberry Pi 4', 'image postmarketOS + Phosh, clé Huawei E3372h, appli c54x tel/SMS — télécharger l’image (627 Mo)'],
+              en: ['🍓 New: c54x.org on Raspberry Pi 4', 'postmarketOS + Phosh image, Huawei E3372h stick, c54x tel/SMS app — download the image (627 MB)'],
+              de: ['🍓 Neu: c54x.org auf dem Raspberry Pi 4', 'postmarketOS + Phosh Image, Huawei-E3372h-Stick, c54x Tel/SMS-App — Image herunterladen (627 MB)']}[LG];
+    var rb1 = document.createElement('strong'); rb1.textContent = rt[0]; var rb2 = document.createElement('span'); rb2.textContent = rt[1];
+    rb.appendChild(rb1); rb.appendChild(rb2);
+    var sr = document.createElement('style');
+    sr.textContent = '#c3-rpi{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto 18px;max-width:980px;' +
+      'padding:18px 26px;border-radius:16px;background:linear-gradient(135deg,#ff7a00,#ff9a1f);color:#111!important;' +
+      'text-decoration:none!important;text-align:center;box-shadow:0 8px 28px rgba(255,122,0,.45);font-family:inherit;' +
+      'border:3px solid #ffb35c;transition:transform .15s}#c3-rpi:hover{transform:scale(1.02)}' +
+      '#c3-rpi strong{font-size:1.5em;line-height:1.2}#c3-rpi span{font-size:1.05em;font-weight:600}@media print{#c3-rpi{display:none}}';
+    document.head.appendChild(sr);
+    ab.parentNode.insertBefore(rb, ab.nextSibling);
+    ab.parentNode.insertBefore(cp, rb.nextSibling);
     var vue = ''; try { if (!sessionStorage.getItem('c3-vu')) { sessionStorage.setItem('c3-vu', '1'); vue = '?vue=1'; } } catch (e) {}
     fetch('/web/_auth/api/stats' + vue, {credentials: 'omit', cache: vue ? 'no-store' : 'default'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
       if (!s) return;
