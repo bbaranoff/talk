@@ -592,12 +592,13 @@
       '@media print{#c3-compteur{display:none}}';
     document.head.appendChild(sc);
     ab.parentNode.insertBefore(cp, ab.nextSibling);
-    fetch('/web/_auth/api/stats', {credentials: 'omit'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+    var vue = ''; try { if (!sessionStorage.getItem('c3-vu')) { sessionStorage.setItem('c3-vu', '1'); vue = '?vue=1'; } } catch (e) {}
+    fetch('/web/_auth/api/stats' + vue, {credentials: 'omit', cache: vue ? 'no-store' : 'default'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
       if (!s) return;
-      var L = {fr: ['comptes', 'inscriptions cette semaine', 'connexions cette semaine', 'connexions aujourd’hui'],
-               en: ['accounts', 'sign-ups this week', 'sign-ins this week', 'sign-ins today'],
-               de: ['Konten', 'Anmeldungen diese Woche', 'Logins diese Woche', 'Logins heute']}[LG] || ['comptes', 'inscriptions cette semaine', 'connexions cette semaine', 'connexions aujourd’hui'];
-      [[s.comptes, L[0]], [s.semaine.inscriptions, L[1]], [s.semaine.connexions, L[2]], [s.aujourdhui.connexions, L[3]]].forEach(function (x) {
+      var L = {fr: ['vues aujourd’hui', 'vues cette semaine', 'comptes', 'inscriptions cette semaine', 'connexions cette semaine', 'connexions aujourd’hui'],
+               en: ['views today', 'views this week', 'accounts', 'sign-ups this week', 'sign-ins this week', 'sign-ins today'],
+               de: ['Aufrufe heute', 'Aufrufe diese Woche', 'Konten', 'Anmeldungen diese Woche', 'Logins diese Woche', 'Logins heute']}[LG];
+      [[s.aujourdhui.vues, L[0]], [s.semaine.vues, L[1]], [s.comptes, L[2]], [s.semaine.inscriptions, L[3]], [s.semaine.connexions, L[4]], [s.aujourdhui.connexions, L[5]]].forEach(function (x) {
         var d = document.createElement('div'), n = document.createElement('b'), t = document.createElement('small');
         n.textContent = String(x[0] | 0); t.textContent = x[1]; d.appendChild(n); d.appendChild(t); cp.appendChild(d);
       });
