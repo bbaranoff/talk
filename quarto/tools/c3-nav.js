@@ -593,9 +593,9 @@
     document.head.appendChild(sc);
     // THE RASPBERRY PI 4 IMAGE (postmarketOS + Phosh): the same orange, under the APK's
     var rb = document.createElement('a'); rb.id = 'c3-rpi'; rb.className = 'fl'; rb.href = '/rpi/';
-    var rt = {fr: ['🍓 Nouveau : c54x.org sur Raspberry Pi 4', 'image postmarketOS + Phosh, clé Huawei E3372h, appli c54x tel/SMS — télécharger l’image (627 Mo)'],
-              en: ['🍓 New: c54x.org on Raspberry Pi 4', 'postmarketOS + Phosh image, Huawei E3372h stick, c54x tel/SMS app — download the image (627 MB)'],
-              de: ['🍓 Neu: c54x.org auf dem Raspberry Pi 4', 'postmarketOS + Phosh Image, Huawei-E3372h-Stick, c54x Tel/SMS-App — Image herunterladen (627 MB)']}[LG];
+    var rt = {fr: ['🍓🍊 Nouveau : c54x.org sur Raspberry Pi 4 et Orange Pi 5 Max', 'images postmarketOS + Phosh, le nœud GSM sur la carte, appli c54x tel/SMS — télécharger les images'],
+              en: ['🍓🍊 New: c54x.org on Raspberry Pi 4 and Orange Pi 5 Max', 'postmarketOS + Phosh images, the GSM node on the board, c54x tel/SMS app — download the images'],
+              de: ['🍓🍊 Neu: c54x.org auf Raspberry Pi 4 und Orange Pi 5 Max', 'postmarketOS + Phosh Images, der GSM-Knoten auf der Platine, c54x Tel/SMS-App — Images herunterladen']}[LG];
     var rb1 = document.createElement('strong'); rb1.textContent = rt[0]; var rb2 = document.createElement('span'); rb2.textContent = rt[1];
     rb.appendChild(rb1); rb.appendChild(rb2);
     var sr = document.createElement('style');
