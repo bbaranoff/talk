@@ -1,0 +1,43 @@
+<!-- webcam.html: the speaker's camera, bottom right. Added by tools/webcam.py on localhost only: not in the decks.
+     w: hide / show (hidden, the camera is off). Drag to move, double-click to put it back. No sound, nothing recorded or sent. -->
+<style>
+#webcam { position: fixed; right: 0.5vw; bottom: 1.2vh; width: 16vw; aspect-ratio: 4 / 3; z-index: 1000; box-sizing: border-box;
+  border: 3px solid #75b44b; border-radius: 10px; overflow: hidden; background: #0b1f0d; cursor: move; touch-action: none; }
+#webcam.talk2 { width: 14vw; }          /* the margin beside the text of talk2 */
+#webcam video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; pointer-events: none; }
+#webcam p { position: absolute; inset: 0; margin: 0; padding: 8px; font: 14px "Hack", monospace; color: #ffbc40; pointer-events: none; }
+#webcam[hidden] { display: none; }
+.reveal.cam-on .controls { right: 17vw !important; }
+.reveal.cam-on.cam-talk2 .controls { right: 0.5vw !important; bottom: calc(10.5vw + 3vh) !important; }
+</style>
+<script>
+(function () {
+  if (window.top !== window) return;                        // not in the previews of the speaker view
+  var t2 = /talk2/.test(location.pathname), box = document.createElement("div"), stream = null, wanted = false;
+  box.id = "webcam"; if (t2) box.className = "talk2";
+  box.innerHTML = "<video autoplay muted playsinline></video><p></p>";
+  document.body.appendChild(box);
+  var v = box.querySelector("video"), msg = box.querySelector("p"), deck = document.querySelector(".reveal");
+  if (t2) deck.classList.add("cam-talk2");
+  function stop(s) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); }
+  function on() {
+    wanted = true; box.hidden = false; deck.classList.add("cam-on"); msg.textContent = "webcam…";
+    navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false }).then(function (s) {
+      if (!wanted || stream) return stop(s);
+      stream = s; v.srcObject = s; msg.textContent = "";
+    }).catch(function (e) { msg.textContent = "webcam : " + e.name; });
+  }
+  function off() { wanted = false; box.hidden = true; deck.classList.remove("cam-on"); stop(stream); stream = null; v.srcObject = null; }
+  document.addEventListener("keydown", function (e) {
+    if (e.key.toLowerCase() !== "w" || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    e.preventDefault(); e.stopPropagation(); wanted ? off() : on();
+  }, true);
+  var d = null;
+  box.addEventListener("pointerdown", function (e) { var r = box.getBoundingClientRect(); d = [e.clientX - r.left, e.clientY - r.top]; box.setPointerCapture(e.pointerId); e.stopPropagation(); });
+  box.addEventListener("pointermove", function (e) { if (!d) return; box.style.right = box.style.bottom = "auto"; box.style.left = e.clientX - d[0] + "px"; box.style.top = e.clientY - d[1] + "px"; });
+  box.addEventListener("pointerup", function () { d = null; });
+  box.addEventListener("pointercancel", function () { d = null; });
+  box.addEventListener("dblclick", function () { box.style.cssText = ""; });
+  on();
+})();
+</script>

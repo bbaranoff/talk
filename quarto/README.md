@@ -24,6 +24,9 @@ teal #15ada3, amber #ffbc40; Jersey 10 for headings, Hack for text (`c3.scss`, `
 `talk2.qmd` is generated: the slides come from `talk.qmd`, the text from `texte-fr.md` (one `### title` block per slide,
 in the same order: `tools/talk2.py` stops when they differ). After a change in either, run it again.
 
+`tools/webcam.py`: both decks on http://localhost:8040/ (`talk.html`, `talk2.html`) with the speaker's webcam at the bottom
+right. `w` hides it and turns the camera off, drag moves it, double-click puts it back. Never in the published decks.
+
 ## The deck
 
 One phone (qosmo: QEMU's Calypso machine, OsmocomBB's layer 1 unmodified), three DSPs:
