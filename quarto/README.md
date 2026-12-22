@@ -9,6 +9,8 @@ python3 -I tools/rom-header.py   # screens/rom-dump-header.png: the header of th
 tools/excerpts.sh          # the log excerpts (logs/*.md) from the raw logs in logs/
 python3 -I tools/script.py # ../script.txt: the spoken script, slide by slide (notes + what is highlighted)
 quarto render talk.qmd     # -> talk.html (+ talk_files/)
+python3 -I tools/talk2.py && quarto render talk2.qmd   # -> talk2.html: the same slides, the French text to say under each one
+tools/deploy.sh [talk|talk2]   # -> https://c54x.org/talk/ or https://c54x.org/talk2/
 tools/deck-video.py demos/deck/videos/deck.mp4 5   # the deck as a video (playwright + chromium, ffmpeg)
 ```
 
@@ -18,6 +20,9 @@ without re-recording: `sudo demos/make-all.sh --mp4`. The uplink bonus is not in
 Works with no network on stage: fonts are embedded (`fonts/`), videos are local. Colours and fonts follow the
 40C3 styleguide (events.ccc.de/congress/2026/infos/styleguide/): dark #001300, neutral #ebedf0, primary #75b44b,
 teal #15ada3, amber #ffbc40; Jersey 10 for headings, Hack for text (`c3.scss`, `fonts/fonts.css`).
+
+`talk2.qmd` is generated: the slides come from `talk.qmd`, the text from `texte-fr.md` (one `### title` block per slide,
+in the same order: `tools/talk2.py` stops when they differ). After a change in either, run it again.
 
 ## The deck
 

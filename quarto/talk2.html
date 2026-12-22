@@ -1,0 +1,3223 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="talk2_files/libs/clipboard/clipboard.min.js"></script>
+<script src="talk2_files/libs/quarto-html/tabby.min.js"></script>
+<script src="talk2_files/libs/quarto-html/popper.min.js"></script>
+<script src="talk2_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="talk2_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="talk2_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="talk2_files/libs/quarto-html/quarto-html.min.css" rel="stylesheet" data-mode="light">
+<link href="talk2_files/libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.5.57">
+
+  <title>Emulating the baseband — 40C3</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="talk2_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="talk2_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #f8f8f2;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #f8f8f2; } /* Normal */
+    code span.al { color: #f07178; background-color: #2a0f15; font-weight: bold; } /* Alert */
+    code span.an { color: #d4d0ab; } /* Annotation */
+    code span.at { color: #00e0e0; } /* Attribute */
+    code span.bn { color: #d4d0ab; } /* BaseN */
+    code span.bu { color: #abe338; } /* BuiltIn */
+    code span.cf { color: #ffa07a; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #abe338; } /* Char */
+    code span.cn { color: #ffd700; } /* Constant */
+    code span.co { color: #f8f8f2; font-style: italic; } /* Comment */
+    code span.cv { color: #ffd700; } /* CommentVar */
+    code span.do { color: #f8f8f2; } /* Documentation */
+    code span.dt { color: #ffa07a; } /* DataType */
+    code span.dv { color: #d4d0ab; } /* DecVal */
+    code span.er { color: #f07178; text-decoration: underline; } /* Error */
+    code span.ex { color: #00e0e0; font-weight: bold; } /* Extension */
+    code span.fl { color: #d4d0ab; } /* Float */
+    code span.fu { color: #ffa07a; } /* Function */
+    code span.im { color: #abe338; } /* Import */
+    code span.in { color: #d4d0ab; } /* Information */
+    code span.kw { color: #ffa07a; font-weight: bold; } /* Keyword */
+    code span.op { color: #ffa07a; } /* Operator */
+    code span.ot { color: #00e0e0; } /* Other */
+    code span.pp { color: #dcc6e0; } /* Preprocessor */
+    code span.re { color: #00e0e0; background-color: #f8f8f2; } /* RegionMarker */
+    code span.sc { color: #abe338; } /* SpecialChar */
+    code span.ss { color: #abe338; } /* SpecialString */
+    code span.st { color: #abe338; } /* String */
+    code span.va { color: #00e0e0; } /* Variable */
+    code span.vs { color: #abe338; } /* VerbatimString */
+    code span.wa { color: #dcc6e0; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="talk2_files/libs/revealjs/dist/theme/quarto.css">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link href="talk2_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="talk2_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="talk2_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="talk2_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+
+  .callout {
+    margin-top: 1em;
+    margin-bottom: 1em;  
+    border-radius: .25rem;
+  }
+
+  .callout.callout-style-simple { 
+    padding: 0em 0.5em;
+    border-left: solid #acacac .3rem;
+    border-right: solid 1px silver;
+    border-top: solid 1px silver;
+    border-bottom: solid 1px silver;
+    display: flex;
+  }
+
+  .callout.callout-style-default {
+    border-left: solid #acacac .3rem;
+    border-right: solid 1px silver;
+    border-top: solid 1px silver;
+    border-bottom: solid 1px silver;
+  }
+
+  .callout .callout-body-container {
+    flex-grow: 1;
+  }
+
+  .callout.callout-style-simple .callout-body {
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .callout.callout-style-default .callout-body {
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+
+  .callout.callout-titled.callout-style-simple .callout-body {
+    margin-top: 0.2em;
+  }
+
+  .callout:not(.callout-titled) .callout-body {
+      display: flex;
+  }
+
+  .callout:not(.no-icon).callout-titled.callout-style-simple .callout-content {
+    padding-left: 1.6em;
+  }
+
+  .callout.callout-titled .callout-header {
+    padding-top: 0.2em;
+    margin-bottom: -0.2em;
+  }
+
+  .callout.callout-titled .callout-title  p {
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+  }
+    
+  .callout.callout-titled.callout-style-simple .callout-content  p {
+    margin-top: 0;
+  }
+
+  .callout.callout-titled.callout-style-default .callout-content  p {
+    margin-top: 0.7em;
+  }
+
+  .callout.callout-style-simple div.callout-title {
+    border-bottom: none;
+    font-size: .9rem;
+    font-weight: 600;
+    opacity: 75%;
+  }
+
+  .callout.callout-style-default  div.callout-title {
+    border-bottom: none;
+    font-weight: 600;
+    opacity: 85%;
+    font-size: 0.9rem;
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+  }
+
+  .callout.callout-style-default div.callout-content {
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+  }
+
+  .callout.callout-style-simple .callout-icon::before {
+    height: 1rem;
+    width: 1rem;
+    display: inline-block;
+    content: "";
+    background-repeat: no-repeat;
+    background-size: 1rem 1rem;
+  }
+
+  .callout.callout-style-default .callout-icon::before {
+    height: 0.9rem;
+    width: 0.9rem;
+    display: inline-block;
+    content: "";
+    background-repeat: no-repeat;
+    background-size: 0.9rem 0.9rem;
+  }
+
+  .callout-title {
+    display: flex
+  }
+    
+  .callout-icon::before {
+    margin-top: 1rem;
+    padding-right: .5rem;
+  }
+
+  .callout.no-icon::before {
+    display: none !important;
+  }
+
+  .callout.callout-titled .callout-body > .callout-content > :last-child {
+    padding-bottom: 0.5rem;
+    margin-bottom: 0;
+  }
+
+  .callout.callout-titled .callout-icon::before {
+    margin-top: .5rem;
+    padding-right: .5rem;
+  }
+
+  .callout:not(.callout-titled) .callout-icon::before {
+    margin-top: 1rem;
+    padding-right: .5rem;
+  }
+
+  /* Callout Types */
+
+  div.callout-note {
+    border-left-color: #4582ec !important;
+  }
+
+  div.callout-note .callout-icon::before {
+    background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAIKADAAQAAAABAAAAIAAAAACshmLzAAAEU0lEQVRYCcVXTWhcVRQ+586kSUMMxkyaElstCto2SIhitS5Ek8xUKV2poatCcVHtUlFQk8mbaaziwpWgglJwVaquitBOfhQXFlqlzSJpFSpIYyXNjBNiTCck7x2/8/LeNDOZxDuEkgOXe++553zfefee+/OYLOXFk3+1LLrRdiO81yNqZ6K9cG0P3MeFaMIQjXssE8Z1JzLO9ls20MBZX7oG8w9GxB0goaPrW5aNMp1yOZIa7Wv6o2ykpLtmAPs/vrG14Z+6d4jpbSKuhdcSyq9wGMPXjonwmESXrriLzFGOdDBLB8Y6MNYBu0dRokSygMA/mrun8MGFN3behm6VVAwg4WR3i6FvYK1T7MHo9BK7ydH+1uurECoouk5MPRyVSBrBHMYwVobG2aOXM07sWrn5qgB60rc6mcwIDJtQrnrEr44kmy+UO9r0u9O5/YbkS9juQckLed3DyW2XV/qWBBB3ptvI8EUY3I9p/67OW+g967TNr3Sotn3IuVlfMLVnsBwH4fsnebJvyGm5GeIUA3jljERmrv49SizPYuq+z7c2H/jlGC+Ghhupn/hcapqmcudB9jwJ/3jvnvu6vu5lVzF1fXyZuZZ7U8nRmVzytvT+H3kilYvH09mLWrQdwFSsFEsxFVs5fK7A0g8gMZjbif4ACpKbjv7gNGaD8bUrlk8x+KRflttr22JEMRUbTUwwDQScyzPgedQHZT0xnx7ujw2jfVfExwYHwOsDTjLdJ2ebmeQIlJ7neo41s/DrsL3kl+W2lWvAga0tR3zueGr6GL78M3ifH0rGXrBC2aAR8uYcIA5gwV8zIE8onoh8u0Fca/ciF7j1uOzEnqcIm59sEXoGc0+z6+H45V1CvAvHcD7THztu669cnp+L0okAeIc6zjbM/24LgGM1gZk7jnRu1aQWoU9sfUOuhrmtaPIO3YY1KLLWZaEO5TKUbMY5zx8W9UJ6elpLwKXbsaZ4EFl7B4bMtDv0iRipKoDQT2sNQI9b1utXFdYisi+wzZ/ri/1m7QfDgEuvgUUEIJPq3DhX/5DWNqIXDOweC2wvIR90Oq3lDpdMIgD2r0dXvGdsEW5H6x6HLRJYU7C69VefO1x8Gde1ZFSJLfWS1jbCnhtOPxmpfv2LXOA2Xk2tvnwKKPFuZ/oRmwBwqRQDcKNeVQkYcOjtWVBuM/JuYw5b6isojIkYxyYAFn5K7ZBF10fea52y8QltAg6jnMqNHFBmGkQ1j+U43HMi2xMar1Nv0zGsf1s8nUsmUtPOOrbFIR8bHFDMB5zL13Gmr/kGlCkUzedTzzmzsaJXhYawnA3UmARpiYj5ooJZiUoxFRtK3X6pgNPv+IZVPcnwbOl6f+aBaO1CNvPW9n9LmCp01nuSaTRF2YxHqZ8DYQT6WsXT+RD6eUztwYLZ8rM+rcPxamv1VQzFUkzFXvkiVrySGQgJNvXHJAxiU3/NwiC03rSf05VBaPtu/Z7/B8Yn/w7eguloAAAAAElFTkSuQmCC');
+  }
+
+  div.callout-note.callout-style-default .callout-title {
+    background-color: #dae6fb
+  }
+
+  div.callout-important {
+    border-left-color: #d9534f !important;
+  }
+
+  div.callout-important .callout-icon::before {
+    background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAIKADAAQAAAABAAAAIAAAAACshmLzAAAEKklEQVRYCcVXTWhcVRS+575MJym48A+hSRFr00ySRQhURRfd2HYjk2SSTokuBCkU2o0LoSKKraKIBTcuFCoidGFD08nkBzdREbpQ1EDNIv8qSGMFUboImMSZd4/f9zJv8ibJMC8xJQfO3HPPPef7zrvvvnvviIkpC9nsw0UttFunbUhpFzFtarSd6WJkStVMw5xyVqYTvkwfzuf/5FgtkVoB0729j1rjXwThS7Vio+Mo6DNnvLfahoZ+i/o32lULuJ3NNiz7q6+pyAUkJaFF6JwaM2lUJlV0MlnQn5aTRbEu0SEqHUa0A4AdiGuB1kFXRfVyg5d87+Dg4DL6m2TLAub60ilj7A1Ec4odSAc8X95sHh7+ZRPCFo6Fnp7HfU/fBng/hi10CjCnWnJjsxvDNxWw0NfV6Rv5GgP3I3jGWXumdTD/3cbEOP2ZbOZp69yniG3FQ9z1jD7bnBu9Fc2tKGC2q+uAJOQHBDRiZX1x36o7fWBs7J9ownbtO+n0/qWkvW7UPIfc37WgT6ZGR++EOJyeQDSb9UB+DZ1G6DdLDzyS+b/kBCYGsYgJbSQHuThGKRcw5xdeQf8YdNHsc6ePXrlSYMBuSIAFTGAtQo+VuALo4BX83N190NWZWbynBjhOHsmNfFWLeL6v+ynsA58zDvvAC8j5PkbOcXCMg2PZFk3q8MjI7WAG/Dp9AwP7jdGBOOQkAvlFUB+irtm16I1Zw9YBcpGTGXYmk3kQIC/Cds55l+iMI3jqhjAuaoe+am2Jw5GT3Nbz3CkE12NavmzN5+erJW7046n/CH1RO/RVa8lBLozXk9uqykkGAyRXLWlLv5jyp4RFsG5vGVzpDLnIjTWgnRy2Rr+tDKvRc7Y8AyZq10jj8DqXdnIRNtFZb+t/ZRtXcDiVnzpqx8mPcDWxgARUqx0W1QB9MeUZiNrV4qP+Ehc+BpNgATsTX8ozYKL2NtFYAHc84fG7ndxUPr+AR/iQSns7uSUufAymwDOb2+NjK27lEFocm/EE2WpyIy/Hi66MWuMKJn8RvxIcj87IM5Vh9663ziW36kR0HNenXuxmfaD8JC7tfKbrhFr7LiZCrMjrzTeGx+PmkosrkNzW94ObzwocJ7A1HokLolY+AvkTiD/q1H0cN48c5EL8Crkttsa/AXQVDmutfyku0E7jShx49XqV3MFK8IryDhYVbj7Sj2P2eBxwcXoe8T8idsKKPRcnZw1b+slFTubwUwhktrfnAt7J++jwQtLZcm3sr9LQrjRzz6cfMv9aLvgmnAGvpoaGLxM4mAEaLV7iAzQ3oU0IvD5x9ix3yF2RAAuYAOO2f7PEFWCXZ4C9Pb2UsgDeVnFSpbFK7/IWu7TPTvBqzbGdCHOJQSxiEjt6IyZmxQyEJHv6xyQsYk//moVFsN2zP6fRImjfq7/n/wFDguUQFNEwugAAAABJRU5ErkJggg==');
+  }
+
+  div.callout-important.callout-style-default .callout-title {
+    background-color: #f7dddc
+  }
+
+  div.callout-warning {
+    border-left-color: #f0ad4e !important;
+  }
+
+  div.callout-warning .callout-icon::before {
+    background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAIKADAAQAAAABAAAAIAAAAACshmLzAAAETklEQVRYCeVWW2gcVRg+58yaTUnizqbipZeX4uWhBEniBaoUX1Ioze52t7sRq6APio9V9MEaoWlVsFasRq0gltaAPuxms8lu0gcviE/FFOstVbSIxgcv6SU7EZqmdc7v9+9mJtNks51NTUH84ed889/PP+cmxP+d5FIbMJmNbpREu4WUkiTtCicKny0l1pIKmBzovF2S+hIJHX8iEu3hZJ5lNZGqyRrGSIQpq15AzF28jgpeY6yk6GVdrfFqdrD6Iw+QlB8g0YS2g7dyQmXM/IDhBhT0UCiRf59lfqmmDvzRt6kByV/m4JjtzuaujMUM2c5Z2d6JdKrRb3K2q6mA+oYVz8JnDdKPmmNthzkAk/lN63sYPgevrguc72aZX/L9C6x09GYyxBgCX4NlvyGUHOKELlm5rXeR1kchuChJt4SSwyddZRXgvwMGvYo4QSlk3/zkHD8UHxwVJA6zjZZqP8v8kK8OWLnIZtLyCAJagYC4rTGW/9Pqj92N/c+LUaAj27movwbi19tk/whRCIE7Q9vyI6yvRpftAKVTdUjOW40X3h5OXsKCdmFcx0xlLJoSuQngnrJe7Kcjm4OMq9FlC7CMmScQANuNvjfP3PjGXDBaUQmbp296S5L4DrpbrHN1T87ZVEZVCzg1FF0Ft+dKrlLukI+/c9ENo+TvlTDbYFvuKPtQ9+l052rXrgKoWkDAFnvh0wTOmYn8R5f4k/jN/fZiCM1tQx9jQQ4ANhqG4hiL0qIFTGViG9DKB7GYzgubnpofgYRwO+DFjh0Zin2m4b/97EDkXkc+f6xYAPX0KK2I/7fUQuwzuwo/L3AkcjugPNixC8cHf0FyPjWlItmLxWw4Ou9YsQCr5fijMGoD/zpdRy95HRysyXA74MWOnscpO4j2y3HAVisw85hX5+AFBRSHt4ShfLFkIMXTqyKFc46xdzQM6XbAi702a7sy04J0+feReMFKp5q9esYLCqAZYw/k14E/xcLLsFElaornTuJB0svMuJINy8xkIYuL+xPAlWRceH6+HX7THJ0djLUom46zREu7tTkxwmf/FdOZ/sh6Q8qvEAiHpm4PJ4a/doJe0gH1t+aHRgCzOvBvJedEK5OFE5jpm4AGP2a8Dxe3gGJ/pAutug9Gp6he92CsSsWBaEcxGx0FHytmIpuqGkOpldqNYQK8cSoXvd+xLxXADw0kf6UkJNFtdo5MOgaLjiQOQHcn+A6h5NuL2s0qsC2LOM75PcF3yr5STuBSAcGG+meA14K/CI21HcS4LBT6tv0QAh8Dr5l93AhZzG5ZJ4VxAqdZUEl9z7WJ4aN+svMvwHHL21UKTd1mqvChH7/Za5xzXBBKrUcB0TQ+Ulgkfbi/H/YT5EptrGzsEK7tR1B7ln9BBwckYfMiuSqklSznIuoIIOM42MQO+QnduCoFCI0bpkzjCjddHPN/F+2Yu+sd9bKNpVwHhbS3LluK/0zgfwD0xYI5dXuzlQAAAABJRU5ErkJggg==');
+  }
+
+  div.callout-warning.callout-style-default .callout-title {
+    background-color: #fcefdc
+  }
+
+  div.callout-tip {
+    border-left-color: #02b875 !important;
+  }
+
+  div.callout-tip .callout-icon::before {
+    background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAIKADAAQAAAABAAAAIAAAAACshmLzAAADr0lEQVRYCe1XTWgTQRj9ZjZV8a9SPIkKgj8I1bMHsUWrqYLVg4Ue6v9BwZOxSYsIerFao7UiUryIqJcqgtpimhbBXoSCVxUFe9CTiogUrUp2Pt+3aUI2u5vdNh4dmMzOzHvvezuz8xNFM0mjnbXaNu1MvFWRXkXEyE6aYOYJpdW4IXuA4r0fo8qqSMDBU0v1HJUgVieAXxzCsdE/YJTdFcVIZQNMyhruOMJKXYFoLfIfIvVIMWdsrd+Rpd86ZmyzzjJmLStqRn0v8lzkb4rVIXvnpScOJuAn2ACC65FkPzEdEy4TPWRLJ2h7z4cArXzzaOdKlbOvKKX25Wl00jSnrwVxAg3o4dRxhO13RBSdNvH0xSARv3adTXbBdTf64IWO2vH0LT+cv4GR1DJt+DUItaQogeBX/chhbTBxEiZ6gftlDNXTrvT7co4ub5A6gp9HIcHvzTa46OS5fBeP87Qm0fQkr4FsYgVQ7Qg+ZayaDg9jhg1GkWj8RG6lkeSacrrHgDaxdoBiZPg+NXV/KifMuB6//JmYH4CntVEHy/keA6x4h4CU5oFy8GzrBS18cLJMXcljAKB6INjWsRcuZBWVaS3GDrqB7rdapVIeA+isQ57Eev9eCqzqOa81CY05VLd6SamW2wA2H3SiTbnbSxmzfp7WtKZkqy4mdyAlGx7ennghYf8voqp9cLSgKdqNfa6RdRsAAkPwRuJZNbpByn+RrJi1RXTwdi8RQF6ymDwGMAtZ6TVE+4uoKh+MYkcLsT0Hk8eAienbiGdjJHZTpmNjlbFJNKDVAp2fJlYju6IreQxQ08UJDNYdoLSl6AadO+fFuCQqVMB1NJwPm69T04Wv5WhfcWyfXQB+wXRs1pt+nCknRa0LVzSA/2B+a9+zQJadb7IyyV24YAxKp2Jqs3emZTuNnKxsah+uabKbMk7CbTgJx/zIgQYErIeTKRQ9yD9wxVof5YolPHqaWo7TD6tJlh7jQnK5z2n3+fGdggIOx2kaa2YI9QWarc5Ce1ipNWMKeSG4DysFF52KBmTNMmn5HqCFkwy34rDg05gDwgH3bBi+sgFhN/e8QvRn8kbamCOhgrZ9GJhFDgfcMHzFb6BAtjKpFhzTjwv1KCVuxHvCbsSiEz4CANnj84cwHdFXAbAOJ4LTSAawGWFn5tDhLMYz6nWeU2wJfIhmIJBefcd/A5FWQWGgrWzyORZ3Q6HuV+Jf0Bj+BTX69fm1zWgK7By1YTXchFDORywnfQ7GpzOo6S+qECrsx2ifVQAAAABJRU5ErkJggg==');
+  }
+
+  div.callout-tip.callout-style-default .callout-title {
+    background-color: #ccf1e3
+  }
+
+  div.callout-caution {
+    border-left-color: #fd7e14 !important;
+  }
+
+  div.callout-caution .callout-icon::before {
+    background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAIKADAAQAAAABAAAAIAAAAACshmLzAAACV0lEQVRYCdVWzWoUQRCuqp2ICBLJXgITZL1EfQDBW/bkzUMUD7klD+ATSHBEfAIfQO+iXsWDxJsHL96EHAwhgzlkg8nBg25XWb0zIb0zs9muYYWkoKeru+vn664fBqElyZNuyh167NXJ8Ut8McjbmEraKHkd7uAnAFku+VWdb3reSmRV8PKSLfZ0Gjn3a6Xlcq9YGb6tADjn+lUfTXtVmaZ1KwBIvFI11rRXlWlatwIAAv2asaa9mlB9wwygiDX26qaw1yYPzFXg2N1GgG0FMF8Oj+VIx7E/03lHx8UhvYyNZLN7BwSPgekXXLribw7w5/c8EF+DBK5idvDVYtEEwMeYefjjLAdEyQ3M9nfOkgnPTEkYU+sxMq0BxNR6jExrAI31H1rzvLEfRIdgcv1XEdj6QTQAS2wtstEALLG1yEZ3QhH6oDX7ExBSFEkFINXH98NTrme5IOaaA7kIfiu2L8A3qhH9zRbukdCqdsA98TdElyeMe5BI8Rs2xHRIsoTSSVFfCFCWGPn9XHb4cdobRIWABNf0add9jakDjQJpJ1bTXOJXnnRXHRf+dNL1ZV1MBRCXhMbaHqGI1JkKIL7+i8uffuP6wVQAzO7+qVEbF6NbS0LJureYcWXUUhH66nLR5rYmva+2tjRFtojkM2aD76HEGAD3tPtKM309FJg5j/K682ywcWJ3PASCcycH/22u+Bh7Aa0ehM2Fu4z0SAE81HF9RkB21c5bEn4Dzw+/qNOyXr3DCTQDMBOdhi4nAgiFDGCinIa2owCEChUwD8qzd03PG+qdW/4fDzjUMcE1ZpIAAAAASUVORK5CYII=');
+  }
+
+  div.callout-caution.callout-style-default .callout-title {
+    background-color: #ffe5d0
+  }
+
+  </style>
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-dark">
+  <div class="reveal">
+    <div class="slides">
+
+
+<section class="slide level2">
+
+<!-- generated by tools/talk2.py from talk.qmd and texte-fr.md: do not edit -->
+</section>
+<section>
+<section id="section" class="title-slide slide level1 center" data-background-color="#001300">
+<h1></h1>
+<!-- The demo videos are played from raw HTML (<video src=...>), which Quarto does not see as resources.
+     These hidden links make it copy them into the output, so a server-side render (Posit Connect) serves them. -->
+<div style="display:none">
+<p><a href="demos/arm/videos/arm.mp4">arm.mp4</a> <a href="demos/demo1/videos/boot.mp4">boot.mp4</a> <a href="demos/dsp-onoff/videos/dsp-onoff.mp4">dsp-onoff.mp4</a> <a href="demos/dsp-dump/videos/dsp-dump.mp4">dsp-dump.mp4</a> <a href="demos/grgsm-iq/videos/grgsm-iq.mp4">grgsm-iq.mp4</a> <a href="demos/toa23/videos/toa23.mp4">toa23.mp4</a> <a href="demos/uplink/videos/uplink.mp4">uplink.mp4</a> <a href="demos/magnetite/videos/magnetite.mp4">magnetite.mp4</a></p>
+</div>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Écran noir. Attendre le silence. Chrono au début : ____ : ____]</span></p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Écran noir. Attendre le silence. Chrono au début : ____ : ____]</span></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="section-1" class="slide level2 cover">
+<h2></h2>
+<p><span class="cover-title">Emulating the baseband</span></p>
+<p><span class="muted">bastien baranoff — github.com/bbaranoff</span></p>
+<p>40C3 · Hardware track · Hamburg</p>
+<div class="texte" lang="fr">
+<p>Bonjour. Je m’appelle Bastien.</p>
+<p>Vous êtes dans le track Hardware, et je n’ai apporté aucun matériel. C’est tout le sujet.</p>
+<p>Une chose avant de commencer : tout ce que vous allez voir est enregistré. Pas par prudence : parce que tout est rejouable. À la fin, je vous donne les commandes pour le refaire chez vous.</p>
+</div>
+<aside class="notes">
+<p>Bonjour. Je m’appelle Bastien.</p>
+<p>Vous êtes dans le track Hardware, et je n’ai apporté aucun matériel. C’est tout le sujet.</p>
+<p>Une chose avant de commencer : tout ce que vous allez voir est enregistré. Pas par prudence : parce que tout est rejouable. À la fin, je vous donne les commandes pour le refaire chez vous.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="state-of-the-art" class="slide level2">
+<h2>State of the art</h2>
+<ul>
+<li>2010: <strong>OsmocomBB</strong>, a free GSM stack on real Calypso phones. The DSP stays TI’s mask ROM, a black box</li>
+<li>2016: <strong>trxcon</strong>, the layer 1 moved to the host, talking to osmo-bts-trx. No phone firmware, no DSP</li>
+<li>2017: <strong>virt_phy</strong>, a virtual layer 1 over GSMTAP. No radio, no DSP</li>
+<li><strong>FreeCalypso</strong>: the DSP ROM dumped from a real phone, TI’s blob published</li>
+</ul>
+<div class="claim">
+<p>To the best of my knowledge, nobody had run the phone’s own firmware with the phone’s own DSP, on a PC.</p>
+</div>
+<div class="texte" lang="fr">
+<p>2010 : OsmocomBB. Une pile GSM libre, sur de vrais téléphones. Mais dans le téléphone, il reste une boîte noire : le DSP, avec son programme gravé par Texas Instruments.</p>
+<p>2016, 2017 : trxcon, virt_phy. La couche 1 passe sur le PC. Mais sans le firmware du téléphone, et sans le DSP.</p>
+<p>Et FreeCalypso a publié le contenu de cette ROM, lu sur un vrai téléphone.</p>
+<p>Ce qui manquait : faire tourner le firmware d’un téléphone, avec son propre DSP, sur un PC. À ma connaissance, personne ne l’avait fait.</p>
+</div>
+<aside class="notes">
+<p>2010 : OsmocomBB. Une pile GSM libre, sur de vrais téléphones. Mais dans le téléphone, il reste une boîte noire : le DSP, avec son programme gravé par Texas Instruments.</p>
+<p>2016, 2017 : trxcon, virt_phy. La couche 1 passe sur le PC. Mais sans le firmware du téléphone, et sans le DSP.</p>
+<p>Et FreeCalypso a publié le contenu de cette ROM, lu sur un vrai téléphone.</p>
+<p>Ce qui manquait : faire tourner le firmware d’un téléphone, avec son propre DSP, sur un PC. À ma connaissance, personne ne l’avait fait.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="section-2" class="slide level2 statement">
+<h2></h2>
+<h3 id="nohls-demo-minus-the-airwaves">Nohl’s demo, minus the airwaves</h3>
+<div class="texte" lang="fr">
+<p>Vous reconnaissez cette démo. On capte le GSM, on décode, on écoute un appel.</p>
+<p>Le problème : il faut des radios. Et écouter les appels des autres, c’est illégal presque partout.</p>
+<p>Mon but : la même démo. Tout émulé. Sur un seul portable.</p>
+</div>
+<aside class="notes">
+<p>Vous reconnaissez cette démo. On capte le GSM, on décode, on écoute un appel.</p>
+<p>Le problème : il faut des radios. Et écouter les appels des autres, c’est illégal presque partout.</p>
+<p>Mon but : la même démo. Tout émulé. Sur un seul portable.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-is-a-baseband" class="slide level2">
+<h2>What is a baseband</h2>
+<ul>
+<li>Calypso (TI), the chip in old Motorola C1xx phones</li>
+<li>ARM7: protocol stack, layer 1 control</li>
+<li>TI C54x DSP: signal processing, runs code from a mask ROM</li>
+</ul>
+<img class="photo" src="screens/osmocom-c1xx.jpg" alt="A real Motorola C1xx phone next to an Osmocom sticker">
+<p class="src">screens/osmocom-c1xx.jpg · photo, talk repo · undated</p>
+<div class="texte" lang="fr">
+<p>Cinq mots, et vous pouvez suivre tout le talk.</p>
+<p>Le baseband. Dans un téléphone, il y a deux ordinateurs. Celui que vous connaissez, avec l’écran et les applis. Et un autre, caché, qui ne fait que parler au réseau. C’est lui, le baseband. Ici : le Calypso, la puce de vieux Motorola.</p>
+<p>Le DSP. Dans le baseband, il y a un chef et un ouvrier. Le chef, l’ARM, décide. L’ouvrier, le DSP, fait les calculs sur le signal, très vite, sans réfléchir.</p>
+<p>L’I/Q. C’est le signal radio tel qu’il arrive, avant que quiconque l’ait compris. Du son brut, pas encore des mots.</p>
+<p>Le burst. Le GSM ne parle pas en continu. Il envoie des petits paquets, à des instants précis, comme des coups de sifflet. Un coup de sifflet, c’est un burst.</p>
+<p>La BTS. L’antenne-relais. Ici, elle est logicielle, sur le même PC. Personne n’émet rien.</p>
+<p>Émuler le chef, c’est la moitié facile. L’ouvrier, c’est la moitié dure.</p>
+</div>
+<aside class="notes">
+<p>Cinq mots, et vous pouvez suivre tout le talk.</p>
+<p>Le baseband. Dans un téléphone, il y a deux ordinateurs. Celui que vous connaissez, avec l’écran et les applis. Et un autre, caché, qui ne fait que parler au réseau. C’est lui, le baseband. Ici : le Calypso, la puce de vieux Motorola.</p>
+<p>Le DSP. Dans le baseband, il y a un chef et un ouvrier. Le chef, l’ARM, décide. L’ouvrier, le DSP, fait les calculs sur le signal, très vite, sans réfléchir.</p>
+<p>L’I/Q. C’est le signal radio tel qu’il arrive, avant que quiconque l’ait compris. Du son brut, pas encore des mots.</p>
+<p>Le burst. Le GSM ne parle pas en continu. Il envoie des petits paquets, à des instants précis, comme des coups de sifflet. Un coup de sifflet, c’est un burst.</p>
+<p>La BTS. L’antenne-relais. Ici, elle est logicielle, sur le même PC. Personne n’émet rien.</p>
+<p>Émuler le chef, c’est la moitié facile. L’ouvrier, c’est la moitié dure.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="how-it-got-here" class="slide level2 dense">
+<h2>How it got here</h2>
+<div class="frise">
+  <div class="ev haut" style="grid-column:1 / span 2"><b>01 Jan</b><code>2026</code><span>The start</span></div>
+  <div class="ev bas" style="grid-column:2 / span 2"><b>07 Feb</b><code>virt_calypso</code><span>A Calypso in QEMU: OsmocomBB boots</span></div>
+  <div class="ev haut" style="grid-column:3 / span 2"><b>02 Apr</b><code>qemu</code><span>The DSP's API RAM, a radio link to the network</span></div>
+  <div class="ev bas" style="grid-column:4 / span 2"><b>03 Jun</b><code>qemu</code><span>gr-gsm shunt: real system information</span></div>
+  <div class="ev haut ti" style="grid-column:5 / span 2"><b>20 Jul</b><code>qemu</code><span>A C54x core starts to breathe</span></div>
+  <div class="ev bas" style="grid-column:6 / span 2"><b>28 Aug</b><code>qemu</code><span>Shunt: LU, SMS, call</span></div>
+  <div class="ev haut ti" style="grid-column:7 / span 2"><b>17 Sep</b><code>qosmo · c54x_exe</code><span>The phone and the DSP, two repositories</span></div>
+  <div class="ev bas ti" style="grid-column:8 / span 2"><b>20 Sep</b><code>c54x_exe</code><span>TI's ROM finds the cell. 22 Sep: LU</span></div>
+  <div class="ev haut ti" style="grid-column:9 / span 2"><b>16 Oct</b><code>c54x_exe</code><span>14 steps by the ROM, 0 by the host</span></div>
+  <div class="ev bas ti" style="grid-column:10 / span 2"><b>07 Nov</b><code>c54x_exe</code><span>The magic 23: the proof is signed</span></div>
+  <div class="ev haut ppa" style="grid-column:11 / span 2"><b>06 Dec</b><code>interface · osmo-ppa</code><span>One PPA: apt install <span style="white-space:nowrap">osmo-all</span></span></div>
+  <div class="ev bas libre" style="grid-column:12 / span 2"><b>09 Dec</b><code>c54x_exe</code><span>A free ROM: 30 of 31 on the bench</span></div>
+  <div class="ev haut ti" style="grid-column:13 / span 2"><b>13 Dec</b><code>osmo-gtk</code><span>Magnetite, TI's firmware, registers</span></div>
+  <div class="ev bas c3" style="grid-column:14 / span 2"><b>30 Dec</b><code>40C3</code><span>… and a happy new year</span></div>
+</div>
+<p class="frise-depots">2026, from the git history of the repositories: <code>virt_calypso</code>, the <code>qemu</code> fork, <code>qosmo</code>, <code>c54x_exe</code>, <code>interface</code>, <code>osmo-ppa</code>, <code>osmo-gtk</code>. On GitHub, in one year: <code>3,509 commits</code>, half of them under 80 lines.</p>
+<p class="src">3,509 commits, 109 repositories · gh api graphql: default branches, my own commits only (both author names), merges left out · 2025-12-13 to 2026-12-12</p>
+<div class="texte" lang="fr">
+<p>Au départ, je voulais une seule chose : l’I/Q. Le signal brut d’un téléphone GSM, sans téléphone et sans radio.</p>
+<p>J’ai commencé à émuler le Calypso sous QEMU. En chemin, j’ai trouvé un raccourci : remplacer le DSP par gr-gsm. Un shunt. Et ça a marché.</p>
+<p>J’aurais pu m’arrêter là. Mais j’ai continué le DSP. Parce que QEMU, je connaissais. Parce que le DSP, c’était classe. Et parce que je voulais quelque chose de plus fidèle que gr-gsm : le vrai code de la puce, qui tourne instruction par instruction.</p>
+<p>Un an de travail. 3 509 commits, tous dépôts confondus.</p>
+</div>
+<aside class="notes">
+<p>Au départ, je voulais une seule chose : l’I/Q. Le signal brut d’un téléphone GSM, sans téléphone et sans radio.</p>
+<p>J’ai commencé à émuler le Calypso sous QEMU. En chemin, j’ai trouvé un raccourci : remplacer le DSP par gr-gsm. Un shunt. Et ça a marché.</p>
+<p>J’aurais pu m’arrêter là. Mais j’ai continué le DSP. Parce que QEMU, je connaissais. Parce que le DSP, c’était classe. Et parce que je voulais quelque chose de plus fidèle que gr-gsm : le vrai code de la puce, qui tourne instruction par instruction.</p>
+<p>Un an de travail. 3 509 commits, tous dépôts confondus.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="one-phone-three-dsps" class="slide level2">
+<h2>One phone, three DSPs</h2>
+<div class="modes">
+  <div class="box">qosmo<small>QEMU Calypso, OsmocomBB layer 1 unmodified</small></div>
+  <span class="arrow">→</span>
+  <div class="col">
+    <div class="box">qosmocon -D none<small>gr-gsm mode: the DSP shunted, gr-gsm's layer 1 in QEMU</small></div>
+    <div class="box ti">c54x_exe + TI ROM<small>TI mode: the original mask ROM, interpreted</small></div>
+    <div class="box libre">c54x_exe + free ROM<small>free mode: a ROM written from the GSM specs</small></div>
+  </div>
+</div>
+<div class="small">
+<p>One PPA for Ubuntu 24.04, <code>ppa:pl4ystore/ppa</code>: packages <code>qosmo</code> (the gr-gsm layer 1 inside), <code>c54x-exe</code> (the free ROM inside), and the Osmocom network around them. <code>apt install osmo-all</code>.</p>
+</div>
+<div class="texte" lang="fr">
+<p>Un seul téléphone émulé, avec le firmware OsmocomBB non modifié. Et trois DSP, dans l’ordre où je les ai construits.</p>
+<p>Un : gr-gsm à la place du DSP. Deux : la ROM de TI, la vraie. Trois : une ROM libre.</p>
+<p>Les trois s’installent sur Ubuntu 24.04, depuis un seul dépôt : apt install osmo-all. Seule la ROM de TI n’est pas dans les paquets : une commande va la chercher chez FreeCalypso.</p>
+</div>
+<aside class="notes">
+<p>Un seul téléphone émulé, avec le firmware OsmocomBB non modifié. Et trois DSP, dans l’ordre où je les ai construits.</p>
+<p>Un : gr-gsm à la place du DSP. Deux : la ROM de TI, la vraie. Trois : une ROM libre.</p>
+<p>Les trois s’installent sur Ubuntu 24.04, depuis un seul dépôt : apt install osmo-all. Seule la ROM de TI n’est pas dans les paquets : une commande va la chercher chez FreeCalypso.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="chapter-1-virt_calypso" class="title-slide slide level1 section-slide center" data-background-color="#75b44b" data-num="01">
+<h1>Chapter 1: virt_calypso</h1>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre un. Une machine QEMU qui se fait passer pour un Calypso.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre un. Une machine QEMU qui se fait passer pour un Calypso.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a-calypso-in-qemu" class="slide level2">
+<h2>A Calypso in QEMU</h2>
+<ul>
+<li>virt_calypso: a QEMU machine for the Calypso</li>
+<li>ARM emulated, DSP simulated: it only answers what the ARM expects</li>
+<li>Goal: boot the phone firmware, get a console</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Première étape, modeste. Une machine QEMU pour le Calypso. L’ARM est émulé. Le DSP, lui, est juste simulé : il répond ce que l’ARM veut entendre, rien de plus.</p>
+<p>Le but : que le firmware démarre, et qu’on ait une console.</p>
+</div>
+<aside class="notes">
+<p>Première étape, modeste. Une machine QEMU pour le Calypso. L’ARM est émulé. Le DSP, lui, est juste simulé : il répond ce que l’ARM veut entendre, rien de plus.</p>
+<p>Le but : que le firmware démarre, et qu’on ait une console.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="demo-boot" class="slide level2 demo">
+<h2>Demo: boot</h2>
+<video class="demo-video" src="demos/demo1/videos/boot.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/demo1/videos/boot.mp4 · virt_calypso b2bace0, qemu 20c0565 (v11.2.0-rc4), hello_world.highram.elf · ./boot.sh (demos/demo1/boot/record-host.sh), bench host · 2026-12-10</p>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Vidéo boot.mp4, 19 secondes.]</span></p>
+<p>Regardez la dernière ligne : « entering interrupt loop ». Il démarre, et il attend ses interruptions, comme dans un vrai téléphone.</p>
+<p>Mais un téléphone qui démarre, ça ne téléphone pas. Il lui faut un lien radio.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Vidéo boot.mp4, 19 secondes.]</span></p>
+<p>Regardez la dernière ligne : « entering interrupt loop ». Il démarre, et il attend ses interruptions, comme dans un vrai téléphone.</p>
+<p>Mais un téléphone qui démarre, ça ne téléphone pas. Il lui faut un lien radio.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="chapter-2-gr-gsm-mode-the-shunt" class="title-slide slide level1 section-slide center" data-background-color="#75b44b" data-num="02">
+<h1>Chapter 2: gr-gsm mode, the shunt</h1>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre deux. Faire parler ce téléphone à un vrai réseau Osmocom.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre deux. Faire parler ce téléphone à un vrai réseau Osmocom.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-shunt" class="slide level2">
+<h2>The shunt</h2>
+<ul>
+<li>The phone: qemu-calypso, its layer 1 firmware unmodified</li>
+<li>The DSP is shunted: gr-gsm demodulates, on the host</li>
+<li>The shunt writes the results where the DSP would have: the firmware can’t tell</li>
+<li>Today: built into qosmo’s QEMU, <code>qosmocon -D none</code>; the bench: <code>osmo-all --no-rom</code></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Dans le Calypso, l’ARM ne fait pas de radio. Il donne des ordres au DSP, à travers une mémoire partagée. Un tableau blanc entre deux bureaux : l’ARM écrit sa question, le DSP écrit sa réponse en dessous.</p>
+<p>Alors j’ai triché. À la place du DSP, j’ai mis gr-gsm. Il démodule sur le PC, et il écrit les réponses sur le tableau, dans le format exact du DSP. Le firmware ne voit pas la différence.</p>
+<p>C’est un examen où le surveillant souffle les réponses. La copie est bonne. Elle ne dit rien sur l’élève.</p>
+</div>
+<aside class="notes">
+<p>Dans le Calypso, l’ARM ne fait pas de radio. Il donne des ordres au DSP, à travers une mémoire partagée. Un tableau blanc entre deux bureaux : l’ARM écrit sa question, le DSP écrit sa réponse en dessous.</p>
+<p>Alors j’ai triché. À la place du DSP, j’ai mis gr-gsm. Il démodule sur le PC, et il écrit les réponses sur le tableau, dans le format exact du DSP. Le firmware ne voit pas la différence.</p>
+<p>C’est un examen où le surveillant souffle les réponses. La copie est bonne. Elle ne dit rien sur l’élève.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="one-lock-at-a-time" class="slide level2">
+<h2>One lock at a time</h2>
+<ul>
+<li>July: the first location update, about once in 19 tries</li>
+<li>One frame slot became a ring: location update in 2.70 s, no retry</li>
+<li>August: the voice</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Ça n’a pas marché tout de suite. En juillet, le téléphone s’enregistrait sur le réseau une fois sur dix-neuf.</p>
+<p>La cause : une seule case. Chaque trame qui arrivait écrasait la précédente. Une lettre qu’on remplace dans la boîte avant que vous l’ayez lue.</p>
+<p>La correction : une boîte par trame. Depuis, l’enregistrement passe en 2,7 secondes, du premier coup. Ensuite les SMS, et en août, la voix.</p>
+</div>
+<aside class="notes">
+<p>Ça n’a pas marché tout de suite. En juillet, le téléphone s’enregistrait sur le réseau une fois sur dix-neuf.</p>
+<p>La cause : une seule case. Chaque trame qui arrivait écrasait la précédente. Une lettre qu’on remplace dans la boîte avant que vous l’ayez lue.</p>
+<p>La correction : une boîte par trame. Depuis, l’enregistrement passe en 2,7 secondes, du premier coup. Ensuite les SMS, et en août, la voix.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="demo-the-shunt-and-its-iq" class="slide level2 demo">
+<h2>Demo: the shunt, and its I/Q</h2>
+<video class="demo-video" src="demos/grgsm-iq/videos/grgsm-iq.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/grgsm-iq/videos/grgsm-iq.mp4 · bench from the PPA, osmo-all --no-rom pbx: qosmo 90a9f93, gr-gsm 71e9630, interface cc662b8 · demos/grgsm-iq/run.sh · 2026-12-11</p>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Vidéo grgsm-iq.mp4, 1 min 12.]</span></p>
+<p>Le téléphone démarre, trouve la cellule, s’enregistre.</p>
+<p>Regardez ce qui écoute. C’est gr-gsm, l’outil standard, branché sur ce qu’il croit être une clé radio. Il n’y a pas d’antenne : la clé, c’est mon banc. À gauche, l’antenne-relais. À droite, le téléphone.</p>
+<p>Et maintenant, il appelle le 600.</p>
+<p>gr-gsm ne sait pas qu’il écoute un émulateur. S’il décode, c’est que c’est du vrai GSM.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Vidéo grgsm-iq.mp4, 1 min 12.]</span></p>
+<p>Le téléphone démarre, trouve la cellule, s’enregistre.</p>
+<p>Regardez ce qui écoute. C’est gr-gsm, l’outil standard, branché sur ce qu’il croit être une clé radio. Il n’y a pas d’antenne : la clé, c’est mon banc. À gauche, l’antenne-relais. À droite, le téléphone.</p>
+<p>Et maintenant, il appelle le 600.</p>
+<p>gr-gsm ne sait pas qu’il écoute un émulateur. S’il décode, c’est que c’est du vrai GSM.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="proof-of-iq" class="slide level2">
+<h2>Proof of I/Q</h2>
+<ul>
+<li>BSIC 7 and the system information (SI1, SI2, SI4) decoded by gr-gsm from the emulated downlink, captured on the interface’s radio</li>
+</ul>
+<div class="hl" data-lines="2" data-mark="SCH decoded, BSIC 7">
+<pre class="log"><code>$ grgsm_decode -c air.cfile -s 1000000 -a 1 -m BCCH -t 0 -v
+SCH decoded, BSIC 7: 146
+SCHBSIC 7 17902 7
+SCHBSIC 7 17912 23
+17954 26702:  55 06 19 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 e5 04 00 2b   (SI1)
+18005 26701:  59 06 1a 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff e5 04 00   (SI2)
+17903 26703:  31 06 1c 00 f1 10 00 01 4e 40 e5 04 00 29 2b 2b 2b 2b 2b 2b 2b 2b 2b   (SI4)</code></pre>
+</div>
+<p class="src">
+demos/grgsm-iq/logs/grgsm-decode.out · bench from the PPA, osmo-all –no-rom pbx: qosmo 90a9f93, gr-gsm 71e9630, interface cc662b8 · grgsm_capture -f 935.2M -s 1000000 -T 8, grgsm_decode -m BCCH (demos/grgsm-iq/run.sh), lines selected by tools/excerpts.sh · 2026-12-11
+</p>
+<div class="fragment">
+<p><em>Could replay Nohl’s work. But the result is about the firmware, not the DSP</em></p>
+</div>
+<div class="texte" lang="fr">
+<p>Regardez la ligne 2 : BSIC 7. Voilà ce qu’il décode : l’identité de la cellule, et en dessous, les messages d’information système.</p>
+<p>J’avais mon I/Q.</p>
+<p><span class="consigne">[Clic.]</span></p>
+<p>Mais soyons clairs : ça prouve ce que fait le firmware. Ça ne prouve rien sur le DSP. La partie dure n’est toujours pas là.</p>
+</div>
+<aside class="notes">
+<p>Regardez la ligne 2 : BSIC 7. Voilà ce qu’il décode : l’identité de la cellule, et en dessous, les messages d’information système.</p>
+<p>J’avais mon I/Q.</p>
+<p><span class="consigne">[Clic.]</span></p>
+<p>Mais soyons clairs : ça prouve ce que fait le firmware. Ça ne prouve rien sur le DSP. La partie dure n’est toujours pas là.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="section-3" class="slide level2 statement">
+<h2></h2>
+<h3 id="nohls-demo-minus-the-airwaves-1">Nohl’s demo, minus the airwaves</h3>
+<div class="fragment">
+<p><em>… moved to infra</em></p>
+</div>
+<div class="texte" lang="fr">
+<p>La démo de tout à l’heure. Sans les ondes.</p>
+<p><span class="consigne">[Clic : « … moved to infra ». Pause.]</span></p>
+<p>Et le DSP ?</p>
+</div>
+<aside class="notes">
+<p>La démo de tout à l’heure. Sans les ondes.</p>
+<p><span class="consigne">[Clic : « … moved to infra ». Pause.]</span></p>
+<p>Et le DSP ?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="chapter-3-ti-mode-the-real-dsp" class="title-slide slide level1 section-slide center" data-background-color="#75b44b" data-num="03">
+<h1>Chapter 3: TI mode, the real DSP</h1>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre trois. La moitié dure : la ROM de TI.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre trois. La moitié dure : la ROM de TI.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a-c54x-interpreter" class="slide level2">
+<h2>A C54x interpreter</h2>
+<ul>
+<li>c54x_exe: an interpreter for the TI C54x, as a plain Linux process (package <code>c54x-exe</code>, started by <code>dspcon</code>)</li>
+<li>Runs the original mask ROM, unmodified, frame-locked with QEMU</li>
+<li>ROM from FreeCalypso’s public dump, fetched by a script, not redistributed</li>
+</ul>
+<div class="hl-img" data-boxes="1,40,97,22" data-what="the second header line, the Pirelli DP-L10">
+<p><img data-src="screens/rom-dump-header.png" alt="Header of FreeCalypso's dump of the TI Calypso DSP ROM version 3606" width="1400"></p>
+</div>
+<p class="src">
+screens/rom-dump-header.png: header of dsp-rom-3606-dump.txt · FreeCalypso dump, fetched by c54x_exe rom/fetch-rom.sh · python3 -I tools/rom-header.py · dump undated, rendered 2026-12-11
+</p>
+<div class="texte" lang="fr">
+<p>Dans la puce, il y a un programme gravé à l’usine. La ROM. Je n’ai pas ses sources. C’est une partition, sans le compositeur et sans le mode d’emploi.</p>
+<p>Alors j’ai construit le musicien : c54x_exe. Un interpréteur du processeur, qui joue la partition note par note. Un simple programme Linux, synchronisé trame par trame avec QEMU.</p>
+<p>La ROM vient du dump public de FreeCalypso : version 3606, lue sur un vrai téléphone, un Pirelli. C’est la ligne encadrée. Je ne la redistribue pas : un script va la chercher. Je n’en change pas un octet.</p>
+</div>
+<aside class="notes">
+<p>Dans la puce, il y a un programme gravé à l’usine. La ROM. Je n’ai pas ses sources. C’est une partition, sans le compositeur et sans le mode d’emploi.</p>
+<p>Alors j’ai construit le musicien : c54x_exe. Un interpréteur du processeur, qui joue la partition note par note. Un simple programme Linux, synchronisé trame par trame avec QEMU.</p>
+<p>La ROM vient du dump public de FreeCalypso : version 3606, lue sur un vrai téléphone, un Pirelli. C’est la ligne encadrée. Je ne la redistribue pas : un script va la chercher. Je n’en change pas un octet.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="six-months-of-walls" class="slide level2 dense">
+<h2>Six months of walls</h2>
+<ul>
+<li>May: an instruction ran twice after a yield; the stack drained (0x70c3)</li>
+<li>June: the FB correlator went to the wrong handler; d_fb_det = 0, 84 times out of 84</li>
+<li>July: the demod read 0x9260/61, the samples sat at 0x9213/15</li>
+<li>July, a second wall: no frame interrupt to the DSP; the FB task (0xab77) never dispatched</li>
+<li>24 August: the ROM sets d_fb_det itself, at 0x79e4. Then the SB decoder answers 0xf8d8, 21 times of 21, whatever the burst</li>
+<li>20 September: the ROM decodes its first SB</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Six mois de murs. Ils sont tous à l’écran, je vous en raconte deux.</p>
+<p>Juillet. Le DSP ne traitait rien. L’ouvrier attendait la sonnerie de l’usine : l’interruption de trame. Je ne la sonnais pas. Donc il ne commençait jamais sa journée.</p>
+<p>Fin août. Il travaille enfin. Il cherche le burst de synchro, et il me rend une réponse. Toujours la même. F8D8. 21 fois sur 21, quel que soit le signal. Une calculatrice qui affiche le même nombre quoi que vous tapiez.</p>
+<p>Pendant tout ce temps, le shunt m’a servi de correcteur : lui avait la bonne réponse.</p>
+</div>
+<aside class="notes">
+<p>Six mois de murs. Ils sont tous à l’écran, je vous en raconte deux.</p>
+<p>Juillet. Le DSP ne traitait rien. L’ouvrier attendait la sonnerie de l’usine : l’interruption de trame. Je ne la sonnais pas. Donc il ne commençait jamais sa journée.</p>
+<p>Fin août. Il travaille enfin. Il cherche le burst de synchro, et il me rend une réponse. Toujours la même. F8D8. 21 fois sur 21, quel que soit le signal. Une calculatrice qui affiche le même nombre quoi que vous tapiez.</p>
+<p>Pendant tout ce temps, le shunt m’a servi de correcteur : lui avait la bonne réponse.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-dsp-finds-the-cell" class="slide level2 dense">
+<h2>The DSP finds the cell</h2>
+<ul>
+<li>18 Sep: the SB result canned (<code>PONT_CAN_SB</code>); 20 Sep, 18:54: still canned</li>
+<li>20 Sep, 19:09: no canning, the ROM finds the SB itself. 21 Sep: the SI. 22 Sep: LU accepted</li>
+</ul>
+<div class="hl" data-lines="2-7" data-mark="18:54|with PONT_CAN_SB|19:09|TOA=   24|qbits=4|SI4 LAI 001-01-1|LOCATION UPDATING ACCEPT">
+<pre class="log"><code>868ffeb 07 Feb 17:52  793 0 hw/arm/calypso/calypso_high.c
+3c35a3e 20 Sep 18:54  l1s.serving_cell.bsic 0x00837646 = 42 with PONT_CAN_SB
+13c6c91 20 Sep 19:09  SB1 (1089343:1): TOA=   24, Power= -52dBm, Angle= -152Hz
+13c6c91 20 Sep 19:09  =&gt; SB 0x001001a8: BSIC=42 fn=3826(2/ 4/ 1) qbits=4
+a50905b 21 Sep 14:47  a_cd = 8000 06f9 0026 : 0631 001c 10f1 0100 4040 00e5 2b00 ... = SI4 LAI 001-01-1
+66ecaaf 22 Sep 18:11  11:49:02  LOCATION UPDATING ACCEPT (lai=001-01-1)
+66ecaaf 22 Sep 18:11  11:49:02  got TMSI 0x9e61e668</code></pre>
+</div>
+<p class="src">
+logs/milestones.md · c54x_exe MAILBOX.md and virt_calypso hw/arm/calypso/calypso_high.c, git c54x_exe 3c35a3e, 13c6c91, a50905b, 66ecaaf; virt_calypso 868ffeb · tools/milestones.sh · events 2026-02-07, 2026-09-20 to 2026-09-22, read 2026-12-11
+</p>
+<div class="claim">
+<p>Sync burst decoded by the unmodified TI mask ROM — no injection.</p>
+</div>
+<div class="texte" lang="fr">
+<p>18 septembre : je souffle encore la réponse. Le 20, à 18 h 54 : encore.</p>
+<p>20 septembre, 19 h 09 : la ROM trouve le burst de synchro toute seule. Dans le log : TOA 24. Retenez ce nombre, on y revient au chapitre 5.</p>
+<p>21 septembre : les informations système. 22 septembre : le réseau accepte le téléphone.</p>
+</div>
+<aside class="notes">
+<p>18 septembre : je souffle encore la réponse. Le 20, à 18 h 54 : encore.</p>
+<p>20 septembre, 19 h 09 : la ROM trouve le burst de synchro toute seule. Dans le log : TOA 24. Retenez ce nombre, on y revient au chapitre 5.</p>
+<p>21 septembre : les informations système. 22 septembre : le réseau accepte le téléphone.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="demo-the-arm-under-gdb" class="slide level2 demo">
+<h2>Demo: the ARM, under gdb</h2>
+<video class="demo-video" src="demos/arm/videos/arm.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/arm/videos/arm.mp4 · bench from the PPA, osmo-all pbx: qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001 · demos/ti/run.sh arm (harvard.sh gdb fn; harvard.sh demo arm hello; demo-layer1 d0aecab) · 2026-12-11</p>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Vidéo arm.mp4, 33 secondes. Dire que le démarrage est accéléré.]</span></p>
+<p>Ce que l’émulation permet, et qu’un vrai téléphone ne permet pas. J’arrête l’ARM avec gdb. J’écris une phrase dans sa mémoire. J’appelle sa propre fonction d’affichage. Et je le relance.</p>
+<p>Regardez sa console : le firmware dit bonjour au 40C3. Et il n’a pas perdu le réseau.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Vidéo arm.mp4, 33 secondes. Dire que le démarrage est accéléré.]</span></p>
+<p>Ce que l’émulation permet, et qu’un vrai téléphone ne permet pas. J’arrête l’ARM avec gdb. J’écris une phrase dans sa mémoire. J’appelle sa propre fonction d’affichage. Et je le relance.</p>
+<p>Regardez sa console : le firmware dit bonjour au 40C3. Et il n’a pas perdu le réseau.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="section-4" class="slide level2 statement">
+<h2></h2>
+<h3 id="stop-the-dsp.-in-the-middle-of-a-call.">Stop the DSP. In the middle of a call.</h3>
+<div class="texte" lang="fr">
+<p>Maintenant, plus fort. On va arrêter le DSP. Au milieu d’un appel.</p>
+<p>Pas besoin de connaître le GSM pour celle-ci. Écoutez.</p>
+</div>
+<aside class="notes">
+<p>Maintenant, plus fort. On va arrêter le DSP. Au milieu d’un appel.</p>
+<p>Pas besoin de connaître le GSM pour celle-ci. Écoutez.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="demo-the-dsp-on-off-on" class="slide level2 demo">
+<h2>Demo: the DSP, on, off, on</h2>
+<video class="demo-video" src="demos/dsp-onoff/videos/dsp-onoff.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/dsp-onoff/videos/dsp-onoff.mp4 · bench from the PPA, osmo-all pbx: qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001, c54x_exe 0fb5ea3 · demos/ti/run.sh dsp-onoff (harvard.sh dsp, stop, go) · 2026-12-11</p>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Vidéo dsp-onoff.mp4, 1 min 06. SE TAIRE : il y a du son.]</span></p>
+<p><span class="consigne">[Après la vidéo.]</span></p>
+<p>La voix s’arrête. Elle revient, là où elle s’était arrêtée. Et à la fin, c’est ma voix, qui passe par le vocodeur de la ROM de TI.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Vidéo dsp-onoff.mp4, 1 min 06. SE TAIRE : il y a du son.]</span></p>
+<p><span class="consigne">[Après la vidéo.]</span></p>
+<p>La voix s’arrête. Elle revient, là où elle s’était arrêtée. Et à la fin, c’est ma voix, qui passe par le vocodeur de la ROM de TI.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-pause-in-the-logs" class="slide level2">
+<h2>The pause, in the logs</h2>
+<div class="hl" data-lines="1-3" data-mark="fn=6500|pc=a6a0">
+<pre class="log"><code>pont : PAUSE (SIGUSR1) fn=6500 pc=a6a0 xpc=0 idle=1: state in /dev/shm/calypso_dsp_pause, SIGUSR2 to resume
+pont : RESUME fn=6500 pc=a6a0
+sound RMS per second from the call's first voice: 46 31 30 0 0 0 0 45 0 0 0 29 28 33 31 37 33 27 36 34 20 30 0 0 0 0…</code></pre>
+</div>
+<p class="src">
+demos/dsp-onoff/logs/dspcon.log, son.raw · qosmo 90a9f93, c54x-exe c12d541 (TI ROM 3606, PROM0 sha256 75ce5375), harvard.sh 4bee001 · demos/ti/run.sh dsp-onoff, lines selected by tools/excerpts.sh · 2026-12-11
+</p>
+<ul>
+<li>The DSP pauses at frame 6500, PC a6a0, in IDLE, and resumes at the same frame and PC</li>
+<li>The sound, second by second: the voice, then silence while the DSP is off, then the voice again</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Dans les logs : pause à la trame 6500. Reprise à la trame 6500. Même adresse : A6A0.</p>
+<p>Pendant la pause, le son vaut zéro. Parce que QEMU attend le DSP : quand l’ouvrier s’arrête, toute l’usine s’arrête.</p>
+</div>
+<aside class="notes">
+<p>Dans les logs : pause à la trame 6500. Reprise à la trame 6500. Même adresse : A6A0.</p>
+<p>Pendant la pause, le son vaut zéro. Parce que QEMU attend le DSP : quand l’ouvrier s’arrête, toute l’usine s’arrête.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="chapter-4-ti-mode-who-does-the-work" class="title-slide slide level1 section-slide center" data-background-color="#75b44b" data-num="04">
+<h1>Chapter 4: TI mode, who does the work</h1>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Ça marche. Mais qui travaille ? La ROM, ou mon PC qui triche encore ?</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Ça marche. Mais qui travaille ? La ROM, ou mon PC qui triche encore ?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="original-firmware" class="slide level2">
+<h2>Original firmware</h2>
+<div style="display:flex;gap:80px;align-items:flex-start;width:1380px">
+  <div style="flex:1">
+    <ul>
+      <li>Runs: rssi, trx, layer1 (OsmocomBB)</li>
+      <li>SMS and calls</li>
+    </ul>
+    <p style="font-size:28px;color:#ffbc40;margin-top:40px">OsmocomBB's RSSI firmware on the emulated Calypso: BSIC 0/7, −63 dBm, MCC 1, MNC 01, LAC 0001, cell id 1771. The C123 is the window's skin.</p>
+  </div>
+  <div style="flex:none;width:300px"><div class="hl-img" data-boxes="15,23.2,70,5" data-what="the line BSIC0/7 -63 on the phone screen"><img src="demos/screens/rssi.png" alt="OsmocomBB RSSI firmware on the emulated Calypso" style="height:660px;width:auto;margin:0"></div>
+  <p class="src">demos/screens/rssi.png · OsmocomBB rssi, bbaranoff/firmware f65f58a, TI ROM 3606 on c54x-exe c12d541 · qosmocon -m romload -i 100 rssi.highram.bin, key OK; osmo-gtk c123 (demos/screens/c123.sh rssi) · 2026-12-11</p></div>
+</div>
+<div class="texte" lang="fr">
+<p>D’abord, le firmware. C’est celui d’OsmocomBB, non modifié. Ici, celui qui mesure le signal : il voit la cellule, BSIC 0/7, moins 63 dBm.</p>
+<p>SMS et appels fonctionnent. Le Motorola que vous voyez, c’est juste l’habillage de la fenêtre.</p>
+</div>
+<aside class="notes">
+<p>D’abord, le firmware. C’est celui d’OsmocomBB, non modifié. Ici, celui qui mesure le signal : il voit la cellule, BSIC 0/7, moins 63 dBm.</p>
+<p>SMS et appels fonctionnent. Le Motorola que vous voyez, c’est juste l’habillage de la fenêtre.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="tis-own-firmware" class="slide level2">
+<h2>TI’s own firmware</h2>
+<div style="display:flex;gap:60px;align-items:flex-start;width:1680px">
+  <div style="flex:1">
+    <ul>
+      <li>FreeCalypso Magnetite: TI's TCS211 stack and user interface, built for the Motorola C139</li>
+      <li>It boots from its flash image, reads its SIM, finds the cell and registers: location update accepted</li>
+      <li>One more phone on the bench, beside the OsmocomBB one. Its DSP: the same TI ROM</li>
+    </ul>
+    <p style="font-size:28px;color:#ffbc40;margin-top:40px">The C139's idle screen once registered: PLMN 001 01 and the signal bars. IMSI 001010001000002, a TMSI from the MSC. The network answers its first RACH 12 s after the start.</p>
+  </div>
+  <div style="flex:none;width:800px"><video src="demos/magnetite/videos/magnetite.mp4" data-autoplay="" controls="" preload="auto" playsinline="" style="width:800px;height:450px;margin:0;background:#0d1117"></video>
+  <p class="src">demos/magnetite/videos/magnetite.mp4 · FreeCalypso Magnetite c139 (hybrid-ui-vo), bbaranoff/firmware f65f58a, TI ROM 3606 on c54x-exe bc332c0, qosmo fe5c9100 · osmo-all pbx magnetite, filmed by magnetite-film -b -a (osmo-ppa fdf7dfe): the phone, osmo-msc's log over QEMU's; the first 11 s cut, the wait for QEMU played 8 times faster · 2026-12-14</p></div>
+</div>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Vidéo magnetite.mp4, 1 min 26 : elle part toute seule. Parler dessus.]</span></p>
+<p>Et celui-ci n’est pas OsmocomBB. C’est le firmware de TI lui-même, avec ses menus, pour un autre Motorola, le C139. C’est FreeCalypso qui le maintient, sous le nom de Magnetite.</p>
+<p>Il démarre, il lit sa carte SIM, il trouve la cellule, il s’enregistre. Le réseau répond à sa première demande 12 secondes après le démarrage.</p>
+<p>Puis il appelle le 600, il raccroche, et il ouvre un SMS. C’était le 14 décembre, et certains appels plantaient encore le DSP. Corrigé le 20.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Vidéo magnetite.mp4, 1 min 26 : elle part toute seule. Parler dessus.]</span></p>
+<p>Et celui-ci n’est pas OsmocomBB. C’est le firmware de TI lui-même, avec ses menus, pour un autre Motorola, le C139. C’est FreeCalypso qui le maintient, sous le nom de Magnetite.</p>
+<p>Il démarre, il lit sa carte SIM, il trouve la cellule, il s’enregistre. Le réseau répond à sa première demande 12 secondes après le démarrage.</p>
+<p>Puis il appelle le 600, il raccroche, et il ouvre un SMS. C’était le 14 décembre, et certains appels plantaient encore le DSP. Corrigé le 20.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="demo-the-dsp-dumps-its-own-rom" class="slide level2 demo">
+<h2>Demo: the DSP dumps its own ROM</h2>
+<video class="demo-video" src="demos/dsp-dump/videos/dsp-dump.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/dsp-dump/videos/dsp-dump.mp4 · OsmocomBB compal_dsp_dump.highram.bin (github.com/bbaranoff/firmware f65f58a) on qosmocon + dspcon (c54x_exe 0fb5ea3, TI ROM 3606); reference: dsp-rom-3606-dump.txt, Pirelli DP-L10, FreeCalypso · SANS_RESEAU=1 demos/ti/run.sh dsp-dump · 2026-12-11</p>
+<div class="texte" lang="fr">
+<p>Voilà le test que je préfère. OsmocomBB a un outil qui demande au DSP de lire sa propre mémoire, mot par mot. Je le lance, sans le modifier, sur le téléphone émulé.</p>
+<p>Et je compare le résultat avec ce qu’a donné un vrai téléphone.</p>
+<p><span class="consigne">[Vidéo dsp-dump.mp4, 13 secondes. Elle part 1,5 seconde après le titre : tout dire AVANT, sur la slide précédente.]</span></p>
+</div>
+<aside class="notes">
+<p>Voilà le test que je préfère. OsmocomBB a un outil qui demande au DSP de lire sa propre mémoire, mot par mot. Je le lance, sans le modifier, sur le téléphone émulé.</p>
+<p>Et je compare le résultat avec ce qu’a donné un vrai téléphone.</p>
+<p><span class="consigne">[Vidéo dsp-dump.mp4, 13 secondes. Elle part 1,5 seconde après le titre : tout dire AVANT, sur la slide précédente.]</span></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-dump-diffed" class="slide level2 dense">
+<h2>The dump, diffed</h2>
+<div class="hl" data-mark="13cc|11cc|differing: 1|differing: 0">
+<pre class="log"><code>$ diff emulated.txt reel.txt          # c54x_exe 4bee001, before the fix
+5628c5628
+&lt; 2cf70 : 7650 0000 f847 cf9c f84d cf9c 6fda 0c5f f46f ec0f 1e82 8087 4487 13cc 0984 f300
+---
+&gt; 2cf70 : 7650 0000 f847 cf9c f84d cf9c 6fda 0c5f f46f ec0f 1e82 8087 4487 11cc 0984 f300
+lines: 6917, differing: 1
+$ diff emulated.txt reel.txt          # c54x_exe 0fb5ea3, after the fix (the video)
+lines: 6917, differing: 0</code></pre>
+</div>
+<p class="src">
+demos/dsp-dump/logs/qosmocon.log (compal_dsp_dump) against dsp-rom-3606-dump.txt (Pirelli DP-L10, FreeCalypso), PDROM to PROM3; c54x_exe 4bee001 then 0fb5ea3 “montant: B_SYNC_TCH_DL only on a traffic channel” · SANS_RESEAU=1 demos/ti/run.sh dsp-dump · 2026-12-11
+</p>
+<ul>
+<li>The ROM files the emulator loads come from this very dump. What the diff proves: the emulated DSP, running the dump code, hands back exactly its ROM, by the same path as on a real phone</li>
+<li>The first run: one word off, 11cc read as 13cc. Not the ROM, not the C54x core: a host shim of c54x_exe set bit 9 of <code>d_ctrl_tch</code> in the shared RAM for TI’s layer 1, and the dump passed through that word. Fixed: the shim acts on a traffic channel only. Now 6,917 of 6,917 <span class="tag">PROVEN</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Première fois : un mot de différence. Un seul. 13CC au lieu de 11CC.</p>
+<p>Ce n’était pas la ROM. C’était moi : un bout de code côté PC, qui mettait un bit là où il ne fallait pas.</p>
+<p>Corrigé. 6 917 lignes sur 6 917.</p>
+<p>Bien sûr, la ROM que je charge vient de ce même dump. Ce que ça prouve : le DSP émulé la rend intacte, par le même chemin que sur un vrai téléphone.</p>
+<p>C’est à ça que sert un dump : il attrape ce que vous avez ajouté.</p>
+</div>
+<aside class="notes">
+<p>Première fois : un mot de différence. Un seul. 13CC au lieu de 11CC.</p>
+<p>Ce n’était pas la ROM. C’était moi : un bout de code côté PC, qui mettait un bit là où il ne fallait pas.</p>
+<p>Corrigé. 6 917 lignes sur 6 917.</p>
+<p>Bien sûr, la ROM que je charge vient de ce même dump. Ce que ça prouve : le DSP émulé la rend intacte, par le même chemin que sur un vrai téléphone.</p>
+<p>C’est à ça que sert un dump : il attrape ce que vous avez ajouté.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-verdict" class="slide level2">
+<h2>The verdict</h2>
+<div class="hl" data-lines="5" data-mark="VERDICT: OK">
+<pre class="log"><code>[run dsp] 1. c54x_exe --arm  pid 370  (120000 insn/frame, iq=none, /dev/shm/calypso_api_ram, /tmp/calypso_dsp.sock)
+[verif] LU ACCEPT (already obtained)
+[verif] call 1: OK  | established yes | DL voice yes (max RMS 4684) | UL voice (1 kHz echo) yes (1 kHz share 1.00)
+[verif] call 2: OK  | established yes | DL voice yes (max RMS 4699) | UL voice (1 kHz echo) yes (1 kHz share 1.00)
+[verif] VERDICT: OK - attach, calls, downlink and uplink voice</code></pre>
+</div>
+<p class="src">
+demos/dsp/casts/dsp.cast · osmo-minioperator 6e1c646, c54x_exe eae52746 · INSNS=120000 ./run-dsp.sh &amp;&amp; ./verif.sh (demos/dsp/run.sh) · 2026-11-08
+</p>
+<ul>
+<li>One command, <code>verif.sh</code>: location update, two calls, voice down out of the ROM’s vocoder, a 1 kHz tone up and back through the echo <span class="tag">VERIFIED</span></li>
+<li>Run of 8 Nov 2026, built from a blank Ubuntu 24.04. Today the same bench installs from the PPA</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Regardez la dernière ligne. Un script, sur un Ubuntu vierge. Verdict : OK. Le téléphone est accepté, deux appels sont établis, la voix descend, la voix remonte.</p>
+<p>Ça dit que la chaîne marche. Ça ne dit pas encore qui fait le travail.</p>
+</div>
+<aside class="notes">
+<p>Regardez la dernière ligne. Un script, sur un Ubuntu vierge. Verdict : OK. Le téléphone est accepté, deux appels sont établis, la voix descend, la voix remonte.</p>
+<p>Ça dit que la chaîne marche. Ça ne dit pas encore qui fait le travail.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-the-rom-hands-back" class="slide level2 dense">
+<h2>What the ROM hands back</h2>
+<div class="hl" data-mark="BSIC=7|ok=186 ko=14|ok=22 ko=0|seen=3800 ko=0 bfi=144|peak UL 8000|e980:7%|insn=250787">
+<pre class="log"><code>[jalon] fn=22005 SB PLAUSIBLE page=1 BSIC=7 a_sch=8000 1170 081c 010d  hacks=RHEA_DMA
+[a_cd] fn=18972 p51=0 p102=0 state=8000 ok L2=11 00 03 03 | ok=186 ko=14
+[a_fd] fn=21810 fn%13=9 state=8080 BLUD=1 FIRE=0 d_tch_mode=0a00 L2=01 73 01 2b | ok=22 ko=0
+[a_dd] fn=21736 state=c214 FIRE=0 BFI=1 err=0 (gap 4 frames) | seen=3800 ko=0 bfi=144
+[vsp] fn=20999 over 1000 frames: rint=36923 (armed 36923, disarmed 0) UL underrun=0 | peak UL 8000 DL 8096 |…</code></pre>
+<pre class="log"><code>pont : DSP booted (first IDLE) fn=0 insn=250787
+PC profile (150888 slices, high-water 0xefce): e980:7% a680:5% a6c0:5% de80:5% c140:5% c180:5% 8240:5% 9a80:4%…
+fn=6941    page=1 insn=23372   IDLE   d_fb_det=0     a_sch=0100 0000 0000 0000 sync=0000 1591 ffff  | frames=6944…</code></pre>
+</div>
+<p class="src">
+logs/verdict-dsp.log · osmo-minioperator 6e1c646, c54x_exe eae52746 · demos/dsp/run.sh, lines selected by tools/excerpts.sh · 2026-11-08
+</p>
+<ul>
+<li>The results, read where the ROM writes them: sync burst BSIC 7; 186 control blocks good, 14 failed CRC; FACCH 22 of 22; 3,800 speech blocks; the voice port at 8000, the 1 kHz tone</li>
+<li>Where the processor is: every hot address inside TI’s ROM. Boot: 250,787 instructions to the first IDLE, then about 23,400 per frame</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Alors on lit ce que la ROM écrit elle-même sur le tableau blanc.</p>
+<p>Les blocs de contrôle : 186 bons, 14 ratés. La signalisation pendant l’appel : 22 sur 22. Et 3 800 blocs de parole, dont 144 que la ROM marque elle-même comme mauvais.</p>
+<p>Et quand on regarde où est le processeur à ces moments-là : il est dans la ROM de TI.</p>
+</div>
+<aside class="notes">
+<p>Alors on lit ce que la ROM écrit elle-même sur le tableau blanc.</p>
+<p>Les blocs de contrôle : 186 bons, 14 ratés. La signalisation pendant l’appel : 22 sur 22. Et 3 800 blocs de parole, dont 144 que la ROM marque elle-même comme mauvais.</p>
+<p>Et quand on regarde où est le processeur à ces moments-là : il est dans la ROM de TI.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="rom-or-host-step-by-step" class="slide level2 dense tall-log">
+<h2>ROM or host, step by step</h2>
+<div class="hl" data-mark="14 ROM, 0 hote">
+<pre class="log"><code>  TRAITEMENT                                   CHEMIN        rom  hote
+  FB : detection                               ROM            62     0
+  SB/SCH : decodage, BSIC                      ROM            26     0
+  descendant : BCCH/CCCH/SDCCH/SACCH           ROM            62     0
+  descendant : IMMEDIATE ASSIGNMENT            ROM             7     0
+  descendant : FACCH/F                         ROM            22     0
+  descendant : TCH/F parole                    ROM            46     0
+  descendant : A5                              ROM            80     0
+  montant : RACH                               ROM             7     0
+  montant : SDCCH/SACCH codage canal           ROM           587     0
+  montant : A5                                 ROM         11563     0
+  montant : FACCH/F                            ROM           152     0
+  montant : SACCH en TCH                       ROM           442     0
+  montant : TCH/F parole                       ROM         10564     0
+  vocodage : port voix ROM (VSP)               ROM            41     0
+  vocodage                                     NON OBSERVE     0     0
+  GPRS descendant : PDTCH CS-1                 NON OBSERVE     0     0
+  GPRS montant : PDTCH CS-1                    NON OBSERVE     0     0
+chemin : 14 ROM, 0 hote, 0 mixte, 3 non observe</code></pre>
+</div>
+<p class="src">
+logs/couverture-20261016.txt · bench /opt/GSM/tests · 99-couverture.sh · 2026-10-16
+</p>
+<ul>
+<li>The bench’s coverage step reads the run’s journals and says who did each step: <code>ROM</code> or <code>hote</code> (host). Campaign of 16 Oct 2026: 14 ROM, 0 host, 3 not observed <span class="tag">VERIFIED</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Le banc note, pour chaque étape, qui l’a faite. Regardez la dernière ligne.</p>
+<p>Quatorze étapes par la ROM. Zéro par le PC. Et trois que je n’ai pas observées : elles sont à l’écran aussi. Deux, c’est le GPRS.</p>
+</div>
+<aside class="notes">
+<p>Le banc note, pour chaque étape, qui l’a faite. Regardez la dernière ligne.</p>
+<p>Quatorze étapes par la ROM. Zéro par le PC. Et trois que je n’ai pas observées : elles sont à l’écran aussi. Deux, c’est le GPRS.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a51-what-the-rom-does" class="slide level2">
+<h2>A5/1: what the ROM does</h2>
+<ul>
+<li>The ROM does not compute A5/1</li>
+<li>It writes the key and the frame number to I/O ports, and reads 16 words of key stream back <span class="tag">PROVEN</span></li>
+<li>Downlink: it flips the sign of the received bits where the key stream says so. Uplink: it XORs the burst <span class="tag">PROVEN</span></li>
+<li>On silicon the cipher runs in a hardware block <span class="tag">VERY LIKELY</span>. Here the emulator models it</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Une surprise. Je cherchais le chiffrement A5/1 dans la ROM. Il n’y est pas.</p>
+<p>La ROM donne la clé et le numéro de trame à une porte. Et par cette porte, elle reçoit le flux de chiffrement tout fait.</p>
+<p>Le chiffrement est très probablement un bloc matériel, dans le silicium. La ROM ne le calcule pas : elle sous-traite. Ici, ce bloc, c’est l’émulateur qui le remplace.</p>
+</div>
+<aside class="notes">
+<p>Une surprise. Je cherchais le chiffrement A5/1 dans la ROM. Il n’y est pas.</p>
+<p>La ROM donne la clé et le numéro de trame à une porte. Et par cette porte, elle reçoit le flux de chiffrement tout fait.</p>
+<p>Le chiffrement est très probablement un bloc matériel, dans le silicium. La ROM ne le calcule pas : elle sous-traite. Ici, ce bloc, c’est l’émulateur qui le remplace.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a51-the-key-in" class="slide level2">
+<h2>A5/1: the key in</h2>
+<p>The firmware’s key and the frame number go out to the DSP’s I/O ports; sixteen words of key stream come back into 0x3f93.</p>
+<div class="hl" data-mark="portw">
+<pre class="log"><code>a_kc: ARM 0xffd00476 = DSP data 0xa3b..0xa3e
+b145:  portw  *(0xa3b),pa10243   ; 0x2803
+b14e:  portw  *(0xa3e),pa10246   ; 0x2806
+b151:  portw  *(0x3fc6),pa10247   ; 0x2807
+b154:  portw  *(0x3fc7),pa10248   ; 0x2808
+b167:  portw  *(0x4356),pa10240   ; 0x2800
+b16c:  portr  pa10242,*(0x4356)   ; 0x2802
+b1a7:  stm    #16275,ar1   ; 0x3f93
+b1ab:  portr  pa10249,*ar1+   ; 0x2809
+b1c9:  portr  pa10264,*ar1+   ; 0x2818
+PROM0: 29 accesses to these ports, all in b142..b1d1</code></pre>
+</div>
+<p class="src">
+logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375; gdb on firmware cb97f3f · tools/rom-a5.sh (objdump tic54x 2.42 of PROM0) · 2026-12-11
+</p>
+<ul>
+<li><code>objdump</code> tic54x on PROM0 of the public dump (<code>tools/rom-a5.sh</code>): the key goes out to the ports <span class="tag">PROVEN</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Slide de détail : passer vite, ou la garder pour les questions.]</span></p>
+<p>Le désassemblage. « portw » : la clé sort du DSP, vers les portes. Et seize mots reviennent.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Slide de détail : passer vite, ou la garder pour les questions.]</span></p>
+<p>Le désassemblage. « portw » : la clé sort du DSP, vers les portes. Et seize mots reviennent.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a51-the-key-stream-applied" class="slide level2">
+<h2>A5/1: the key stream, applied</h2>
+<p>The sixteen words at 0x3f93 are the key stream: downlink flips the sign of the soft bits (<code>neg</code>/<code>saccd</code>), uplink XORs them onto the burst.</p>
+<div class="hl" data-mark="saccd|xor">
+<pre class="log"><code>8183:  stm    #16275,ar2   ; 0x3f93
+8185:  calld  0x856b
+8187:  stm    #10752,ar3   ; 0x2a00
+856c:  stm    #24,t
+8575:  ld     *ar2+,ts,b
+8577:  neg    a
+8578:  saccd  a,*ar3+,blt
+85cb:  stm    #16266,ar3   ; 0x3f8a
+85cd:  stm    #7,brc
+85d1:  stm    #16283,ar4   ; 0x3f9b
+85d3:  ld     *ar3,a
+85d4:  xor    *ar4+,a
+85d5:  stl    a,*ar3+</code></pre>
+</div>
+<p class="src">
+logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375 · tools/rom-a5.sh (objdump tic54x 2.42 of PROM0) · 2026-12-11
+</p>
+<ul>
+<li><code>objdump</code> tic54x on PROM0 of the public dump (<code>tools/rom-a5.sh</code>): the key stream, applied to the burst <span class="tag">PROVEN</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Slide de détail : passer vite, ou la garder pour les questions.]</span></p>
+<p>Et voilà où ils servent. En réception, ils changent le signe des bits reçus. En émission, un XOR sur le burst.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Slide de détail : passer vite, ou la garder pour les questions.]</span></p>
+<p>Et voilà où ils servent. En réception, ils changent le signe des bits reçus. En émission, un XOR sur le burst.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="chapter-5-the-magic-23" class="title-slide slide level1 section-slide center" data-background-color="#75b44b" data-num="05">
+<h1>Chapter 5: the magic 23</h1>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre cinq. Encore une preuve tirée de la ROM. Et un FIXME qui a seize ans.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre cinq. Encore une preuve tirée de la ROM. Et un FIXME qui a seize ans.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="section-5" class="slide level2 statement magic">
+<h2></h2>
+<p><span class="giant">23</span></p>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Slide « 23 ». Silence, deux secondes.]</span></p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Slide « 23 ». Silence, deux secondes.]</span></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-fixme" class="slide level2">
+<h2>The FIXME</h2>
+<div class="stamp">
+<p>2010-05-19 · 8978ec57 · 2010-05-20 · cb71b972 · prim_fbsb.c</p>
+</div>
+<div class="hl" data-lines="2-5" data-mark="where did this magic 23 come from?|2010">
+<pre class="log"><code>$ git blame -L333,334 -L469,470 168b8c5f -- layer1/prim_fbsb.c
+cb71b972b (Harald Welte 2010-05-20 333)  /* FIXME: where did this magic 23 come from? */
+cb71b972b (Harald Welte 2010-05-20 334)  last_fb-&gt;toa -= 23;
+8978ec571 (Harald Welte 2010-05-19 469)  /* FIXME: where did this magic 23 come from? */
+8978ec571 (Harald Welte 2010-05-19 470)  last_fb-&gt;toa -= 23;</code></pre>
+</div>
+<p class="src">
+logs/toa23-toa.log, git blame of layer1/prim_fbsb.c:333-334, 469-470 · osmocom-bb 168b8c5f, blame cb71b972, 8978ec57 · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · blame 2010-05-19, 2010-05-20
+</p>
+<ul>
+<li>OsmocomBB’s layer 1 subtracts 23 from a number the DSP returns. Since 2010, no line of the code says why</li>
+<li>On a real phone the DSP is a black box. In the emulator, the box is open</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Dans le firmware OsmocomBB, le DSP donne l’instant d’arrivée d’un burst, et le firmware lui enlève 23. Avec un commentaire de Harald Welte, mai 2010. En gros : d’où sort ce 23 magique ?</p>
+</div>
+<aside class="notes">
+<p>Dans le firmware OsmocomBB, le DSP donne l’instant d’arrivée d’un burst, et le firmware lui enlève 23. Avec un commentaire de Harald Welte, mai 2010. En gros : d’où sort ce 23 magique ?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-window" class="slide level2">
+<h2>The window</h2>
+<pre class="window-diagram">  the phone opens its receiver a little early and closes it a little late:
+
+  |&lt;-- margin --&gt;|&lt;------------ the burst ------------&gt;|&lt;-- margin --&gt;|
+       23 bits                  145 bits                     23 bits
+
+  the DSP answers: "I found the burst N bits after the window opened"   = the TOA
+  a burst exactly on time  -&gt;  N = 23     so   TOA - 23 = 0  means "on time"
+</pre>
+<ul>
+<li>TOA, time of arrival: where the burst sits in the listening window. The firmware wants “early or late”, so it removes the margin: <code>toa - 23</code> <span class="tag">PROVEN</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Le téléphone ne sait pas exactement quand le burst va arriver. Alors il ouvre sa fenêtre d’écoute en avance. Pour le burst de synchro, celui qu’il cherche quand il ne connaît pas encore le réseau, il prend large : 23 bits avant, 23 bits après.</p>
+<p>Le DSP cherche le burst dans cette fenêtre, et il répond : « je l’ai trouvé à telle position ».</p>
+<p>Si le burst est parfaitement à l’heure, il n’est pas à la position zéro. Il est à la position 23. Parce que la fenêtre a commencé 23 bits trop tôt. Exprès.</p>
+<p>C’est comme attendre quelqu’un à midi en se postant à la porte à 11 h 37. S’il est pile à l’heure, vous le voyez arriver au bout de 23 minutes.</p>
+<p>Donc le firmware enlève 23 pour retrouver le vrai retard. Le nombre magique, c’est la marge.</p>
+</div>
+<aside class="notes">
+<p>Le téléphone ne sait pas exactement quand le burst va arriver. Alors il ouvre sa fenêtre d’écoute en avance. Pour le burst de synchro, celui qu’il cherche quand il ne connaît pas encore le réseau, il prend large : 23 bits avant, 23 bits après.</p>
+<p>Le DSP cherche le burst dans cette fenêtre, et il répond : « je l’ai trouvé à telle position ».</p>
+<p>Si le burst est parfaitement à l’heure, il n’est pas à la position zéro. Il est à la position 23. Parce que la fenêtre a commencé 23 bits trop tôt. Exprès.</p>
+<p>C’est comme attendre quelqu’un à midi en se postant à la porte à 11 h 37. S’il est pile à l’heure, vous le voyez arriver au bout de 23 minutes.</p>
+<p>Donc le firmware enlève 23 pour retrouver le vrai retard. Le nombre magique, c’est la marge.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="one-command-cold" class="slide level2 dense">
+<h2>One command, cold</h2>
+<div class="stamp">
+<p>reproduce.sh · step 1 of 4 · the ROM dump</p>
+</div>
+<div class="hl" data-lines="1,3-4,9-11" data-mark="preuves/tools/toa23/reproduce.sh|64/64 bits match">
+<pre class="log"><code>$ preuves/tools/toa23/reproduce.sh
+# magic 23 reproduction — 2026-12-11T08:46Z — Linux 7.0.0-44-generic x86_64
+## 1. ROM dump -&gt; PROM0.bin
+$ sha256sum dsp-rom-3606-dump.txt
+e35798f50fd0a29aa61cd53e417c010d7f172582c7bc055211daab8af1e05470  dsp-rom-3606-dump.txt
+PROM0.bin: 28672 words (0x7000-0xdfff)
+  b21d: 7713 00bf
+  b2b1: 7713 0097
+  ETS 05.02      1011100101100010000001000000111100101101010001010111011000011011
+  coeff &lt; 0      1011100101100010000001000000111100101101010001010111011000011011
+  64/64 bits match</code></pre>
+</div>
+<p class="src">
+logs/toa23-toa.log (= demos/toa23/logs/toa.log), lines of step 1 · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh on a blank ubuntu:24.04 · demos/toa23/run.sh, tools/excerpts.sh · 2026-12-11
+</p>
+<ul>
+<li>One script, on a blank Ubuntu 24.04. Four steps. It fetches everything itself; nothing of mine is trusted</li>
+<li>Step 1: the dump of TI’s ROM, with its checksum. And a check that we read it right: its 64 correlator coefficients are the sync burst’s training sequence of GSM 05.02, 64 bits of 64 <span class="tag">PROVEN</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Ça, c’est une belle histoire. Maintenant, la preuve.</p>
+<p>Une commande, dans un Ubuntu vierge, en quatre étapes. Elle va chercher la ROM, elle la désassemble, elle lit le code d’OsmocomBB et les logs de vrais téléphones. Et elle vérifie tout.</p>
+<p>Étape un, à l’écran : la ROM, et un contrôle. Elle contient la séquence de synchro de la norme GSM : 64 bits sur 64. On lit la bonne ROM, dans le bon sens.</p>
+</div>
+<aside class="notes">
+<p>Ça, c’est une belle histoire. Maintenant, la preuve.</p>
+<p>Une commande, dans un Ubuntu vierge, en quatre étapes. Elle va chercher la ROM, elle la désassemble, elle lit le code d’OsmocomBB et les logs de vrais téléphones. Et elle vérifie tout.</p>
+<p>Étape un, à l’écran : la ROM, et un contrôle. Elle contient la séquence de synchro de la norme GSM : 64 bits sur 64. On lit la bonne ROM, dans le bon sens.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-rom-disassembled" class="slide level2 dense">
+<h2>The ROM, disassembled</h2>
+<div class="stamp">
+<p>reproduce.sh · step 2 of 4 · objdump tic54x, binutils 2.21.1 (2011)</p>
+</div>
+<div class="hl" data-lines="5,8-9" data-mark="#191|#151">
+<pre class="log"><code>## 2. objdump tic54x (binutils 2.21.1)
+building objdump for tic54x-coff (a few minutes)
+built build-tic54x/binutils/objdump
+$ build-tic54x/binutils/objdump --version
+GNU objdump (GNU Binutils) 2.21.1
+Copyright 2011 Free Software Foundation, Inc.
+full disassembly: PROM0.dis (28665 lines)
+    b21d:  7713   stm    #191,ar3
+    b2b1:  7713   stm    #151,ar3</code></pre>
+</div>
+<p class="src">
+logs/toa23-toa.log, lines of step 2 · ROM 3606, PROM0 0xb21d and 0xb2b1 · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh, ubuntu:24.04 (cold) · 2026-12-11
+</p>
+<ul>
+<li>Step 2: it builds a disassembler from 2011, GNU objdump for the C54x, and reads the whole ROM: 28,665 lines</li>
+<li>Two of them load a window size: 191 samples at 0xb21d, 151 at 0xb2b1 <span class="tag">PROVEN</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Étape deux. On ouvre la ROM, à deux adresses : B21D et B2B1.</p>
+<p>Aux deux endroits, la même instruction : STM. En clair : « range ce nombre dans ce tiroir ». Le tiroir, c’est AR3, un registre du processeur.</p>
+<p>L’instruction est la même. Le nombre, lui, change. À B21D : 191. À B2B1 : 151.</p>
+<p><span class="consigne">[En réserve pour les questions : 7713 est l’opcode, 77 pour STM, 13 pour AR3. Le mot suivant est le nombre.]</span></p>
+</div>
+<aside class="notes">
+<p>Étape deux. On ouvre la ROM, à deux adresses : B21D et B2B1.</p>
+<p>Aux deux endroits, la même instruction : STM. En clair : « range ce nombre dans ce tiroir ». Le tiroir, c’est AR3, un registre du processeur.</p>
+<p>L’instruction est la même. Le nombre, lui, change. À B21D : 191. À B2B1 : 151.</p>
+<p><span class="consigne">[En réserve pour les questions : 7713 est l’opcode, 77 pour STM, 13 pour AR3. Le mot suivant est le nombre.]</span></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-proof-in-the-rom" class="slide level2 dense">
+<h2>The proof in the ROM</h2>
+<div class="stamp">
+<p>ROM 3606 · 0xb21d, 0xb2b1 · tpu_window.c · 2010-02-18 · fbe7b94c</p>
+</div>
+<div class="hl" data-mark="= 191|= 151|23 * 4|3 * 4">
+<pre class="log eq"><code>sync burst:    23 + 145 + 23 = 191    window size, hard-wired in TI's ROM at 0xb21d
+normal burst:   3 + 145 +  3 = 151    window size, hard-wired in TI's ROM at 0xb2b1</code></pre>
+<pre class="log"><code>tpu_window.c:38:#define L1_NB_MARGIN_Q (3 * 4)
+tpu_window.c:39:#define L1_SB_MARGIN_Q (23 * 4)
+tpu_window.c:40:#define L1_TAIL_DURATION_Q (3 * 4)
+tpu_window.c:43:#define L1_NB_DURATION_Q (L1_BURST_LENGTH_Q + 2 * L1_NB_MARGIN_Q - L1_TAIL_DURATION_Q)
+tpu_window.c:44:#define L1_SB_DURATION_Q (L1_BURST_LENGTH_Q + 2 * L1_SB_MARGIN_Q - L1_TAIL_DURATION_Q)</code></pre>
+</div>
+<p class="src">
+layer1/tpu_window.c:38-44 · osmocom-bb 168b8c5f, blame fbe7b94c · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · blame 2010-02-18
+</p>
+<ul>
+<li>TI’s ROM listens to a sync burst for 191 samples: 23, the burst, 23. To a normal burst for 151: 3, the burst, 3</li>
+<li>OsmocomBB’s own timer code uses the same margins: 23 and 3 <span class="tag">VERY LIKELY</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Deux tailles de fenêtre. 151, c’est 3 + 145 + 3 : le burst normal. Et 191, c’est 23 + 145 + 23 : le burst de synchro.</p>
+<p>Le voilà, le 23. La taille est gravée dans la ROM ; la marge s’en déduit.</p>
+<p>Et le plus drôle : la même marge est dans OsmocomBB. Dans un autre fichier, écrit trois mois avant le FIXME.</p>
+</div>
+<aside class="notes">
+<p>Deux tailles de fenêtre. 151, c’est 3 + 145 + 3 : le burst normal. Et 191, c’est 23 + 145 + 23 : le burst de synchro.</p>
+<p>Le voilà, le 23. La taille est gravée dans la ROM ; la marge s’en déduit.</p>
+<p>Et le plus drôle : la même marge est dans OsmocomBB. Dans un autre fichier, écrit trois mois avant le FIXME.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="ti-wrote-it-down" class="slide level2 dense">
+<h2>TI wrote it down</h2>
+<div class="stamp">
+<p>2003 · TI l1_time.h, l1_cmplx.c · fc-magnetite · hg 8cd8fd15a095</p>
+</div>
+<div class="hl" data-mark="23L * 4L|3L * 4L|151 IQ samples|23 bit guard for next SB receive window|toa - (SB_MARGIN/4)">
+<pre class="log"><code>#define SB_MARGIN ( 23L * 4L ) // = 92
+#define NB_MARGIN ( 3L * 4L ) // = 12
+#define SB_BURST_DURATION ( TAIL_WIDTH + ( 142L * 4L) ) // = 580, required for Demodulation
+#define NB_BURST_DURATION_DL ( TAIL_WIDTH + ( 142L * 4L) ) // = 580, required for Demodulation
+#define SB_ACQUIS_DURATION ( SB_MARGIN + SB_BURST_DURATION + SB_MARGIN + DL_ABB_DELAY + RX_DMA_DELAY ) // = 796 +…
+#define NB_ACQUIS_DURATION ( NB_MARGIN + NB_BURST_DURATION_DL + NB_MARGIN + DL_ABB_DELAY + RX_DMA_DELAY ) // = 636 +…
+PROVISION_TIME + NB_ACQUIS_DURATION, //special case: only 1 RX, 151 IQ samples</code></pre>
+<pre class="log"><code>l1_cmplx.c:11016: // Compute NTDMA &amp; TOA taking into account the 23 bit guard for next SB receive window.
+l1_cmplx.c:11018: modif_toa = toa - (SB_MARGIN/4); // Rem: unit is "BIT".
+l1_cmplx.c:11171: // Compute NTDMA &amp; TOA taking into account the 23 bit guard for next SB receive window.
+l1_cmplx.c:11172: modif_toa = (toa - (SB_MARGIN/4)) * 4; // Rem: unit is "QBIT".
+l1_cmplx.c:11379: // we also need to take into account the 23 bit guard for SB receive window.
+l1_cmplx.c:11381: toa_qbit = (l1a_l1s_com.nsync_fbsb.fb_toa + toa) * 4 + TPU_CLOCK_RANGE - SB_MARGIN;</code></pre>
+</div>
+<p class="src">
+src/cs/layer1/include/l1_time.h, src/cs/layer1/cfile/l1_cmplx.c · fc-magnetite hg 945cf7f506b2 and 8cd8fd15a095, hg.themyscira.org · tools/excerpts.sh · TI sources 2003, read 2026-12-11
+</p>
+<ul>
+<li>TI’s own layer 1, 2003: the margin has a name, <code>SB_MARGIN</code> = 23 bits. And the same subtraction, <code>toa - SB_MARGIN/4</code>, with its comment <span class="tag">VERY LIKELY</span></li>
+<li>OsmocomBB’s <code>toa -= 23</code> is TI’s line. What got lost on the way: the name and the comment</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Et TI l’a écrit noir sur blanc. Sources de 2003 : une marge de 23 bits pour le burst de synchro. Elle a un nom : SB_MARGIN. Et la même soustraction, avec un commentaire qui l’explique.</p>
+</div>
+<aside class="notes">
+<p>Et TI l’a écrit noir sur blanc. Sources de 2003 : une marge de 23 bits pour le burst de synchro. Elle a un nom : SB_MARGIN. Et la même soustraction, avec un commentaire qui l’explique.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-the-firmware-does-with-it" class="slide level2">
+<h2>What the firmware does with it</h2>
+<div class="stamp">
+<p>reproduce.sh · step 3 of 4 · OsmocomBB, git blame · 2010-02-18 · fbe7b94c · 2010-05-20 · cb71b972</p>
+</div>
+<div class="hl" data-mark="add 75|+= 75|toa -= 23">
+<pre class="log"><code>sync.c:119:  * is within 0...8. We have to add 75 to get an SB TOA of 4. */
+sync.c:120: tpu_shift += 75;</code></pre>
+<pre class="log"><code>prim_fbsb.c:334: last_fb-&gt;toa -= 23;
+prim_fbsb.c:470: last_fb-&gt;toa -= 23;</code></pre>
+</div>
+<p class="src">
+layer1/sync.c:119-120 · osmocom-bb 168b8c5f, blame fbe7b94c · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · blame 2010-02-18
+</p>
+<p class="src">
+layer1/prim_fbsb.c:334, 470 · osmocom-bb 168b8c5f, blame cb71b972, 8978ec57 · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · blame 2010-05-20, 2010-05-19
+</p>
+<ul>
+<li><code>+ 75</code>: after the sync burst, the phone listens to normal bursts, whose margin is 3, not 23. It recentres: 75 quarter-bits <span class="tag">PROVEN</span></li>
+<li>On the frequency-burst path, 23 is subtracted twice. Intended or not? A question for its author</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Étape trois : le code d’OsmocomBB. Après la synchro, le firmware n’a plus besoin de prendre large. Il décale son horloge pour se recentrer sur la petite marge, celle de 3. C’est le « + 75 », en quarts de bit.</p>
+<p>Et il y a un chemin dans le code qui enlève 23 deux fois. Voulu, ou pas ? Je pose la question, je n’ai pas la réponse.</p>
+</div>
+<aside class="notes">
+<p>Étape trois : le code d’OsmocomBB. Après la synchro, le firmware n’a plus besoin de prendre large. Il décale son horloge pour se recentrer sur la petite marge, celle de 3. C’est le « + 75 », en quarts de bit.</p>
+<p>Et il y a un chemin dans le code qui enlève 23 deux fois. Voulu, ou pas ? Je pose la question, je n’ai pas la réponse.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="real-phones-2011-and-2024" class="slide level2 dense">
+<h2>Real phones, 2011 and 2024</h2>
+<div class="stamp">
+<p>reproduce.sh · step 4 of 4 · baseband-devel · 2011-09-26 · 2024-10-02</p>
+</div>
+<div class="hl" data-lines="2-3,7-8,12-13" data-mark="TOA=   29|qbits=24|TOA=   24|qbits=4">
+<pre class="log"><code>## 4. hardware logs, parsed from the list archives
+[1] https://lists.osmocom.org/pipermail/baseband-devel/2011-September/002526.html
+[2] https://www.mail-archive.com/baseband-devel@lists.osmocom.org/msg01046.html
+  --- hw1.html
+  FB1 (21:8): TOA= 9651
+  =&gt;FB @ FNR 20 fn_offset=20 qbits=3420
+  SB1 (46:1): TOA=   29
+  =&gt; SB 0x00c12184: BSIC=33 fn=89118(67/16/21) qbits=24
+  --- hw2.html
+  FB1 (192475:9): TOA=10007
+  =&gt;FB @ FNR 192473 fn_offset=192473 qbits=4844
+  SB1 (384952:1): TOA=   24
+  =&gt; SB 0x019c4808: BSIC=2 fn=192485(145/ 7/11) qbits=4</code></pre>
+</div>
+<p class="src">
+logs/toa23-toa.log, lines of step 4 · [1] Aegean Chou, 2011-09-26, DSP API 0x3606; [2] nish079858, 2024-10-02, Motorola C115 · baseband-devel archives, read by c54x_exe preuves/tools/toa23/reproduce.sh · 2026-12-11
+</p>
+<ul>
+<li>Step 4: two posts on the baseband-devel list, thirteen years apart. Real Calypso phones, their own console</li>
+<li>2011: the DSP says TOA 29, the firmware prints 24 quarter-bits. 29 − 23 = 6, times 4. 2024: TOA 24, it prints 4 <span class="tag">OBSERVED</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Étape quatre : de vrais téléphones. Deux personnes ont publié leurs logs sur la liste baseband-devel, en 2011 et en 2024.</p>
+<p>2011 : le DSP dit 29. 29 moins 23, 6. Fois quatre, en quarts de bit : 24. C’est ce que le firmware affiche.</p>
+<p>2024 : le DSP dit 24. Il reste 1, fois quatre : 4.</p>
+<p>Et souvenez-vous du 20 septembre, dans l’émulateur : TOA 24. C’est 23, plus un bit de retard. Comme ce téléphone-là.</p>
+</div>
+<aside class="notes">
+<p>Étape quatre : de vrais téléphones. Deux personnes ont publié leurs logs sur la liste baseband-devel, en 2011 et en 2024.</p>
+<p>2011 : le DSP dit 29. 29 moins 23, 6. Fois quatre, en quarts de bit : 24. C’est ce que le firmware affiche.</p>
+<p>2024 : le DSP dit 24. Il reste 1, fois quatre : 4.</p>
+<p>Et souvenez-vous du 20 septembre, dans l’émulateur : TOA 24. C’est 23, plus un bit de retard. Comme ce téléphone-là.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="real-phones-agree" class="slide level2">
+<h2>Real phones agree</h2>
+<div class="stamp">
+<p>2011-09-26 · 2024-10-02 · baseband-devel, real Calypso phones</p>
+</div>
+<div class="hl" data-lines="3" data-mark="-0.25 bit (n=6)">
+<pre class="log"><code>qbits rule ((TOA-46) mod 1250)*4: 12/12
+FB mode 1 = 3 mod 4: 10/10 ; FB mode 0 multiple of 48: 9/9
+first SB after FB sync: mean delta -0.25 bit (n=6)</code></pre>
+</div>
+<p class="src">
+logs/toa23-summary.txt · baseband-devel posts, osmocom-bb 168b8c5f · c54x_exe tools/toa23/reproduce.sh, run 2026-12-11 · posts 2011-09-26, 2024-10-02
+</p>
+<ul>
+<li>Logs of real Calypso phones, posted to the mailing list in 2011 and 2024: every TOA line fits the margin of 23, 12 of 12 <span class="tag">CONSISTENT</span></li>
+<li>Where the first sync burst lands: predicted 27.25, observed 29, 29, 27, 27, 24, 26 <span class="tag">OBSERVED</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Et pas seulement ces deux lignes. Toutes : 12 sur 12 collent avec une marge de 23.</p>
+<p>Le premier burst de synchro, lui, arrive en moyenne à un quart de bit de la position prévue. Six mesures : c’est une observation, pas une preuve.</p>
+</div>
+<aside class="notes">
+<p>Et pas seulement ces deux lignes. Toutes : 12 sur 12 collent avec une marge de 23.</p>
+<p>Le premier burst de synchro, lui, arrive en moyenne à un quart de bit de la position prévue. Six mesures : c’est une observation, pas une preuve.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-run-in-six-lines" class="slide level2 dense">
+<h2>The run, in six lines</h2>
+<div class="stamp">
+<p>reproduce.sh · its summary · exit status 0</p>
+</div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>The script prints</th>
+<th>What it says</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>191 = 148 + 2*23 - 3   (ROM 0xb21d: stm #191,ar3)</code></td>
+<td>TI’s ROM listens to a sync burst for 191 samples: the burst, and 23 on each side</td>
+<td><span class="tag">PROVEN</span></td>
+</tr>
+<tr class="even">
+<td><code>151 = 148 + 2*3  - 3   (ROM 0xb2b1: stm #151,ar3)</code></td>
+<td>To a normal burst for 151: there the margin is 3</td>
+<td><span class="tag">PROVEN</span></td>
+</tr>
+<tr class="odd">
+<td><code>qbits rule ((TOA-46) mod 1250)*4: 12/12</code></td>
+<td>Real phones, 2011 and 2024: every line fits a margin of 23</td>
+<td><span class="tag">CONSISTENT</span></td>
+</tr>
+<tr class="even">
+<td><code>FB mode 1 = 3 mod 4: 10/10 ; FB mode 0 multiple of 48: 9/9</code></td>
+<td>Two more rules of the frequency burst: no exception</td>
+<td><span class="tag">CONSISTENT</span></td>
+</tr>
+<tr class="odd">
+<td><code>first SB after FB sync: mean delta -0.25 bit (n=6)</code></td>
+<td>The first sync burst lands a quarter of a bit from where the code says</td>
+<td><span class="tag">OBSERVED</span></td>
+</tr>
+<tr class="even">
+<td><code>exit status 0</code></td>
+<td>One command, a blank Ubuntu 24.04, 36 seconds</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p class="src">
+logs/toa23-summary.txt, demos/toa23/casts/toa23.cast (exit status, 35.8 s) · c54x_exe 4bee001 preuves/tools/toa23/reproduce.sh, osmocom-bb 168b8c5f, ubuntu:24.04 (cold) · demos/toa23/run.sh · 2026-12-11
+</p>
+<div class="texte" lang="fr">
+<p>La fin du script, en six lignes. Les deux constantes de la ROM. Les vrais téléphones. Et code de sortie : zéro.</p>
+<p>Une commande, un Ubuntu vierge, 36 secondes.</p>
+</div>
+<aside class="notes">
+<p>La fin du script, en six lignes. Les deux constantes de la ROM. Les vrais téléphones. Et code de sortie : zéro.</p>
+<p>Une commande, un Ubuntu vierge, 36 secondes.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="check-it-yourself" class="slide level2">
+<h2>Check it yourself</h2>
+<blockquote>
+<p><em>The magic 23 is the SB window margin: TI hard-wired a 191-sample window in the DSP ROM, and 191 = 148 + 2·23 − 3.</em></p>
+</blockquote>
+<div class="hl" data-lines="2" data-mark="preuves/tools/toa23/reproduce.sh">
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
+<span id="cb22-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">preuves/tools/toa23/reproduce.sh</span>     <span class="co"># → preuves/tools/toa23/work/toa.log</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<ul>
+<li>The argument, signed: <code>preuves/proof_toa_23.md</code>. References on one page: <code>preuves/tools/toa23/REFERENCES.md</code></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Le script est public. Si j’ai tort, il vous le dira.</p>
+</div>
+<aside class="notes">
+<p>Le script est public. Si j’ai tort, il vous le dira.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="chapter-6-free-mode-a-rom-of-our-own" class="title-slide slide level1 section-slide center" data-background-color="#75b44b" data-num="06">
+<h1>Chapter 6: free mode, a ROM of our own</h1>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre six. On sait ce que fait la ROM de TI. Est-ce qu’on peut écrire la nôtre ?</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Chrono au début : ____ : ____]</span></p>
+<p>Chapitre six. On sait ce que fait la ROM de TI. Est-ce qu’on peut écrire la nôtre ?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="a-free-rom" class="slide level2">
+<h2>A free ROM</h2>
+<ul>
+<li><code>rom-libre/</code>: C54x assembly, written from GSM 05.02, 05.03, 06.10 and libgsm</li>
+<li>What the firmware expects was traced on the TI ROM’s inputs and outputs, not read from its code</li>
+<li>Assembled by GNU binutils (tic54x); the <code>c54x-exe</code> package rebuilds it and compares it with the published SHA-256</li>
+<li>FB, SB, normal bursts, RACH, SDCCH, SACCH, FACCH, TCH/F speech both ways, A5/1 and A5/2, the FR vocoder</li>
+<li>The bench made it possible: with an AI, from nothing to the call in under 48 hours. The TI ROM as the oracle, the bench as the judge</li>
+</ul>
+<div class="texte" lang="fr">
+<p>La ROM de TI marche. Mais elle est propriétaire.</p>
+<p>Alors j’ai fait ce qu’on fait avec un plat dont on n’a pas la recette : on goûte, et on recuisine.</p>
+<p>Pas une ligne copiée de TI. J’ai pris les normes GSM, qui sont publiques, et libgsm. Le résultat : une ROM en assembleur C54x, que vous pouvez lire, et reconstruire chez vous.</p>
+<p>Celle-là, je l’ai faite avec une IA, en moins de 48 heures. La ROM de TI comme correcteur, le banc comme juge. Mais ces 48 heures n’existent que parce qu’il y a eu tous les mois d’avant.</p>
+</div>
+<aside class="notes">
+<p>La ROM de TI marche. Mais elle est propriétaire.</p>
+<p>Alors j’ai fait ce qu’on fait avec un plat dont on n’a pas la recette : on goûte, et on recuisine.</p>
+<p>Pas une ligne copiée de TI. J’ai pris les normes GSM, qui sont publiques, et libgsm. Le résultat : une ROM en assembleur C54x, que vous pouvez lire, et reconstruire chez vous.</p>
+<p>Celle-là, je l’ai faite avec une IA, en moins de 48 heures. La ROM de TI comme correcteur, le banc comme juge. Mais ces 48 heures n’existent que parce qu’il y a eu tous les mois d’avant.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-contract" class="slide level2">
+<h2>The contract</h2>
+<div class="stamp">
+<p>traced on TI ROM 3606 · rom-libre/CONTRAT-RX.md · 9 Dec 2026</p>
+</div>
+<div class="hl" data-mark="02FC|191">
+<pre class="log"><code>port  value                          role
+FC20  7002                           DMA2_RAD: the receive interface (RIF)
+FC24  099C                           DMA2_AAD: the samples land at DSP 0x0CCE
+FC26  FB 00C0   SB 02FC   NB 025C    DMA2_ALGTH, bytes: SB 764 = 191 I/Q samples, NB 604 = 151
+FC28  04AD, then 05BE                DMA2_CTRL: one shot for SB and NB
+end of transfer: INT10n, vector 30, IMR bit 14</code></pre>
+</div>
+<p class="src">
+rom-libre/CONTRAT-RX.md · c54x_exe c36775d (2026-12-10), traced on TI ROM 3606 in the emulator · read from the document · 2026-12-11
+</p>
+<ul>
+<li>The free ROM must program the same DMA as TI’s: the 191-sample window comes back <span class="tag">OBSERVED</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Ce que la ROM libre doit respecter, ce n’est pas le code de TI. C’est le contrat : quelles portes, quelles tailles, quelle interruption à la fin.</p>
+<p>Et regardez la taille pour le burst de synchro : 02FC, 764 octets. Ça fait 191 échantillons. Le même 191.</p>
+</div>
+<aside class="notes">
+<p>Ce que la ROM libre doit respecter, ce n’est pas le code de TI. C’est le contrat : quelles portes, quelles tailles, quelle interruption à la fin.</p>
+<p>Et regardez la taille pour le burst de synchro : 02FC, 764 octets. Ça fait 191 échantillons. Le même 191.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="same-bench-other-rom" class="slide level2">
+<h2>Same bench, other ROM</h2>
+<div class="hl" data-mark="30 PASS, 1 FAIL|20 decodes justes|8/8|tx-tch-efr">
+<pre class="log"><code>[PASS    ] sb         6 SB           20 SCH vises : 20 decodes justes, 0 CRC KO, 0 CRC ok au contenu faux …
+[PASS    ] nb         24 ALLC        BCCH norm. (ALLC, comme osmocom-bb) (tache 24) : 8/8 blocs decodes justes …
+[PASS    ] tx-sdcch-a5 12 DUL + A5    SDCCH/4 n0 montant chiffre A5/1 (DUL) …
+[PASS    ] rx-tch-fr  13+14 TCHT/A   TCH/F parole FR descendante : parole 169/169 trames justes dans a_dd_0 …
+[PASS    ] tx-tch-fr  13+14 TCHT/A   TCH/F parole FR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
+[FAIL    ] tx-tch-efr 13+14 TCHT/A   TCH/F parole EFR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
+bilan : 30 PASS, 1 FAIL, 0 NON-IMPL</code></pre>
+</div>
+<p class="src">
+dsp_tester on the free ROM · c54x_exe 4bee001, the free ROM built from source · dsp_tester · 2026-12-10
+</p>
+<ul>
+<li><code>dsp_tester</code>: the ARM and the BTS simulated, the same inputs as for TI’s ROM. 30 of 31 <span class="tag">VERIFIED</span></li>
+<li>The FR vocoder, 5,000 frames each way, bit for bit equal to libgsm <span class="tag">VERIFIED</span></li>
+<li>Not yet: EFR speech uplink, the one FAIL</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Même banc, autre ROM. 30 tests réussis. 1 échec : un codec de parole, l’EFR, dans le sens montant. Je vous le dis avant que vous le trouviez.</p>
+<p>Le vocodeur rend la même chose que libgsm, bit pour bit, sur 5 000 trames dans chaque sens.</p>
+</div>
+<aside class="notes">
+<p>Même banc, autre ROM. 30 tests réussis. 1 échec : un codec de parole, l’EFR, dans le sens montant. Je vous le dis avant que vous le trouviez.</p>
+<p>Le vocodeur rend la même chose que libgsm, bit pour bit, sur 5 000 trames dans chaque sens.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-price" class="slide level2">
+<h2>The price</h2>
+<ul>
+<li>Sync burst: 116,061 cycles per frame at most, TI’s ROM 27,650. 24 % of the 480,000-cycle frame <span class="tag">OBSERVED</span></li>
+<li>Normal bursts: 156,489 cycles, a third of the frame <span class="tag">OBSERVED</span></li>
+<li>Under noise, hard decisions cost: at 4.9 dB, 88 blocks of 100 against TI’s 98; at 3.0 dB, 21 against 57 <span class="tag">OBSERVED</span></li>
+</ul>
+<div class="texte" lang="fr">
+<p>Le prix. Elle est plus lente : sur le burst de synchro, quatre fois plus de calcul que TI. Ça tient quand même dans un quart de la trame.</p>
+<p>Et elle entend moins bien dans le bruit. À 3 décibels : 21 blocs décodés sur 100. TI en décode 57.</p>
+<p>TI a eu des années et des ingénieurs. La suite, c’est de rattraper ça.</p>
+</div>
+<aside class="notes">
+<p>Le prix. Elle est plus lente : sur le burst de synchro, quatre fois plus de calcul que TI. Ça tient quand même dans un quart de la trame.</p>
+<p>Et elle entend moins bien dans le bruit. À 3 décibels : 21 blocs décodés sur 100. TI en décode 57.</p>
+<p>TI a eu des années et des ingénieurs. La suite, c’est de rattraper ça.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="state-of-the-art-now" class="slide level2">
+<h2>State of the art (now)</h2>
+<ul>
+<li>The phone’s own firmware and TI’s DSP ROM, unmodified, on a PC: LU, SMS, calls with A5/1, voice both ways <span class="tag">VERIFIED</span></li>
+<li>The magic 23: the SB window margin, in the ROM and in TI’s sources <span class="tag">VERY LIKELY</span></li>
+<li>A free DSP ROM: 30 of 31 on the bench <span class="tag">VERIFIED</span>. On the whole phone, LU and call: <span class="tag open">OPEN</span></li>
+<li>Every block through the TI ROM, always, in every run: <span class="tag open">OPEN</span>. GPRS: not there</li>
+<li>The C54x core against TI’s worked examples: 210 of 210 pass, 22 not assembled yet</li>
+<li>Packaged: <code>ppa:pl4ystore/ppa</code>, Ubuntu 24.04, <code>apt install osmo-all</code></li>
+</ul>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Chrono au début de la fin : ____ : ____]</span></p>
+<p>Où on en est. Avec la ROM de TI et le firmware d’OsmocomBB, non modifiés : enregistrement, SMS, appels, chiffrement, voix.</p>
+<p>Avec la ROM libre : 30 tests sur 31. Le téléphone complet, la slide le marque encore ouvert. Depuis le 20 décembre, le firmware de TI tourne dessus : il s’enregistre, et il appelle, avec le chiffrement.</p>
+<p>À ma connaissance, c’est le premier firmware DSP libre pour un baseband GSM, et la première émulation libre d’un tel DSP qui va jusqu’à l’appel.</p>
+<p>Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l’ARM et le DSP sont cohérents entre eux, pas dans l’absolu. La preuve que chaque bloc passe toujours par la ROM. Et le GPRS.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Chrono au début de la fin : ____ : ____]</span></p>
+<p>Où on en est. Avec la ROM de TI et le firmware d’OsmocomBB, non modifiés : enregistrement, SMS, appels, chiffrement, voix.</p>
+<p>Avec la ROM libre : 30 tests sur 31. Le téléphone complet, la slide le marque encore ouvert. Depuis le 20 décembre, le firmware de TI tourne dessus : il s’enregistre, et il appelle, avec le chiffrement.</p>
+<p>À ma connaissance, c’est le premier firmware DSP libre pour un baseband GSM, et la première émulation libre d’un tel DSP qui va jusqu’à l’appel.</p>
+<p>Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l’ARM et le DSP sont cohérents entre eux, pas dans l’absolu. La preuve que chaque bloc passe toujours par la ROM. Et le GPRS.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="next" class="slide level2 dense">
+<h2>Next</h2>
+<ul>
+<li><strong>osmo-gtk</strong>, the bench in a window: the air as an I/Q constellation and an FFT, the network, the mobiles, the frames, the logs; the phone in its skin, keypad and screen (C115, C123, C139, C155, DP-L10, J100, K220); the chips of the phone; remote control and a presentation mode</li>
+<li><strong>GSM over LoRa</strong>: two benches, signalling over IP, the voice over a LoRa link at 868 MHz. Raw GSM speech frames, coded and decoded by the ROM vocoders of the two phones: no IP on the air, no codec in the network</li>
+<li><strong>The SMS text over ISM radio</strong> (433 / 868 / 915 MHz, 2.4 GHz), the rest over IP. Several benches linked over WireGuard: inter-operator calls and SMS</li>
+<li><strong>Magnetite</strong> (FreeCalypso, the TI firmware) on the emulated C139: it registers; the call with its voice is next</li>
+<li><strong>Soft decisions</strong> in the free ROM; GPRS; more phones, more ROMs</li>
+</ul>
+<div class="texte" lang="fr">
+<p>La suite, en trois lignes. Une interface graphique, osmo-gtk, pour voir l’I/Q et les téléphones. Du GSM sur LoRa, entre deux bancs. Et de nouveaux téléphones : il y en a sept à l’écran aujourd’hui, j’en veux d’autres.</p>
+</div>
+<aside class="notes">
+<p>La suite, en trois lignes. Une interface graphique, osmo-gtk, pour voir l’I/Q et les téléphones. Du GSM sur LoRa, entre deux bancs. Et de nouveaux téléphones : il y en a sept à l’écran aujourd’hui, j’en veux d’autres.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="who-is-it-for" class="slide level2 dense">
+<h2>Who is it for</h2>
+<ul>
+<li><strong>Mobile security researchers</strong>: a whole phone, baseband included, on a PC. gdb on the ARM, the DSP paused and read, A5/1 keys in the clear. No radio, no licence, no Faraday cage</li>
+<li><strong>Mobile networks on Osmocom</strong>: Africa Mobile Networks (AMN) runs rural sites on Osmocom; community networks elsewhere. Test phones, firmware and network changes on a laptop before the tower</li>
+<li><strong>Railways</strong>: GSM-R is GSM, and it stays on the tracks until FRMCS replaces it. Old terminals, old basebands, to keep running and to test</li>
+<li><strong>Education</strong>: GSM from the burst to the call, every layer visible, nothing to buy. A class of thirty, thirty phones, one PC each</li>
+<li><strong>Preservation</strong>: the ROMs of old phones are history. Dump them, run them</li>
+</ul>
+<div class="texte" lang="fr">
+<p>Pour qui ? Les chercheurs en sécurité : gdb sur le baseband, sans licence radio. Les opérateurs qui tournent sur Osmocom. Les chemins de fer : le GSM-R, c’est du GSM, et il est encore là pour des années.</p>
+<p>L’enseignement : trente étudiants, trente téléphones, un PC chacun.</p>
+<p>Et la préservation.</p>
+</div>
+<aside class="notes">
+<p>Pour qui ? Les chercheurs en sécurité : gdb sur le baseband, sans licence radio. Les opérateurs qui tournent sur Osmocom. Les chemins de fer : le GSM-R, c’est du GSM, et il est encore là pour des années.</p>
+<p>L’enseignement : trente étudiants, trente téléphones, un PC chacun.</p>
+<p>Et la préservation.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="section-6" class="slide level2 statement">
+<h2></h2>
+<h3 id="a-mame-for-mobile-phones">A MAME for mobile phones?</h3>
+<div class="fragment">
+<p><em>MAME · QEMU · VirtualBox …</em></p>
+</div>
+<div class="fragment">
+<p><em>and proud to present: qosmo · c54x_exe</em></p>
+</div>
+<div class="texte" lang="fr">
+<p>Quand le matériel disparaît, l’émulation le garde vivant. MAME l’a fait pour les bornes d’arcade.</p>
+<p>Un MAME pour les téléphones ? Ce n’est pas un projet. C’est un souhait. Si vous avez de vieux téléphones dans un tiroir, venez me voir.</p>
+<p><span class="consigne">[Clic.]</span> MAME. QEMU. VirtualBox.</p>
+<p><span class="consigne">[Clic.]</span> And proud to present: qosmo, c54x_exe.</p>
+</div>
+<aside class="notes">
+<p>Quand le matériel disparaît, l’émulation le garde vivant. MAME l’a fait pour les bornes d’arcade.</p>
+<p>Un MAME pour les téléphones ? Ce n’est pas un projet. C’est un souhait. Si vous avez de vieux téléphones dans un tiroir, venez me voir.</p>
+<p><span class="consigne">[Clic.]</span> MAME. QEMU. VirtualBox.</p>
+<p><span class="consigne">[Clic.]</span> And proud to present: qosmo, c54x_exe.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section id="bonus-the-uplink-hello-40c3-by-voice" class="title-slide slide level1 flat demo center">
+<h1>Bonus: the uplink, hello 40c3 by voice</h1>
+<video class="demo-video" src="demos/uplink/videos/uplink.mp4" preload="auto" data-autoadvance="" playsinline=""></video>
+<p class="src">demos/uplink/videos/uplink.mp4 · osmo-minioperator container, commit not recorded · demos/osmo/uplink-live.sh, uplink-mp4.sh · 2026-11-08</p>
+<div class="texte" lang="fr">
+<p>Un dernier pour la route. Ma voix, codée par le vocodeur de la ROM de TI, envoyée vers le réseau, décodée de l’autre côté.</p>
+<p><span class="consigne">[Vidéo uplink.mp4, moins de 3 secondes. Elle part 1,5 seconde après le titre : présenter AVANT, puis SE TAIRE. La slide suivante arrive toute seule.]</span></p>
+</div>
+<aside class="notes">
+<p>Un dernier pour la route. Ma voix, codée par le vocodeur de la ROM de TI, envoyée vers le réseau, décodée de l’autre côté.</p>
+<p><span class="consigne">[Vidéo uplink.mp4, moins de 3 secondes. Elle part 1,5 seconde après le titre : présenter AVANT, puis SE TAIRE. La slide suivante arrive toute seule.]</span></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+
+<section id="section-7" class="title-slide slide level1 statement thanks flat center">
+<h1></h1>
+<!-- includes/proofscroll.html doubles the track for a seamless loop: each excerpt once here -->
+<div class="proof-scroll" aria-hidden="true">
+<div class="proof-track">
+<pre class="log"><code>[ OK ] Core — OsmoSTP (SS7/M3UA)
+[ OK ] Core — OsmoHLR (GSUP registry)
+[ OK ] Core — OsmoMGW (MGCP/RTP media)
+[ OK ] Core — OsmoMSC (CS switching)
+[ OK ] Core — OsmoBSC (BTS controller)
+[ OK ] Core — APN TUN interface
+[ OK ] Core — OsmoGGSN (GTP data)
+[ OK ] Core — OsmoSGSN (packet attach)
+[ OK ] Core — OsmoPCU (packet scheduler)
+[ OK ] Core — Asterisk (SIP PBX)
+[ OK ] Core — MNCC↔SIP gateway
+[ OK ] Core — SMS gateway (proto-SMSC)
+[ OK ] Audio bridge (PulseAudio + GAPK)
+[ OK ] Calypso emulator (QEMU)
+[ OK ] osmocon gateway
+[ OK ] Base station BTS#1 (side-car)
+[ OK ] Base station osmo-bts-trx
+[ OK ] Layer 2 client
+[FAIL] count: 0</code></pre>
+<pre class="log"><code>MSC  MSISDN: 10001
+MSC  LAC / cell ID: 1 / 6001
+MSC  IMSI: 001010001000001
+MSC  TMSI: 168D82AA
+MSC  IMSI detached:                  false
+MSC  Location conf. in HLR:          true
+MSC  Use count: 1 (attached)
+HLR  IMSI: 001010001000001
+HLR  MSISDN: 10001
+HLR  VLR number: VLR-SDR-OP1
+HLR  last LU seen on CS: 2026-11-07T21:06:09+00:00
+MSC  21:06:10 2026 &lt;0009&gt; gsm_04_08.c:1541 msub(IMSI-001010001000001:MSISDN-10001:TMSI-0x168D82AA) VLR: update for IMSI=001010001000001 (MSISDN=10001)</code></pre>
+<pre class="log"><code>18:45:57 2026 DMM &lt;0005&gt; gsm48_mm.c:2662 LOCATION UPDATING ACCEPT (lai=001-01-1)
+18:46:18 2026 DLSMS &lt;0024&gt; gsm411_sms.c:522 RX SMS RP-ACK (MT)
+18:46:38 2026 DLSMS &lt;0024&gt; gsm411_sms.c:306 RX SMS: ... UserData: "Hello from the network, demo2"
+18:46:54 2026 DMNCC &lt;000b&gt; mnccms.c:735 Call is answered
+18:47:23 2026 DCC &lt;0006&gt; gsm48_cc.c:1596 sending DISCONNECT</code></pre>
+<pre class="log"><code>18:46:51 2026 DMNCC &lt;000b&gt; mnccms.c:880 Make voice call to 600
+18:46:51 2026 DCC &lt;0006&gt; gsm48_cc.c:242 new state NULL -&gt; MM_CONNECTION_PEND
+18:46:52 2026 DCC &lt;0006&gt; gsm48_cc.c:242 new state MM_CONNECTION_PEND -&gt; INITIATED
+18:46:54 2026 DCC &lt;0006&gt; gsm48_cc.c:681 received CALL PROCEEDING
+18:46:54 2026 DCC &lt;0006&gt; gsm48_cc.c:242 new state INITIATED -&gt; MO_CALL_PROC
+18:46:54 2026 DMNCC &lt;000b&gt; mnccms.c:721 Call is proceeding
+18:46:54 2026 DCC &lt;0006&gt; gsm48_cc.c:786 received CONNECT
+18:46:54 2026 DCC &lt;0006&gt; gsm48_cc.c:834 sending CONNECT ACKNOWLEDGE
+18:46:54 2026 DCC &lt;0006&gt; gsm48_cc.c:242 new state MO_CALL_PROC -&gt; ACTIVE
+18:46:54 2026 DMNCC &lt;000b&gt; mnccms.c:735 Call is answered
+18:47:23 2026 DCC &lt;0006&gt; gsm48_cc.c:242 new state ACTIVE -&gt; DISCONNECT_IND
+18:47:24 2026 DCC &lt;0006&gt; gsm48_cc.c:242 new state DISCONNECT_IND -&gt; NULL</code></pre>
+<pre class="log"><code>$ grgsm_decode -c air.cfile -s 1000000 -a 1 -m BCCH -t 0 -v
+SCH decoded, BSIC 7: 146
+SCHBSIC 7 17902 7
+SCHBSIC 7 17912 23
+17954 26702:  55 06 19 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 e5 04 00 2b   (SI1)
+18005 26701:  59 06 1a 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff e5 04 00   (SI2)
+17903 26703:  31 06 1c 00 f1 10 00 01 4e 40 e5 04 00 29 2b 2b 2b 2b 2b 2b 2b 2b 2b   (SI4)</code></pre>
+<pre class="log"><code>[calypso-trx] === TRX bridge ready ===
+[calypso-trx]   TDMA:     4.615ms → IRQ 4
+[calypso-trx]   DSP done: → IRQ 15
+QEMU CALYPSO LOADER ALIVE
+OsmocomBB Hello World (revision osmocon_v0.0.0-1784-g9516a0e-modified)
+Device ID code: 0x0000
+entering interrupt loop</code></pre>
+</div>
+</div>
+<div class="thanks-title">
+<p>Thank you</p>
+</div>
+<div class="credits">
+<ul>
+<li>The C3 — Chaos Communication Congress</li>
+<li>H. Welte, V. Yanitskiy, S. Munaut and all the Osmocom team</li>
+<li>M. Falconia — FreeCalypso, the ROM dump</li>
+<li>P. Krysik — gr-gsm</li>
+<li>J. Degener, C. Bormann — libgsm</li>
+<li>QEMU</li>
+<li>TI — the Calypso, its DSP, its ROM</li>
+</ul>
+</div>
+<div class="fragment">
+<p><span class="nohl">and… K. Nohl</span></p>
+</div>
+<p>Questions?</p>
+<div class="texte" lang="fr">
+<p>Merci au C3. À l’équipe Osmocom : Harald Welte, Vadim Yanitskiy, Sylvain Munaut. À Mychaela Falconia et FreeCalypso, pour le dump. À Piotr Krysik, pour gr-gsm. À Jutta Degener et Carsten Bormann, pour libgsm. À QEMU. À TI, pour la puce.</p>
+<p><span class="consigne">[Clic.]</span> Et à Karsten Nohl, pour la démo.</p>
+<p>Merci à vous. Vos questions ?</p>
+</div>
+<aside class="notes">
+<p>Merci au C3. À l’équipe Osmocom : Harald Welte, Vadim Yanitskiy, Sylvain Munaut. À Mychaela Falconia et FreeCalypso, pour le dump. À Piotr Krysik, pour gr-gsm. À Jutta Degener et Carsten Bormann, pour libgsm. À QEMU. À TI, pour la puce.</p>
+<p><span class="consigne">[Clic.]</span> Et à Karsten Nohl, pour la démo.</p>
+<p>Merci à vous. Vos questions ?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+
+<section id="do-it-yourself" class="title-slide slide level1 flat smaller center">
+<h1>Do it yourself</h1>
+<div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the bench, from the PPA (Ubuntu 24.04): Osmocom network, bridge, the DSP, QEMU, the phone</span></span>
+<span id="cb31-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> curl <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> add-apt-repository <span class="at">-y</span> ppa:pl4ystore/ppa</span>
+<span id="cb31-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-banc-repo</span>
+<span id="cb31-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-all   <span class="co"># osmo-dsp: without gr-gsm; osmo-grgsm: gr-gsm mode</span></span>
+<span id="cb31-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dspcon <span class="at">--dl-rom-web</span>                          <span class="co"># once, TI mode: the DSP ROM from FreeCalypso, in no package</span></span>
+<span id="cb31-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> qosmocon <span class="at">--dl-l1-web</span>                         <span class="co"># once: the layer 1 firmware</span></span>
+<span id="cb31-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all tmux                                <span class="co"># everything, one tmux session</span></span>
+<span id="cb31-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">telnet</span> 127.0.0.1 4247                             <span class="co"># the phone: enable, call 1 600</span></span>
+<span id="cb31-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">dspcon</span> <span class="at">-r</span> /opt/GSM/c54x_exe/rom-libre/images      <span class="co"># free mode: the free ROM, shipped in c54x-exe (whole phone: open)</span></span>
+<span id="cb31-10"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># boot: virt_calypso, the Calypso machine in QEMU (chapter 1)</span></span>
+<span id="cb31-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/qemu/qemu ~/qemu <span class="kw">&amp;&amp;</span> <span class="fu">git</span> <span class="at">-C</span> ~/qemu checkout f71afb409a87</span>
+<span id="cb31-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/virt_calypso <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> virt_calypso <span class="kw">&amp;&amp;</span> <span class="ex">./install.sh</span> ~/qemu <span class="kw">&amp;&amp;</span> <span class="ex">./boot.sh</span></span>
+<span id="cb31-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the magic 23, cold; the free ROM's vocoder against libgsm</span></span>
+<span id="cb31-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="ex">c54x_exe/preuves/tools/toa23/reproduce.sh</span></span>
+<span id="cb31-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="va">OSMOBB</span><span class="op">=&lt;</span>osmocom-bb <span class="ex">firmware</span> tree<span class="op">&gt;</span> QOSMO=<span class="op">&lt;</span>qosmo tree<span class="op">&gt;</span> c54x_exe/tests/vocodeur.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Everything is public. Rebuild it. Break it. Tell me.</p>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Rien à dire. Laisser à l’écran pendant les questions.]</span></p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Rien à dire. Laisser à l’écran pendant les questions.]</span></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+
+<section id="want-to-create-my-talk" class="title-slide slide level1 flat smaller center">
+<h1>Want to create my talk?</h1>
+<div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the deck, its demos (a submodule: the takes, their logs, their videos), its script</span></span>
+<span id="cb32-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--recurse-submodules</span> https://github.com/bbaranoff/talk <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> talk/quarto</span>
+<span id="cb32-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render talk.qmd                  <span class="co"># talk.html: this deck (Quarto 1.5)</span></span>
+<span id="cb32-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> tools/script.py              <span class="co"># ../script.txt: the talk as spoken, read from the notes</span></span>
+<span id="cb32-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">tools/excerpts.sh</span>                       <span class="co"># logs/*.md: every log on the slides, cut from the takes' logs</span></span>
+<span id="cb32-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)</span></span>
+<span id="cb32-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> demos <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> ./ti/run.sh arm        <span class="co"># one take: arm, dsp-onoff, dsp-dump (SANS_RESEAU=1)</span></span>
+<span id="cb32-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all.sh                      <span class="co"># all of them, then the MP4s, the logs, the slides, the deck video</span></span>
+<span id="cb32-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all-blank.sh                <span class="co"># the same in a blank ubuntu:24.04 container: only Docker needed</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Every line on these slides comes from a take: change the bench, record again, the deck follows.</p>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Rien à dire. À montrer pendant les questions : comment ce deck est fabriqué.]</span></p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Rien à dire. À montrer pendant les questions : comment ce deck est fabriqué.]</span></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+
+<section id="go-further" class="title-slide slide level1 flat smaller center">
+<h1>Go further</h1>
+<ul>
+<li><a href="https://c54x.org/about/"><strong>about</strong></a> — the hub: the CCC dossier, the write-ups, the talk script</li>
+<li>the two write-ups: <a href="https://c54x.org/c54x_exe/"><strong>c54x_exe</strong></a> · <a href="https://c54x.org/qosmo/"><strong>qosmo</strong></a></li>
+<li><a href="https://c54x.org/web/"><strong>web</strong></a> — the bench, live in your browser</li>
+<li><a href="https://c54x.org/dm/"><strong>dm</strong></a> — breaking A5/1 by hand</li>
+<li><a href="https://c54x.org/tp/"><strong>tp</strong></a> — a full GSM network on one PC, no radio (4 h) · <a href="https://c54x.org/tp_real/">tp_real</a></li>
+<li><a href="https://c54x.org/fight/"><strong>fight</strong></a> — the A5/1 arena · <a href="https://c54x.org/resultats/">resultats</a> · <a href="https://c54x.org/dino/">dino</a>, the game</li>
+<li><a href="https://c54x.org/cours/"><strong>cours</strong></a> — the SDR Blackbook, 2G to 5G · <a href="https://c54x.org/me/"><strong>me</strong></a> — who I am, my other courses</li>
+</ul>
+<p>All on <a href="https://c54x.org">c54x.org</a>.</p>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Rien à dire. Dernier écran : les pages de c54x.org.]</span></p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Rien à dire. Dernier écran : les pages de c54x.org.]</span></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="quarto-auto-generated-content">
+<div class="footer footer-default">
+
+</div>
+</div>
+</section>
+    </div>
+  </div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="talk2_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="talk2_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="talk2_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="talk2_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="talk2_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="talk2_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="talk2_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="talk2_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="talk2_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="talk2_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'h.v',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'default',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1920,
+
+        height: 1540,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0,
+
+        math: {
+          mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.0/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script>
+    /* Thank you : les preuves défilent derrière le texte (générique). Piloté en JS, pas en CSS :
+       démarre quand la slide devient visible, repart du haut à chaque passage, boucle sans saut
+       (chaque extrait est inclus une fois, le script double la piste : on revient en haut après une moitié). */
+    (function () {
+      var SPEED = 40;               // pixels par seconde
+      var timer = null;
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      function start(track) {
+        stop();
+        if (!track.dataset.doubled) {   /* each excerpt is included once in talk.qmd: the copy makes the loop seamless */
+          track.dataset.doubled = 1;
+          Array.prototype.slice.call(track.children).forEach(function (c) { track.appendChild(c.cloneNode(true)); });
+        }
+        var y = 0, STEP_MS = 30;       // pas fixe par itération : ne dépend d'aucune horloge
+        track.style.transform = 'translateY(0px)';
+        timer = setInterval(function () {
+          var half = track.scrollHeight / 2;
+          if (half <= 0) return;
+          y = (y + SPEED * STEP_MS / 1000) % half;
+          track.style.transform = 'translateY(' + (-y).toFixed(1) + 'px)';
+        }, STEP_MS);
+      }
+      function update(slide) {
+        var track = slide && slide.querySelector ? slide.querySelector('.proof-track') : null;
+        if (track) start(track); else stop();
+      }
+      function init() {
+        if (!window.Reveal || !Reveal.on) { return setTimeout(init, 100); }
+        Reveal.on('ready', function (e) { update(e.currentSlide); });
+        Reveal.on('slidechanged', function (e) { update(e.currentSlide); });
+        if (Reveal.isReady && Reveal.isReady()) update(Reveal.getCurrentSlide());
+      }
+      init();
+    })();
+    </script>
+    <script>
+    /* Fin du deck : une vidéo marquée data-autoadvance passe à la slide suivante quand elle se termine.
+       Seules les deux vidéos d'installation à froid sont marquées (virt_calypso -> qemu-calypso -> Thank you). */
+    (function () {
+      function init() {
+        if (!window.Reveal || !Reveal.on) { return setTimeout(init, 100); }
+        document.querySelectorAll('video[data-autoadvance]').forEach(function (v) {
+          v.addEventListener('ended', function () {
+            var cur = Reveal.getCurrentSlide();
+            if (cur && cur.contains(v)) Reveal.next();
+          });
+        });
+      }
+      init();
+    })();
+    </script>
+    <script>
+    /* Demo slides (.demo): the title "Demo: ..." alone first, then (DEMO_TITLE_MS) the video fades in, full screen,
+       and starts from 0. Leaving the slide pauses it. tools/deck-video.py does the same in deck.mp4. */
+    (function () {
+      var TITLE_MS = 1500, timer = null;
+      function show(s) {
+        clearTimeout(timer);
+        document.querySelectorAll('section.demo').forEach(function (d) {
+          if (d === s) return;
+          d.classList.remove('demo-on');
+          d.querySelectorAll('video').forEach(function (v) { v.pause(); });
+        });
+        if (!s || !s.classList.contains('demo') || window.DEMO_FADE_OFF) return;
+        var v = s.querySelector('video.demo-video');
+        s.classList.remove('demo-on'); if (v) { v.pause(); v.currentTime = 0; }
+        timer = setTimeout(function () { s.classList.add('demo-on'); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }, TITLE_MS);
+      }
+      function init() {
+        if (!window.Reveal || !Reveal.on) { return setTimeout(init, 100); }
+        Reveal.on('ready', function (e) { show(e.currentSlide); });
+        Reveal.on('slidechanged', function (e) { show(e.currentSlide); });
+        if (Reveal.isReady && Reveal.isReady()) show(Reveal.getCurrentSlide());
+      }
+      init();
+    })();
+    </script>
+    <!-- hl.html: what the voice points at, the eye finds.
+      Logs:   ::: {.hl lines="2-4,7" mark="TOA=   24|19:09"}  <log or include>  :::
+              lines: 1-based lines of the block kept bright, the others greyed (omit: all bright);
+              mark: substrings to highlight, separated by |, in the bright lines.
+      Images: ::: {.hl-img boxes="x,y,w,h;x,y,w,h"}  <image>  :::   (percent of the image itself)
+              an amber frame over each zone, placed on the image as displayed (object-fit included).
+      Every pre.log (in .hl or not) gets the colours of the bench's terminal: the mobile's own colours per
+      subsystem (<0001> RR blue, <0005> MM green...), the rules of qosmo-couleurs.py for the other logs
+      ([tag] colours, errors red, OK / => SB green, waits amber, fn= bold, 0x... cyan), shell prompts green,
+      ### headings yellow, objdump lines (address, opcode, mnemonic), ANSI escapes kept in a log. -->
+    <style>
+    .reveal .hl pre code .hl-ln.dim { opacity: 0.55; }
+    .reveal .hl pre code mark { background: #ffbc40; color: #001300; font-weight: 700; padding: 0 2px; border-radius: 2px; }
+    .reveal pre.log code mark span { color: inherit !important; }
+    .reveal .hl-img { position: relative; flex: none; }
+    .reveal .hl-img > img, .reveal .hl-img p > img { max-width: none; }
+    .reveal .hl-img .hl-box { position: absolute; border: 4px solid #ffbc40; border-radius: 8px; box-shadow: 0 0 18px rgba(255, 188, 64, 0.55); pointer-events: none; z-index: 3; }
+    </style>
+    <script>
+    (function () {
+      function ranges(spec) {
+        var keep = {};
+        String(spec || "").split(",").forEach(function (r) {
+          var m = r.trim().match(/^(\d+)(?:-(\d+))?$/); if (!m) return;
+          for (var i = +m[1]; i <= +(m[2] || m[1]); i++) keep[i] = true;
+        });
+        return keep;
+      }
+      function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function attr(el, k) { return el.getAttribute("data-" + k) || el.getAttribute(k) || ""; }
+      // ---- the bench's terminal colours (qosmo-couleurs.py, the mobile's log, the demo scenes)
+      var X = function (n) {          // xterm-256 -> css
+        var b = ["#000000","#cd0000","#00cd00","#cdcd00","#0000ee","#cd00cd","#00cdcd","#e5e5e5","#7f7f7f","#ff0000","#00ff00","#ffff00","#5c5cff","#ff00ff","#00ffff","#ffffff"];
+        if (n < 16) return b[n];
+        if (n >= 232) { var g = 8 + (n - 232) * 10; return "rgb(" + g + "," + g + "," + g + ")"; }
+        n -= 16; var v = [0, 95, 135, 175, 215, 255];
+        return "rgb(" + v[Math.floor(n / 36)] + "," + v[Math.floor(n / 6) % 6] + "," + v[n % 6] + ")";
+      };
+      var ANSI = { 31: "#ff5f5f", 32: "#5fd75f", 33: "#ffd75f", 34: "#7f9fff", 35: "#ff87ff", 36: "#5fd7d7", 37: "#ffffff", 90: "#8a8a8a" };
+      var MOBILE = { "0001": [34, 1], "0002": [32, 0], "0005": [32, 1], "0006": [33, 1], "000e": [31, 1], "0013": [35, 1], "0024": ["31x", 0] };
+      var TAGS = { trx: 75, sim: 176, dcch: 80, c54x: 179, mbx: 114, mailbox: 114, sb: 215, a_sch: 215, sbwin: 215, jalon: 208, fb: 215,
+                   pont: 75, bsp: 179, "calypso-debug": 242, run: 250, "gdb-telnet": 250, api: 114, a5: 176, rhea: 179, verif: 114, demo: 221,
+                   "run dsp": 250, chrono: 179, a_dd: 114, vsp: 176, "calypso-trx": 75, montant: 176, "ul-dedie": 176 };
+      var GEN = new RegExp([
+        "(ERREUR|ECHEC|erreur|error|Error|ERROR|\\bFAILED\\b|\\bFAIL\\b|\\bKO\\b|perdu[es]?|\\blost\\b|NOT (?:finished|received)|crc_ko|Dropping|timeout|TIMEOUT|result=255|no cell|anyway|INACTIVE|not found|cannot|tick skipped)",
+        "(\\bOK\\b|\\bPASS\\b|CRC_OK|\\bfinished\\b|PLAUSIBLE|accept|ACCEPT|\\bACTIVE\\b|Synchronize_TDMA|=> SB|camp)",
+        "(FIXME|NON OBSERVE|\\bwaits?\\b|waiting|\\bPENDING\\b|\\blate\\b|LOST|skipped|PAUSE|RESUME)",
+        "(fn=)(\\d+)",
+        "\\b(0x[0-9A-Fa-f]{2,})\\b"].join("|"), "g");
+      function T(t, c, b) { return { t: t, c: c || "", b: !!b }; }
+      function gen(t, base, out) {     // the generic rules over one stretch of text
+        var i = 0, m; GEN.lastIndex = 0;
+        while ((m = GEN.exec(t))) {
+          if (m.index > i) out.push(T(t.slice(i, m.index), base));
+          if (m[1]) out.push(T(m[1], X(203), 1));
+          else if (m[2]) out.push(T(m[2], X(114), 1));
+          else if (m[3]) out.push(T(m[3], X(215)));
+          else if (m[4]) { out.push(T(m[4], base)); out.push(T(m[5], base, 1)); }
+          else out.push(T(m[6], X(81)));
+          i = GEN.lastIndex;
+        }
+        if (i < t.length) out.push(T(t.slice(i), base));
+        return out;
+      }
+      function ansi(l) {               // a log line that kept its escapes
+        var out = [], c = "", b = false, re = /\x1b\[([0-9;]*)m/g, i = 0, m;
+        while ((m = re.exec(l))) {
+          if (m.index > i) out.push(T(l.slice(i, m.index), c, b));
+          var p = m[1].split(";").map(Number);
+          for (var k = 0; k < p.length; k++) {
+            if (!p[k]) { c = ""; b = false; } else if (p[k] === 1) b = true;
+            else if (p[k] === 38 && p[k + 1] === 5) { c = X(p[k + 2]); k += 2; }
+            else if (ANSI[p[k]]) c = ANSI[p[k]];
+          }
+          i = re.lastIndex;
+        }
+        if (i < l.length) out.push(T(l.slice(i), c, b));
+        return out;
+      }
+      function colour(l) {             // one line -> [{t, c, b}]
+        var m;
+        if (l.indexOf("\x1b[") >= 0) return ansi(l);
+        if ((m = l.match(/^<([0-9a-f]{4})>/))) {
+          var s = MOBILE[m[1]]; if (!s) return gen(l, "", []);
+          return [T(l, s[0] === "31x" ? X(31) : ANSI[s[0]], s[1])];
+        }
+        if ((m = l.match(/^(\$ |root@[\w-]+:[^#]*# )(.*)$/))) return gen(m[2], "", [T(m[1], ANSI[32], 1)]);
+        if (/^### /.test(l)) return [T(l, ANSI[33], 1)];
+        if (/^\s*#/.test(l)) return [T(l, X(245))];
+        if ((m = l.match(/^(\s*[0-9a-f]{3,5}:\s+)([0-9a-f]{4}(?: [0-9a-f]{4})?)(\s+)([a-z][a-z0-9.]*)(.*)$/)))
+          return gen(m[5], "", [T(m[1], X(245)), T(m[2], X(242)), T(m[3]), T(m[4], X(221), 1)]);
+        if ((m = l.match(/^([0-9a-f]{7,12})( .*)$/))) return gen(m[2], "", [T(m[1], X(179))]);
+        if ((m = l.match(/^(\s*)\[([A-Za-z0-9_ -]+)\](.*)$/))) {
+          var k = m[2].trim().toLowerCase(), c = TAGS[k] !== undefined ? X(TAGS[k]) : X(250);
+          return gen(m[3], "", [T(m[1]), T("[" + m[2] + "]", c)]);
+        }
+        if ((m = l.match(/^(pont :|dspcon:|qosmocon ?:)(.*)$/))) return gen(m[2], "", [T(m[1], X(75))]);
+        return gen(l, "", []);
+      }
+      function render(l, marks) {      // colours, then the marks over them
+        var toks = colour(l), plain = toks.map(function (x) { return x.t; }).join(""), on = [];
+        marks.forEach(function (mk) { var i = 0, j; while (mk && (j = plain.indexOf(mk, i)) >= 0) { for (var k = j; k < j + mk.length; k++) on[k] = 1; i = j + mk.length; } });
+        var h = "", pos = 0, inMark = false;
+        toks.forEach(function (x) {
+          var a = 0;
+          while (a < x.t.length) {
+            var m = !!on[pos + a], b = a;
+            while (b < x.t.length && !!on[pos + b] === m) b++;
+            if (m !== inMark) { h += m ? "<mark>" : "</mark>"; inMark = m; }
+            var piece = esc(x.t.slice(a, b)), st = (x.c ? "color:" + x.c + ";" : "") + (x.b ? "font-weight:700;" : "");
+            h += st ? '<span style="' + st + '">' + piece + "</span>" : piece;
+            a = b;
+          }
+          pos += x.t.length;
+        });
+        return h + (inMark ? "</mark>" : "");
+      }
+      function logs() {
+        document.querySelectorAll(".reveal pre.log code, .reveal .hl pre code").forEach(function (code) {
+          if (code.dataset.hlDone) return; code.dataset.hlDone = 1;
+          var div = code.closest(".hl"), spec = div ? attr(div, "lines") : "", keep = ranges(spec), all = !spec;
+          var marks = div ? attr(div, "mark").split("|").filter(Boolean) : [];
+          var lines = code.textContent.replace(/\n$/, "").split("\n");
+          code.innerHTML = lines.map(function (l, i) {
+            var on = all || keep[i + 1];
+            return '<span class="hl-ln' + (on ? "" : " dim") + '">' + render(l, on ? marks : []) + "</span>";
+          }).join("\n");
+        });
+      }
+      function place(div) {
+        var img = div.querySelector("img"); if (!img || !img.naturalWidth) return;
+        var host = img.offsetParent === div ? div : div; div.style.position = "relative";
+        var cs = getComputedStyle(img), bw = img.clientWidth, bh = img.clientHeight;
+        var nw = img.naturalWidth, nh = img.naturalHeight, s = 1, dw = bw, dh = bh, ox = 0, oy = 0;
+        if (cs.objectFit === "contain") {
+          s = Math.min(bw / nw, bh / nh); dw = nw * s; dh = nh * s;
+          var pos = cs.objectPosition.split(" ");
+          var fx = /%$/.test(pos[0]) ? parseFloat(pos[0]) / 100 : 0.5, fy = /%$/.test(pos[1] || "") ? parseFloat(pos[1]) / 100 : 0.5;
+          ox = (bw - dw) * fx; oy = (bh - dh) * fy;
+        }
+        var r = img.getBoundingClientRect(), d = div.getBoundingClientRect(), k = img.offsetWidth ? r.width / img.offsetWidth : 1;
+        var x0 = (r.left - d.left) / k + ox, y0 = (r.top - d.top) / k + oy;
+        div.querySelectorAll(".hl-box").forEach(function (b) { b.remove(); });
+        attr(div, "boxes").split(";").filter(Boolean).forEach(function (bx) {
+          var v = bx.split(",").map(Number), b = document.createElement("div");
+          b.className = "hl-box";
+          b.style.left = (x0 + dw * v[0] / 100) + "px"; b.style.top = (y0 + dh * v[1] / 100) + "px";
+          b.style.width = (dw * v[2] / 100) + "px"; b.style.height = (dh * v[3] / 100) + "px";
+          div.appendChild(b);
+        });
+      }
+      function images() {
+        document.querySelectorAll(".reveal .hl-img").forEach(function (div) {
+          var img = div.querySelector("img"); if (!img) return;
+          if (img.complete) place(div); else img.addEventListener("load", function () { place(div); });
+        });
+      }
+      function all() { logs(); images(); }
+      if (window.Reveal && Reveal.on) {
+        Reveal.on("ready", all); Reveal.on("slidechanged", images); Reveal.on("resize", images);
+        if (Reveal.isReady && Reveal.isReady()) all();
+      } else document.addEventListener("DOMContentLoaded", all);
+    })();
+    </script>
+    <!-- talk2: the slide keeps its 1920x1080 box, the text to say is under it (1920x460). See tools/talk2.py. -->
+    <style>
+    .reveal .slides section.cover, .reveal .slides section.statement { height: 1080px !important; }
+    .reveal .slides section.section-slide { height: 1080px; }
+    .reveal .slides section.demo p.src { bottom: 476px; }   /* 16 px from the bottom of the slide, as in talk */
+    .reveal .slides section .texte {      /* fixed: relative to .slides, as the demo videos (c3.scss) */
+      position: fixed; left: 0; top: 1080px; width: 1920px; height: 460px; box-sizing: border-box; padding: 26px 64px 22px;
+      background: #0b1f0d; border-top: 4px solid #15ada3; z-index: 60; overflow: hidden;
+      column-count: 2; column-gap: 64px; font-size: 32px;
+      text-shadow: none;
+    }
+    .reveal .slides section .texte.une { column-count: 1; }
+    .reveal .slides section .texte p {
+      font-family: "Hack", monospace; font-size: 1em !important; font-weight: 400 !important; line-height: 1.36 !important;
+      color: #ebedf0 !important; text-align: left !important; margin: 0 0 0.55em 0 !important;
+    }
+    .reveal .slides section .texte .consigne { color: #ffbc40; font-style: italic; }
+    </style>
+    <script>
+    /* the biggest size (32 px at most) at which the whole text fits its box */
+    (function () {
+      function fit(slide) {
+        var t = slide && slide.querySelector(".texte"); if (!t || t.dataset.fit) return;
+        t.classList.toggle("une", t.textContent.length < 420);
+        for (var s = 32; s >= 14; s--) {
+          t.style.fontSize = s + "px";
+          if (t.scrollHeight <= t.clientHeight && t.scrollWidth <= t.clientWidth) break;
+        }
+        t.dataset.fit = s;
+      }
+      function init() {
+        if (!window.Reveal || !Reveal.on) return setTimeout(init, 100);
+        var go = function () { fit(Reveal.getCurrentSlide()); };
+        Reveal.on("slidechanged", go);
+        var first = function () { (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); };
+        if (Reveal.isReady && Reveal.isReady()) first(); else Reveal.on("ready", first);
+      }
+      init();
+    })();
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+    window.document.addEventListener("DOMContentLoaded", function (event) {
+      const toggleBodyColorMode = (bsSheetEl) => {
+        const mode = bsSheetEl.getAttribute("data-mode");
+        const bodyEl = window.document.querySelector("body");
+        if (mode === "dark") {
+          bodyEl.classList.add("quarto-dark");
+          bodyEl.classList.remove("quarto-light");
+        } else {
+          bodyEl.classList.add("quarto-light");
+          bodyEl.classList.remove("quarto-dark");
+        }
+      }
+      const toggleBodyColorPrimary = () => {
+        const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+        if (bsSheetEl) {
+          toggleBodyColorMode(bsSheetEl);
+        }
+      }
+      toggleBodyColorPrimary();  
+      const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+      tabsets.forEach(function(tabset) {
+        const tabby = new Tabby('#' + tabset.id);
+      });
+      const isCodeAnnotation = (el) => {
+        for (const clz of el.classList) {
+          if (clz.startsWith('code-annotation-')) {                     
+            return true;
+          }
+        }
+        return false;
+      }
+      const onCopySuccess = function(e) {
+        // button target
+        const button = e.trigger;
+        // don't keep focus
+        button.blur();
+        // flash "checked"
+        button.classList.add('code-copy-button-checked');
+        var currentTitle = button.getAttribute("title");
+        button.setAttribute("title", "Copied!");
+        let tooltip;
+        if (window.bootstrap) {
+          button.setAttribute("data-bs-toggle", "tooltip");
+          button.setAttribute("data-bs-placement", "left");
+          button.setAttribute("data-bs-title", "Copied!");
+          tooltip = new bootstrap.Tooltip(button, 
+            { trigger: "manual", 
+              customClass: "code-copy-button-tooltip",
+              offset: [0, -8]});
+          tooltip.show();    
+        }
+        setTimeout(function() {
+          if (tooltip) {
+            tooltip.hide();
+            button.removeAttribute("data-bs-title");
+            button.removeAttribute("data-bs-toggle");
+            button.removeAttribute("data-bs-placement");
+          }
+          button.setAttribute("title", currentTitle);
+          button.classList.remove('code-copy-button-checked');
+        }, 1000);
+        // clear code selection
+        e.clearSelection();
+      }
+      const getTextToCopy = function(trigger) {
+          const codeEl = trigger.previousElementSibling.cloneNode(true);
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+      }
+      const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+        text: getTextToCopy
+      });
+      clipboard.on('success', onCopySuccess);
+      if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+        // For code content inside modals, clipBoardJS needs to be initialized with a container option
+        // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+        const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+          text: getTextToCopy,
+          container: window.document.getElementById('quarto-embedded-source-code-modal')
+        });
+        clipboardModal.on('success', onCopySuccess);
+      }
+        var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+        var mailtoRegex = new RegExp(/^mailto:/);
+          var filterRegex = new RegExp('/' + window.location.host + '/');
+        var isInternal = (href) => {
+            return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+        }
+        // Inspect non-navigation links and adorn them if external
+     	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+        for (var i=0; i<links.length; i++) {
+          const link = links[i];
+          if (!isInternal(link.href)) {
+            // undo the damage that might have been done by quarto-nav.js in the case of
+            // links that we want to consider external
+            if (link.dataset.originalHref !== undefined) {
+              link.href = link.dataset.originalHref;
+            }
+          }
+        }
+      function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+        const config = {
+          allowHTML: true,
+          maxWidth: 500,
+          delay: 100,
+          arrow: false,
+          appendTo: function(el) {
+              return el.closest('section.slide') || el.parentElement;
+          },
+          interactive: true,
+          interactiveBorder: 10,
+          theme: 'light-border',
+          placement: 'bottom-start',
+        };
+        if (contentFn) {
+          config.content = contentFn;
+        }
+        if (onTriggerFn) {
+          config.onTrigger = onTriggerFn;
+        }
+        if (onUntriggerFn) {
+          config.onUntrigger = onUntriggerFn;
+        }
+          config['offset'] = [0,0];
+          config['maxWidth'] = 700;
+        window.tippy(el, config); 
+      }
+      const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+      for (var i=0; i<noterefs.length; i++) {
+        const ref = noterefs[i];
+        tippyHover(ref, function() {
+          // use id or data attribute instead here
+          let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+          try { href = new URL(href).hash; } catch {}
+          const id = href.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note) {
+            return note.innerHTML;
+          } else {
+            return "";
+          }
+        });
+      }
+      const findCites = (el) => {
+        const parentEl = el.parentElement;
+        if (parentEl) {
+          const cites = parentEl.dataset.cites;
+          if (cites) {
+            return {
+              el,
+              cites: cites.split(' ')
+            };
+          } else {
+            return findCites(el.parentElement)
+          }
+        } else {
+          return undefined;
+        }
+      };
+      var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+      for (var i=0; i<bibliorefs.length; i++) {
+        const ref = bibliorefs[i];
+        const citeInfo = findCites(ref);
+        if (citeInfo) {
+          tippyHover(citeInfo.el, function() {
+            var popup = window.document.createElement('div');
+            citeInfo.cites.forEach(function(cite) {
+              var citeDiv = window.document.createElement('div');
+              citeDiv.classList.add('hanging-indent');
+              citeDiv.classList.add('csl-entry');
+              var biblioDiv = window.document.getElementById('ref-' + cite);
+              if (biblioDiv) {
+                citeDiv.innerHTML = biblioDiv.innerHTML;
+              }
+              popup.appendChild(citeDiv);
+            });
+            return popup.innerHTML;
+          });
+        }
+      }
+    });
+    </script>
+    
+
+</body></html>

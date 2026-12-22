@@ -1,0 +1,40 @@
+<!-- talk2: the slide keeps its 1920x1080 box, the text to say is under it (1920x460). See tools/talk2.py. -->
+<style>
+.reveal .slides section.cover, .reveal .slides section.statement { height: 1080px !important; }
+.reveal .slides section.section-slide { height: 1080px; }
+.reveal .slides section.demo p.src { bottom: 476px; }   /* 16 px from the bottom of the slide, as in talk */
+.reveal .slides section .texte {      /* fixed: relative to .slides, as the demo videos (c3.scss) */
+  position: fixed; left: 0; top: 1080px; width: 1920px; height: 460px; box-sizing: border-box; padding: 26px 64px 22px;
+  background: #0b1f0d; border-top: 4px solid #15ada3; z-index: 60; overflow: hidden;
+  column-count: 2; column-gap: 64px; font-size: 32px;
+  text-shadow: none;
+}
+.reveal .slides section .texte.une { column-count: 1; }
+.reveal .slides section .texte p {
+  font-family: "Hack", monospace; font-size: 1em !important; font-weight: 400 !important; line-height: 1.36 !important;
+  color: #ebedf0 !important; text-align: left !important; margin: 0 0 0.55em 0 !important;
+}
+.reveal .slides section .texte .consigne { color: #ffbc40; font-style: italic; }
+</style>
+<script>
+/* the biggest size (32 px at most) at which the whole text fits its box */
+(function () {
+  function fit(slide) {
+    var t = slide && slide.querySelector(".texte"); if (!t || t.dataset.fit) return;
+    t.classList.toggle("une", t.textContent.length < 420);
+    for (var s = 32; s >= 14; s--) {
+      t.style.fontSize = s + "px";
+      if (t.scrollHeight <= t.clientHeight && t.scrollWidth <= t.clientWidth) break;
+    }
+    t.dataset.fit = s;
+  }
+  function init() {
+    if (!window.Reveal || !Reveal.on) return setTimeout(init, 100);
+    var go = function () { fit(Reveal.getCurrentSlide()); };
+    Reveal.on("slidechanged", go);
+    var first = function () { (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); };
+    if (Reveal.isReady && Reveal.isReady()) first(); else Reveal.on("ready", first);
+  }
+  init();
+})();
+</script>
