@@ -1643,7 +1643,8 @@ telnet 127.0.0.1 4247                             # the phone: enable, call 1 60
 dspcon -r /opt/GSM/c54x_exe/rom-libre/images      # free mode: the free ROM, shipped in c54x-exe (whole phone: open)
 # boot: virt_calypso, the Calypso machine in QEMU (chapter 1)
 git clone https://github.com/qemu/qemu ~/qemu && git -C ~/qemu checkout f71afb409a87
-git clone https://github.com/bbaranoff/virt_calypso && cd virt_calypso && ./install.sh ~/qemu && ./boot.sh
+git clone https://github.com/bbaranoff/virt_calypso && cd virt_calypso && ./install.sh ~/qemu
+(mkdir ~/qemu/build && cd ~/qemu/build && ../configure --target-list=arm-softmmu && ninja) && ./boot.sh
 # the magic 23, cold; the free ROM's vocoder against libgsm
 git clone https://github.com/bbaranoff/c54x_exe && c54x_exe/preuves/tools/toa23/reproduce.sh
 OSMOBB=<osmocom-bb firmware tree> QOSMO=<qosmo tree> c54x_exe/tests/vocodeur.sh
