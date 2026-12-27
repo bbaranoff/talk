@@ -169,10 +169,9 @@ HIGHLIGHTED:
 --- 5.3 — TI's own firmware ---
 SAY:
   And TI's own firmware. Magnetite, from FreeCalypso: the original stack and its user interface, on the emulated C139.
-  It boots, reads its SIM, finds the cell, and registers. Look at the screen: zero zero one zero one, and the signal bars. The network answers its first request twelve seconds after the start.
-  The call with its voice is next.
-HIGHLIGHTED:
-  amber frame on the screenshot: the line 00101 and the signal bars on the phone screen
+  (let the recording play)
+  It boots, reads its SIM, finds the cell, and registers. Look at the screen: zero zero one zero one, and the signal bars.
+  Then it calls 600, the echo test: the network assigns the speech channel, the call timer runs. It hangs up, a text message arrives from the other phone of the bench, and it opens it.
 
 --- 5.4 — Demo: the DSP dumps its own ROM ---
 SAY:
@@ -355,19 +354,28 @@ SAY:
 HIGHLIGHTED:
   marked in amber: "30 PASS, 1 FAIL", "20 decodes justes", "8/8", "tx-tch-efr"; all lines bright
 
---- 7.5 — The price ---
+--- 7.5 — The whole phone, on the free ROM ---
+SAY:
+  Look at the last line: VERDICT OK.
+  The same test as in chapter 4, and only the ROM changes. No TI code in the DSP. The phone registers, it calls, and the voice works both ways, on a stock Osmocom network.
+  It is Full Rate, and it is emulated: I have not run it on a real chip.
+  You can install it and check it yourself.
+HIGHLIGHTED:
+  marked in amber: "VERDICT: OK"; all lines bright
+
+--- 7.6 — The price ---
 SAY:
   What it costs. The free ROM is four times slower than TI's on the sync burst, and still fits in a quarter of the frame.
   The real price is under noise. My ROM decides each bit, hard; TI's keeps soft values. At 4.9 dB, 88 blocks of 100 against 98. At 3 dB, 21 against 57. Soft values are the next step.
 
---- 7.6 — State of the art (now) ---
+--- 7.7 — State of the art (now) ---
 SAY:
   Where we are now. The phone's own firmware and TI's DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways.
   The magic 23 has a name again.
-  A free ROM passes 30 of 31 on the bench. On the whole phone, a location update and a call: not shown yet.
+  A free ROM passes 30 of 31 on the bench. And the whole phone runs on it: location update, calls, voice both ways.
   Proving that every block, always, goes through the TI ROM: still open. GPRS: not there. I prefer to tell you before you find it in the repo.
 
---- 7.7 — Next ---
+--- 7.8 — Next ---
 SAY:
   What comes next.
   osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far.
@@ -376,7 +384,7 @@ SAY:
   Magnetite, TI's own firmware, now registers on the emulated C139; the call with its voice is next.
   And the free ROM needs soft decisions.
 
---- 7.8 — Who is it for ---
+--- 7.9 — Who is it for ---
 SAY:
   Who could use this.
   Security researchers: a whole phone, baseband included, on a PC. You can stop the ARM under gdb, pause the DSP, read the keys. No radio licence, no shielded room.
@@ -385,7 +393,7 @@ SAY:
   Education: GSM from the burst to the call, every layer visible. I have taught classes of thirty: thirty phones, one PC each, no radio licence.
   And preservation: which brings me to my wish.
 
---- 7.9 — (statement) A MAME for mobile phones? ---
+--- 7.10 — (statement) A MAME for mobile phones? ---
 SAY:
   What I would love: a preservation movement for phones, like MAME for arcade games.
   Old basebands are disappearing. Their ROMs are history.
@@ -420,4 +428,8 @@ SAY:
 --- 11.1 — Want to create my talk? ---
 SAY:
   (on screen after Do it yourself, during the questions: how this very deck is made, and remade)
+
+--- 12.1 — Go further ---
+SAY:
+  (the last screen: every companion page on c54x.org. The about hub gathers the two write-ups — c54x_exe and qosmo, now hosted on the site — and the CCC dossier. /web is the live bench console. DM, TP, FIGHT, resultats and dino are the teaching, CTF and game pages.)
 

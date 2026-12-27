@@ -945,6 +945,24 @@ The vocoder, 5,000 frames each way, equal to libgsm bit for bit. The one failure
 :::
 
 
+## The whole phone, on the free ROM
+
+::: {.hl mark="VERDICT: OK"}
+{{< include logs/free-verdict.md >}}
+:::
+<p class="src">osmo-all &#45;&#45;rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk.sh demo free-call · 2026-12-27</p>
+
+- The same test as for TI's ROM, only the ROM changes: location update, two calls, voice down out of the free vocoder, a 1 kHz tone up and back through the echo [VERIFIED]{.tag}
+- Full Rate speech. Emulated: the free ROM has not run on a real chip
+
+::: {.notes}
+Look at the last line: VERDICT OK.
+The same test as in chapter 4, and only the ROM changes. No TI code in the DSP. The phone registers, it calls, and the voice works both ways, on a stock Osmocom network.
+It is Full Rate, and it is emulated: I have not run it on a real chip.
+You can install it and check it yourself.
+:::
+
+
 ## The price
 
 - Sync burst: 116,061 cycles per frame at most, TI's ROM 27,650. 24 % of the 480,000-cycle frame [OBSERVED]{.tag}
@@ -961,7 +979,7 @@ The real price is under noise. My ROM decides each bit, hard; TI's keeps soft va
 
 - The phone's own firmware and TI's DSP ROM, unmodified, on a PC: LU, SMS, calls with A5/1, voice both ways [VERIFIED]{.tag}
 - The magic 23: the SB window margin, in the ROM and in TI's sources [VERY LIKELY]{.tag}
-- A free DSP ROM: 30 of 31 on the bench [VERIFIED]{.tag}. On the whole phone, LU and call: [OPEN]{.tag .open}
+- A free DSP ROM: 30 of 31 on the bench [VERIFIED]{.tag}. On the whole phone, LU, calls, voice both ways [VERIFIED]{.tag}
 - Every block through the TI ROM, always, in every run: [OPEN]{.tag .open}. GPRS: not there
 - The C54x core against TI's worked examples: 210 of 210 pass, 22 not assembled yet
 - Packaged: `ppa:pl4ystore/ppa`, Ubuntu 24.04, `apt install osmo-all`
@@ -969,7 +987,7 @@ The real price is under noise. My ROM decides each bit, hard; TI's keeps soft va
 ::: {.notes}
 Where we are now. The phone's own firmware and TI's DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways.
 The magic 23 has a name again.
-A free ROM passes 30 of 31 on the bench. On the whole phone, a location update and a call: not shown yet.
+A free ROM passes 30 of 31 on the bench. And the whole phone runs on it: location update, calls, voice both ways.
 Proving that every block, always, goes through the TI ROM: still open. GPRS: not there. I prefer to tell you before you find it in the repo.
 :::
 
@@ -1104,9 +1122,9 @@ sudo apt update && sudo apt install -y osmo-banc-repo
 sudo apt update && sudo apt install -y osmo-all   # osmo-dsp: without gr-gsm; osmo-grgsm: gr-gsm mode
 sudo dspcon --dl-rom-web                          # once, TI mode: the DSP ROM from FreeCalypso, in no package
 sudo qosmocon --dl-l1-web                         # once: the layer 1 firmware
-sudo osmo-all tmux                                # everything, one tmux session
+sudo osmo-all pbx tmux                            # everything, one tmux session (pbx: the 600)
 telnet 127.0.0.1 4247                             # the phone: enable, call 1 600
-dspcon -r /opt/GSM/c54x_exe/rom-libre/images      # free mode: the free ROM, shipped in c54x-exe (whole phone: open)
+sudo osmo-all stop; sudo osmo-all --rom-free pbx tmux   # free mode: the whole phone on the free ROM, no TI ROM needed
 # boot: virt_calypso, the Calypso machine in QEMU (chapter 1)
 git clone https://github.com/qemu/qemu ~/qemu && git -C ~/qemu checkout f71afb409a87
 git clone https://github.com/bbaranoff/virt_calypso && cd virt_calypso && ./install.sh ~/qemu

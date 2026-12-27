@@ -7,14 +7,19 @@
 #   ./talk.sh check             what this machine has, and which demos it can run: nothing is changed
 #   ./talk.sh install           the bench, from the PPA (Ubuntu 24.04)
 #   ./talk.sh demo NAME...      run these demos again, each one checked on its own logs
-#   ./talk.sh cold | bench      all the demos that need only Docker | that need the bench
+#   ./talk.sh cold | bench      the demos on a blank Ubuntu (Docker) | the demos on the bench (the PPA)
+#   ./talk.sh slides            the slides again, from the takes of the copy; when « demo free-call » is OK, the
+#                               deck says it: one more slide with its log, « open » becomes « verified »
 #   ./talk.sh all               cold, bench, then the slides rendered with the new takes
-#   ./talk.sh stop              stops the bench
+#   ./talk.sh stop              stops the bench (and removes the two sound devices if this script made them)
 #   -n, --dry-run               with demo, cold, bench, all: say what would run, run nothing
 #
 # THE TAKES OF THE REPOSITORY ARE NEVER TOUCHED: everything runs in a copy, TALK_WORK
 # (default ~/talk-work). A demo that fails gets its committed take back in the copy.
 # A demo is OK when its LOGS prove it, not because a script ended: the recorders exit 0 anyway.
+# THE BENCH IS THE PPA: osmo-all, the packages people install. Docker is only a blank Ubuntu, for what is
+# rebuilt from source (boot, toa23, rom-libre). osmo-minioperator is not used any more: the take of the slide
+# « The verdict » (demos/dsp, 8 Nov, before the PPA) stays as it is; « demo verdict » writes demos/verdict.
 # Exit status: 0 = everything asked is OK, 1 = at least one KO, 3 = no KO but something skipped.
 #
 # Settings: TALK_WORK, HARVARD (c54x_exe/harvard.sh), FIRMWARE and OSMO_GTK (clones of bbaranoff/firmware,
@@ -34,17 +39,17 @@ dsp-onoff|ti|3. TI mode|the DSP paused in the middle of a call, then resumed
 rssi|ti|4. who does the work|the OsmocomBB rssi firmware on the phone screen
 magnetite|magnetite|4. who does the work|TI firmware: registers, calls 600, reads an SMS
 dsp-dump|ti|4. who does the work|the DSP dumps its own ROM, diffed with a real phone
-verdict|docker|4. who does the work|verif.sh: location update, two calls, voice both ways
+verdict|ti|4. who does the work|TI ROM: location update, two calls, voice both ways
 toa23|docker|5. the magic 23|reproduce.sh, cold, on a blank Ubuntu
 rom-libre|docker|6. free mode|the free ROM built from source, dsp_tester, the vocoder
-uplink|docker|bonus|« hello 40c3 », from the phone to the network
-free-call|free|not in the deck|the slide says OPEN: the whole phone on the free ROM, up to the call'
+uplink|ti|bonus|« hello 40c3 », from the phone to the network
+free-call|free|6. free mode|the whole phone on the free ROM: the same verdict'
 
 say()  { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 err()  { printf 'talk.sh: %s\n' "$*" >&2; }
 have() { command -v "$1" >/dev/null 2>&1; }
 champ() { printf '%s\n' "$DEMOS" | awk -F'|' -v n="$1" -v c="$2" '$1 == n { print $c }'; }
-noms()  { printf '%s\n' "$DEMOS" | awk -F'|' -v k="$1" '$1 != "free-call" && (k == "all" || (k == "cold") == ($2 == "docker")) { print $1 }'; }
+noms()  { printf '%s\n' "$DEMOS" | awk -F'|' -v k="$1" 'k == "all" || (k == "cold") == ($2 == "docker") { print $1 }'; }
 
 # --- the talk: this repository, or a clone when the script was downloaded alone ------------------
 SRC=""
@@ -103,9 +108,13 @@ preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
       y=${DUMP_REEL:-/root/.cache/dspcon/dsp-rom-3606-dump.txt}
       [ -r "$y" ] || { echo "$x lines dumped (no reference dump here: not compared)"; return 0; }
       cmp -s <(dump "$d/$n/logs/qosmocon.log") <(dump "$y") && echo "$x lines, equal to the real phone's" || { echo "differs from the real phone's dump"; return 1; } ;;
-    verdict)
+    verdict|free-call)
+      [ -s "$d/$n/logs/verdict.log" ] || { echo "no take: verdict.log absent"; return 1; }
+      x=$(grep -a '^VERDICT: ' "$d/$n/logs/verdict.log" 2>/dev/null | tail -1); [ -n "$x" ] || { echo "no verdict (the test did not reach its end)"; return 1; }
+      echo "${x#VERDICT: }"; [[ $x = "VERDICT: OK"* ]] ;;
+    verdict-deck)  # the take of the slide, 8 Nov, osmo-minioperator
       grep -q '^verif.sh exit status: 0$' "$d/dsp/logs/run.log" 2>/dev/null || { echo "verif.sh: $(grep -m1 'exit status' "$d/dsp/logs/run.log" 2>/dev/null || echo 'no exit status')"; return 1; }
-      echo "verif.sh exits 0" ;;
+      echo "verif.sh exits 0 (the slide's take, 8 Nov, before the PPA)" ;;
     toa23)
       grep -aqE 'exit status 0' "$d/$n/casts/toa23.cast" 2>/dev/null && [ -s "$d/$n/logs/summary.txt" ] || { echo "reproduce.sh did not exit 0"; return 1; }
       video "$d/$n/videos/$n.mp4" || return 1
@@ -114,8 +123,7 @@ preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
       x=$(grep -a '^bilan' "$d/$n/logs/tester.log" 2>/dev/null | tail -1); [ -n "$x" ] || { echo "no take: tester.log absent"; return 1; }
       [ "$(printf '%s' "$x" | grep -o '[0-9]* PASS' | cut -d' ' -f1)" -ge 30 ] || { echo "$x"; return 1; }
       video "$d/$n/videos/$n.mp4" && echo "$x" ;;
-    uplink) video "$d/$n/videos/$n.mp4" && echo "a sound: listen to it" ;;
-    free-call) [ -s "$d/$n/logs/verdict.txt" ] && cat "$d/$n/logs/verdict.txt" && grep -q '^OK' "$d/$n/logs/verdict.txt" ;;
+    uplink) video "$d/$n/videos/$n.mp4" && echo "what Asterisk receives from the phone: listen to it" ;;
   esac
 }
 
@@ -132,6 +140,7 @@ manque() { # NAME: what this machine lacks for it (nothing printed: it can run)
     rssi) for c in Xvfb xdotool ffmpeg; do have "$c" || m+=" $c"; done ;;
     magnetite) for c in magnetite-film xdotool xwininfo ffmpeg; do have "$c" || m+=" $c"; done; [ -n "${DISPLAY:-}" ] || m+=" a-desktop(DISPLAY)" ;;
   esac
+  case $1 in verdict|free-call|uplink) for c in pactl parec pacat; do have "$c" || m+=" $c"; done; [ "$1" != uplink ] || have ffmpeg || m+=" ffmpeg" ;; esac
   case $1 in arm|dsp-onoff|dsp-dump) have gdb-multiarch || m+=" gdb-multiarch"; [ "$1" != dsp-onoff ] || have sox || m+=" sox" ;;
     grgsm-iq) for c in grgsm_livemon grgsm_capture grgsm_decode; do have $c || m+=" $c"; done ;; esac
   case $need in ti|magnetite) [ "$(id -u)" != 0 ] || [ -s "${DSPCON_ROM:-/root/.cache/dspcon/rom}/calypso_dsp.PROM0.bin" ] || m+=" the-DSP-ROM(dspcon --dl-rom-web)" ;;
@@ -173,29 +182,184 @@ sources() { # the trees the recorders look for in the author's home
 # --- the bench, in the mode the demo needs ------------------------------------------------------------
 MODE=""
 banc() { # ti|grgsm|free
+  if [ "$1" != grgsm ]; then son || return 1; voix_ok || MODE=""; fi
   [ "$MODE" = "$1" ] && return 0
   local o; case $1 in ti) o=--rom-ti ;; grgsm) o=--no-rom ;; free) o=--rom-free ;; esac
-  say "the bench: osmo-all $o pbx"
+  say "the bench, from the PPA: osmo-all $o pbx"
+  dpkg-query -W osmo-all osmo-dsp qosmo c54x-exe osmo-banc-interface 2>/dev/null
   osmo-all stop >/dev/null 2>&1; sleep 2
-  OSMO_ALL_GDB=0 osmo-all "$o" pbx </dev/null || { MODE=""; return 1; }     # gdb: the scenes open their own
+  # gdb: the scenes open their own. The bench outlives this script: it must not keep our files open (3 to 99)
+  ( for f in {3..99}; do eval "exec $f>&-"; done; OSMO_ALL_GDB=0 exec osmo-all "$o" pbx </dev/null ) || { MODE=""; return 1; }
   MODE=$1
+}
+# the sound: gsm_audio is the phone's loudspeaker, gsm_mic its microphone, two null sinks in the sound server
+# of the desktop. Without them the bench takes the real loudspeaker and microphone, and nothing can be measured.
+son() {
+  local s k id ps=${PULSE_SERVER:-}
+  if [ -n "$ps" ] || ! pactl info >/dev/null 2>&1; then
+    for s in "${ps#unix:}" "/run/user/$(id -u "$MOI")/pulse/native" /run/user/*/pulse/native; do
+      [ -S "$s" ] && PULSE_SERVER="unix:$s" pactl info >/dev/null 2>&1 && { export PULSE_SERVER="unix:$s"; break; }; done
+  fi
+  pactl info >/dev/null 2>&1 || { err "no sound server: open the desktop session, or set PULSE_SERVER"; return 1; }
+  for k in gsm_audio gsm_mic; do
+    pactl list short sinks | cut -f2 | grep -qx "$k" && continue
+    id=$(pactl load-module module-null-sink "sink_name=$k" rate=8000 channels=1) || { err "cannot make the sound device $k"; return 1; }
+    echo "$id $k" >> "$WORK/.sinks"; echo "sound device made: $k (./talk.sh stop removes it)"
+  done
+}
+son_retire() { # only what son() made, and only if the module is still that one
+  [ -f "$WORK/.sinks" ] || return 0
+  local id k; son_serveur_seul || return 0
+  while read -r id k; do pactl list short modules | grep -qE "^${id}[[:space:]]+module-null-sink[[:space:]].*sink_name=$k( |$)" && pactl unload-module "$id"; done < "$WORK/.sinks"
+  rm -f "$WORK/.sinks"
+}
+son_serveur_seul() { pactl info >/dev/null 2>&1 || { local s="/run/user/$(id -u "$MOI")/pulse/native"; [ -S "$s" ] && export PULSE_SERVER="unix:$s" && pactl info >/dev/null 2>&1; }; }
+voix_ok() { # the running voice port plays into gsm_audio (it chooses its devices once, when it starts)
+  local r=${INTERFACE_RUN:-/tmp/interface} p; p=$(cat "$r/voix.pid" 2>/dev/null)
+  [ -n "$p" ] && kill -0 "$p" 2>/dev/null && grep -aq -- '-> gsm_audio ;' "$r/voix.log" 2>/dev/null
 }
 vty() { python3 -I "$D/commun/vty.py" 4247 "$@" 2>/dev/null; }
 jusqua() { local n=$1 i; shift; for ((i = 0; i < n; i++)); do "$@" && return 0; sleep 1; done; return 1; }
 campe() { grep -q 'MM idle, normal service' <<< "$(vty 'show ms')"; }
-canal() { grep -q '!Up!' <<< "$(asterisk -rx 'core show channels concise' 2>/dev/null)"; }
-appel_libre() { # the whole phone on the free ROM: camped, a call to 600 held 20 s, hung up, camped again
-  local L=$D/free-call/logs v t; mkdir -p "$L"; v=$L/verdict.txt
-  { if ! jusqua 180 campe; then echo "KO: not registered after 180 s"
-    else
-      for t in 1 2 3; do vty 'call 1 600' >/dev/null; jusqua 20 canal && break; sleep 5; done
-      if ! canal; then echo "KO: registered, but no call in 3 tries"
-      else sleep 20
-        if ! canal; then echo "KO: the call dropped before 20 s"
-        else vty 'call 1 hangup' >/dev/null
-          jusqua 60 campe && echo "OK: registered, call to 600 up for 20 s, hung up, back on the cell" || echo "KO: the phone does not come back after the call"
-        fi; fi; fi; } > "$v"
-  cp /tmp/osmo-all/{dspcon,qosmocon,mobile}.log "$L/" 2>/dev/null; cat "$v"
+# the room's microphone is looped into gsm_mic by the bench: unplugged during a measure, plugged back after
+BOUCLES=()
+micro_coupe() {
+  local id nom args
+  while IFS=$'\t' read -r id nom args; do
+    [ "$nom" = module-loopback ] && [[ " $args " = *" sink=gsm_mic "* ]] || continue
+    pactl unload-module "$id" && BOUCLES+=("$args") && echo "the room's microphone is unplugged for the test"
+  done < <(pactl list short modules)
+}
+micro_rend() { local a; for a in ${BOUCLES[@]+"${BOUCLES[@]}"}; do pactl load-module module-loopback $a >/dev/null; done; BOUCLES=(); }
+
+parole() { # NAME CALLS: registered, CALLS calls to 600, the voice measured both ways -> NAME/logs/verdict.log, NAME/audio
+  local d=$D/$1 rc; mkdir -p "$d/logs" "$d/audio"; rm -f "$d"/audio/call*.wav
+  trap micro_rend EXIT; trap 'exit 143' TERM
+  { echo "date_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; dpkg-query -W osmo-all osmo-dsp qosmo c54x-exe osmo-banc-interface osmo-bts-trx 2>/dev/null
+    echo "bench: osmo-all $([ "$1" = free-call ] && echo --rom-free || echo --rom-ti) pbx"; } > "$d/logs/verdict.log"
+  if ! jusqua "${LU_MAX:-300}" campe; then echo "VERDICT: FAILED - the phone is not registered after ${LU_MAX:-300} s" | tee -a "$d/logs/verdict.log"; rc=1
+  else
+    echo "registered: MM idle, normal service" | tee -a "$d/logs/verdict.log"; sleep "${REPOS:-10}"
+    micro_coupe
+    python3 -I -u <(voix_py) "$D/commun/vty.py" "$d/audio" "$2" 2>&1 | tee -a "$d/logs/verdict.log"; rc=${PIPESTATUS[0]}
+    micro_rend
+  fi
+  cp /tmp/osmo-all/{dspcon,qosmocon,mobile}.log "${INTERFACE_RUN:-/tmp/interface}/voix.log" "$d/logs/" 2>/dev/null
+  return "$rc"
+}
+voix_py() { cat <<'PY'
+# The verdict, after verif.sh of osmo-minioperator, on the bench of the PPA. For each call to 600:
+#   call     the channel is Up in Asterisk
+#   DL voice Asterisk's announcement comes out of the phone (gsm_audio)
+#   UL voice 4 s of 1 kHz into the phone's microphone (gsm_mic), once Asterisk is in Echo(), come back
+import array, math, os, subprocess, sys, time, wave
+VTY, OUT, N = sys.argv[1], sys.argv[2], int(sys.argv[3])
+F, SEUIL_DL, SEUIL_TON = 8000, 300.0, 0.4
+
+def vty(c): return subprocess.run([sys.executable, "-I", VTY, "4247", c], capture_output=True, text=True).stdout
+def ast(c): return subprocess.run(["asterisk", "-rx", c], capture_output=True, text=True).stdout
+def canal():
+    """(state, application) of the call in Asterisk, or None"""
+    for l in ast("core show channels concise").splitlines():
+        c = l.split("!")
+        if len(c) > 6 and c[4] == "Up": return c[4], c[5]
+def attendre(s, f):
+    t = time.time()
+    while time.time() - t < s:
+        if f(): return True
+        time.sleep(0.5)
+    return False
+def raccrocher():
+    vty("call 1 hangup")
+    if not attendre(10, lambda: not canal()):
+        ast("channel request hangup all"); attendre(10, lambda: not canal())
+def rms(s): return math.sqrt(sum(x * x for x in s) / len(s)) if s else 0.0
+def part_1k(s):
+    k = 2 * math.cos(2 * math.pi * 1000 / F); a = b = 0.0
+    for x in s: a, b = x + k * a - b, a
+    tot = sum(x * x for x in s)
+    return 2 * (a * a + b * b - k * a * b) / len(s) / tot if tot else 0.0
+def fenetres(s, pas): return (s[i:i + F] for i in range(0, len(s) - F + 1, pas))
+TON = array.array("h", (int(8000 * math.sin(2 * math.pi * 1000 * i / F)) for i in range(4 * F))).tobytes()
+
+def appel(i):
+    raw = os.path.join(OUT, "call%d.raw" % i)
+    def lu(depuis=0):
+        with open(raw, "rb") as f:
+            f.seek(2 * depuis); b = f.read()
+        return array.array("h", b[:len(b) // 2 * 2])
+    r = {"up": False, "echo": False, "tenu": False, "dl": 0.0, "ul": 0.0}
+    with open(raw, "wb") as f:
+        rec = subprocess.Popen(["parec", "--device=gsm_audio.monitor", "--format=s16le", "--rate=%d" % F, "--channels=1", "--raw"], stdout=f)
+        try:
+            time.sleep(1)
+            for essai in range(3):
+                vty("call 1 600")
+                if attendre(25, canal): r["up"] = True; break
+                raccrocher(); time.sleep(8)
+            if not r["up"]: return r
+            debut = len(lu())
+            r["echo"] = attendre(90, lambda: (canal() or ("", ""))[1] == "Echo")
+            r["dl"] = max((rms(w) for w in fenetres(lu(debut), F // 2)), default=0.0)
+            if not r["echo"]: return r
+            time.sleep(2); marque = len(lu())          # the end of the announcement is still in the pipes
+            subprocess.run(["pacat", "--playback", "--device=gsm_mic", "--format=s16le", "--rate=%d" % F, "--channels=1", "--raw"], input=TON)
+            time.sleep(4)
+            # a window of near silence is not a tone: it must also be loud enough
+            r["ul"] = max((part_1k(w) for w in fenetres(lu(marque), F // 4) if rms(w) > SEUIL_DL / 3), default=0.0)
+            r["tenu"] = canal() is not None
+            return r
+        finally:
+            raccrocher(); rec.terminate(); rec.wait()
+            s = lu(); os.remove(raw)
+            with wave.open(raw[:-4] + ".wav", "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(F); w.writeframes(s.tobytes())
+
+on = lambda b: "yes" if b else "NO"
+bons = 0; manque = set()
+for i in range(1, N + 1):
+    print("call %d/%d to 600 ..." % (i, N))
+    r = appel(i); dl, ul = r["dl"] > SEUIL_DL, r["ul"] > SEUIL_TON
+    for b, m in ((r["up"], "no call"), (dl, "no downlink voice"), (ul, "no uplink voice"), (r["tenu"], "the call did not hold")):
+        if not b: manque.add(m)
+    ok = r["up"] and dl and ul and r["tenu"]; bons += ok
+    print("call %d: %s | established %s | DL voice %s (max RMS %.0f) | UL voice, 1 kHz echo %s (share %.2f) | held %s"
+          % (i, "OK" if ok else "FAILED", on(r["up"]), on(dl), r["dl"], on(ul), r["ul"], on(r["tenu"])))
+    if not attendre(60, lambda: "MM idle, normal service" in vty("show ms")):
+        manque.add("the phone did not come back to the cell"); break
+    time.sleep(3)
+if bons == N and not manque:
+    print("VERDICT: OK - registered, %d calls out of %d, voice down and up, back on the cell" % (bons, N)); sys.exit(0)
+print("VERDICT: FAILED - %d calls OK out of %d: %s" % (bons, N, ", ".join(sorted(manque)))); sys.exit(1)
+PY
+}
+montante() { # « hello 40c3 » into the phone's microphone, recorded as Asterisk receives it, then the MP4
+  local e=$WORK/echotest.py r=$WORK/echo a=/var/spool/asterisk/monitor
+  trap micro_rend EXIT; trap 'exit 143' TERM
+  # echotest.py reads the call in the mobile's log of osmo-minioperator: here, in Asterisk
+  python3 -I - "$D/osmo/echotest.py" "$e" <<'PY' || return 1
+import re, sys
+s = open(sys.argv[1]).read()
+neuf = """def cc_depuis(pos, vu=[False]):
+    # from Asterisk: ACTIVE, NULL once the call is over, None before it is up
+    c = canal()
+    if c and c[0] == "Up": vu[0] = True; return "ACTIVE"
+    return "NULL" if vu[0] and not c else None
+
+
+"""
+s, n = re.subn(r"def cc_depuis\(pos\):.*?(?=def taille\(\))", lambda _: neuf, s, flags=re.S)
+if n != 1: sys.exit("talk.sh: osmo/echotest.py has changed, cc_depuis not found")
+s = s.replace("/tmp/c54x-pont/mobile.log", "/tmp/osmo-all/mobile.log").replace("the TI ROM (osmo-minioperator)", "the TI ROM (osmo-all, from the PPA)")
+open(sys.argv[2], "w").write(s)
+PY
+  [ -d $a ] || { mkdir -p $a; chown --reference=/var/spool/asterisk $a; }
+  jusqua "${LU_MAX:-300}" campe || { err "the phone is not registered"; return 1; }
+  sleep "${REPOS:-10}"; micro_coupe; rm -rf "$r"
+  COLUMNS=103 LINES=41 ECHO_LIVE=1 timeout 240 python3 -I "$e" -f "$D/osmo/hello40c3.wav" --duree 6 --rec "$r" > "$JOURNAL/uplink-screen.log"
+  micro_rend
+  [ -s "$r/ul.wav" ] || { err "no uplink recorded: $JOURNAL/uplink-screen.log"; return 1; }
+  "$D/osmo/uplink-mp4.sh" "$r"
 }
 
 lancer() { # NAME
@@ -211,21 +375,21 @@ lancer() { # NAME
                 OSMO_ALL_MAGNETITE=${OSMO_ALL_MAGNETITE:-$FIRMWARE/magnetite/c139-flash.img} OSMO_C123_GTK=${OSMO_C123_GTK:-$OSMO_GTK/tools/osmo-c123-gtk.py} \
                   magnetite-film -b -a -o "$D/magnetite/videos/magnetite.mp4"
                 journalctl -u osmo-msc --since "$t0" --no-pager > "$D/magnetite/logs/msc.log" ;;
-    verdict)    "$D/make-all.sh" rec-dsp ;;
+    verdict)    parole verdict 2 ;;
     toa23)      "$D/toa23/run.sh" && (cd "$D/toa23" && ../cast2mp4.sh casts/toa23.cast videos/toa23.mp4) ;;
     rom-libre)  "$D/rom-libre/run.sh" --mp4 ;;
-    uplink)     "$D/make-all.sh" rec-uplink ;;
-    free-call)  appel_libre ;;
+    uplink)     montante ;;
+    free-call)  parole free-call 2 ;;
   esac
 }
 
 # --- run, check, report -------------------------------------------------------------------------------
 declare -a BILAN=(); KO=0; SAUT=0
-dossier() { case $1 in boot) echo demo1 ;; verdict) echo dsp ;; rssi) echo screens ;; *) echo "$1" ;; esac; }
+dossier() { case $1 in boot) echo demo1 ;; rssi) echo screens ;; *) echo "$1" ;; esac; }
 vider() { # the old evidence out of the way: what is checked afterwards comes from this run
   local x=$D/$1
   case $2 in boot) rm -f "$x/logs/boot.log" "$x/casts/boot.cast" "$x/videos/boot.mp4" ;; rssi) rm -f "$x"/rssi.* ;;
-    verdict) rm -f "$x"/logs/*.log "$x/casts/dsp.cast" ;; *) rm -f "$x"/logs/* "$x"/casts/* "$x"/videos/* 2>/dev/null ;; esac
+    *) rm -f "$x"/logs/* "$x"/casts/* "$x"/videos/* 2>/dev/null ;; esac
 }
 faire() { # NAME
   local n=$1 m f p rc log t0=$SECONDS
@@ -236,7 +400,7 @@ faire() { # NAME
   log=$JOURNAL/$n.log
   # 9>&-: the bench outlives this script, it must not keep its lock
   lancer "$n" > >(tee "$log" 9>&-) 2>&1 </dev/null 9>&- &
-  local pid=$!; ( sleep $((DEMO_MAX * 60)); echo "talk.sh: $n: more than $DEMO_MAX min, stopped" >> "$log"; pkill -TERM -P $pid; kill $pid ) 2>/dev/null 9>&- & local garde=$!
+  local pid=$!; ( sleep $((DEMO_MAX * 60)) || exit; echo "talk.sh: $n: more than $DEMO_MAX min, stopped" >> "$log"; pkill -TERM -P $pid; kill $pid ) 2>/dev/null 9>&- & local garde=$!
   wait $pid; rc=$?; pkill -P $garde 2>/dev/null; kill $garde 2>/dev/null; wait $garde 2>/dev/null
   # lancer ran in a subshell: what it did to the bench is read back, not assumed
   MODE=$(mode_reel)
@@ -262,7 +426,7 @@ bilan() {
     printf '%s %-10s %s\n' "$s" "$n" "$t"; done
 }
 racine() { [ "$(id -u)" = 0 ] || { have sudo || { err "run it as root"; exit 1; }
-  exec sudo --preserve-env=DISPLAY,XAUTHORITY,PULSE_SERVER,TALK_WORK,HARVARD,FIRMWARE,OSMO_GTK,DEMO_MAX,DSPCON_ROM,DSPCON_ROM_LIBRE,DUMP_FIRMWARE,DUMP_REEL "$SELF" "$@"; }; }
+  exec sudo --preserve-env=DISPLAY,XAUTHORITY,PULSE_SERVER,TALK_WORK,LU_MAX,HARVARD,FIRMWARE,OSMO_GTK,DEMO_MAX,DSPCON_ROM,DSPCON_ROM_LIBRE,DUMP_FIRMWARE,DUMP_REEL "$SELF" "$@"; }; }
 rendre() { [ "$(id -u)" = 0 ] && [ "$MOI" != root ] && [ -d "$WORK" ] && chown -R "$MOI": "$WORK" 2>/dev/null; return 0; }
 
 demos() { # NAME...
@@ -276,10 +440,63 @@ demos() { # NAME...
   fi
   for n in "$@"; do faire "$n"; done
 }
+deck_libre() { # the deck follows the take of free-call: nothing is changed without its VERDICT: OK
+  local q=$WORK/talk/quarto l=$D/free-call/logs/verdict.log
+  [ "$SRC" = "$WORK/talk" ] || cp "$SRC/quarto/talk.qmd" "$q/talk.qmd"        # always from the author's text
+  if ! preuve "$D" free-call >/dev/null; then echo "free-call: no OK take, the deck keeps « open »"; return 0; fi
+  python3 -I - "$q/talk.qmd" "$l" "$q/logs/free-verdict.md" <<'PY'
+import re, sys
+qmd, log, out = sys.argv[1:]
+L = open(log, encoding="utf-8", errors="replace").read().splitlines()
+garde = [l for l in L if re.match(r"registered: |call \d+: |VERDICT: ", l)]
+open(out, "w", encoding="utf-8").write("```{.log}\n" + "\n".join(garde) + "\n```\n")
+ver = dict(m.groups() for m in (re.match(r"(\S+)\s+\S*git\d+\.([0-9a-f]+)", l) for l in L) if m)
+jour = next((l.split()[1][:10] for l in L if l.startswith("date_utc: ")), "date not recorded")
+n = int(re.search(r"(\d+) calls out of", garde[-1]).group(1)); appels = {1: "one call", 2: "two calls", 3: "three calls"}.get(n, "%d calls" % n)
+s = open(qmd, encoding="utf-8").read()
+if "logs/free-verdict.md" in s: print("the deck already has the slide of the free ROM"); sys.exit(0)
+SLIDE = """## The whole phone, on the free ROM
+
+::: {.hl mark="VERDICT: OK"}
+{{< include logs/free-verdict.md >}}
+:::
+<p class="src">osmo-all &#45;&#45;rom-free pbx, from the PPA · c54x-exe %s, qosmo %s · talk.sh demo free-call · %s</p>
+
+- The same test as for TI's ROM, only the ROM changes: location update, %s, voice down out of the free vocoder, a 1 kHz tone up and back through the echo [VERIFIED]{.tag}
+- Full Rate speech. Emulated: the free ROM has not run on a real chip
+
+::: {.notes}
+Look at the last line: VERDICT OK.
+The same test as in chapter 4, and only the ROM changes. No TI code in the DSP. The phone registers, it calls, and the voice works both ways, on a stock Osmocom network.
+It is Full Rate, and it is emulated: I have not run it on a real chip.
+You can install it and check it yourself.
+:::
+
+
+""" % (ver.get("c54x-exe", "?"), ver.get("qosmo", "?"), jour, appels)
+def une(a, b):
+    global s
+    if s.count(a) != 1: sys.exit("talk.sh: talk.qmd has changed, found %d times instead of once: %s" % (s.count(a), a))
+    s = s.replace(a, b)
+une("## The price\n", SLIDE + "## The price\n")
+une("On the whole phone, LU and call: [OPEN]{.tag .open}", "On the whole phone, LU, calls, voice both ways [VERIFIED]{.tag}")
+une("On the whole phone, a location update and a call: not shown yet.", "And the whole phone runs on it: location update, calls, voice both ways.")
+une("dspcon -r /opt/GSM/c54x_exe/rom-libre/images      # free mode: the free ROM, shipped in c54x-exe (whole phone: open)",
+    "sudo osmo-all stop; sudo osmo-all --rom-free pbx tmux   # free mode: the whole phone on the free ROM, no TI ROM needed")
+# call 1 600 is answered by Asterisk: osmo-all starts it with « pbx » only
+une("sudo osmo-all tmux                                # everything, one tmux session", "sudo osmo-all pbx tmux                            # everything, one tmux session (pbx: the 600)")
+open(qmd, "w", encoding="utf-8").write(s)
+print("the deck: free ROM verified, take of", jour)
+PY
+}
 slides() {
   say "the slides, with the new takes"
+  deck_libre || { KO=1; BILAN+=("KO|slides|talk.qmd could not follow the take of free-call"); return; }
   if "$D/make-all.sh" sync slides 2>&1 | tee "$JOURNAL/slides.log" && [ -s "$WORK/talk/quarto/talk.html" ]; then
     BILAN+=("OK|slides|file://$WORK/talk/quarto/talk.html")
+    echo; echo "to put it in your repository, once you have looked at it:"
+    echo "  cd $WORK/talk && cp quarto/talk.qmd quarto/talk.html $SRC/quarto/ && cp script.txt $SRC/"
+    [ ! -f "$WORK/talk/quarto/logs/free-verdict.md" ] || echo "  cp quarto/logs/free-verdict.md $SRC/quarto/logs/ && cp -rT quarto/demos/free-call $SRC/quarto/demos/free-call"
   else KO=1; BILAN+=("KO|slides|$JOURNAL/slides.log"); fi
 }
 fin() { bilan; [ $KO = 1 ] && exit 1; [ $SAUT = 1 ] && exit 3; exit 0; }
@@ -293,7 +510,8 @@ case $CMD in
         printf '%s\n' "$DEMOS" | awk -F'|' '{ printf "%-10s  %-10s  %-24s %s\n", $1, $2, $3, $4 }'
         echo; echo "./talk.sh --help: the commands" ;;
   verify) trouver_talk || exit 1
-        for n in $(noms all); do if p=$(preuve "$SRC/quarto/demos" "$n"); then BILAN+=("OK|$n|$p")
+        for n in $(noms all); do k=$n; [ "$n" != verdict ] || [ -d "$SRC/quarto/demos/verdict" ] || k=verdict-deck
+          if p=$(preuve "$SRC/quarto/demos" "$k"); then BILAN+=("OK|$n|$p")
           else case $p in "no take"*) SAUT=1; BILAN+=("SKIP|$n|$p") ;; *) KO=1; BILAN+=("KO|$n|$p") ;; esac; fi; done; fin ;;
   deck) trouver_talk || exit 1; H=$SRC/quarto/talk.html; [ -s "$H" ] || { err "no $H"; exit 1; }
         while IFS= read -r f; do [ -s "$SRC/quarto/$f" ] || { err "missing in the deck: $f"; KO=1; }; done \
@@ -301,7 +519,7 @@ case $CMD in
         [ $KO = 0 ] || exit 1
         echo "every video and picture is there. The talk: file://$H"
         if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && have xdg-open && [ "$(id -u)" != 0 ]; then xdg-open "$H" >/dev/null 2>&1 & fi ;;
-  check) for n in $(noms all) free-call; do m=$(manque "$n")
+  check) for n in $(noms all); do m=$(manque "$n")
           [ -z "$m" ] && BILAN+=("OK|$n|can run") || { SAUT=1; BILAN+=("SKIP|$n|missing: $m"); }; done
         [ "$(id -u)" = 0 ] || echo "(not root: the TI ROM, in /root/.cache, is not looked for)"
         echo "disk: $(df -h --output=avail "$CHEZ" | tail -1 | tr -d ' ') free; $(nproc) cores"; fin ;;
@@ -314,7 +532,8 @@ case $CMD in
   demo) [ $# -gt 0 ] || { err "which one? ./talk.sh list"; exit 2; }
         [ $SEC = 1 ] || racine "${ARGS[@]}"; demos "$@"; fin ;;
   cold|bench) [ $SEC = 1 ] || racine "${ARGS[@]}"; demos $(noms $CMD); fin ;;
+  slides) racine "${ARGS[@]}"; demos; slides; fin ;;
   all)  [ $SEC = 1 ] || racine "${ARGS[@]}"; demos $(noms cold) $(noms bench); [ $SEC = 1 ] || slides; fin ;;
-  stop) racine "${ARGS[@]}"; osmo-all stop ;;
+  stop) racine "${ARGS[@]}"; osmo-all stop; son_retire ;;
   *) err "unknown command: $CMD (./talk.sh --help)"; exit 2 ;;
 esac
