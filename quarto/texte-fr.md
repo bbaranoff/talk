@@ -343,6 +343,15 @@ Même banc, autre ROM. 30 tests réussis. 1 échec : un codec de parole, l'EFR, 
 
 Le vocodeur rend la même chose que libgsm, bit pour bit, sur 5 000 trames dans chaque sens.
 
+### The whole phone, on the free ROM
+Et le téléphone complet ? Regardez la dernière ligne : VERDICT OK.
+
+C'est le même test que pour la ROM de TI. Une seule chose change : la ROM. Il n'y a plus de code de TI dans le DSP. Le téléphone s'enregistre, il appelle deux fois, et la voix passe dans les deux sens, sur un réseau Osmocom standard.
+
+Deux limites, je vous les donne : c'est de la parole Full Rate, et c'est émulé. Cette ROM n'a jamais tourné sur une vraie puce.
+
+Tout est dans les paquets. Vous pouvez l'installer, et vérifier vous-mêmes.
+
 ### The price
 Le prix. Elle est plus lente : sur le burst de synchro, quatre fois plus de calcul que TI. Ça tient quand même dans un quart de la trame.
 
@@ -355,7 +364,7 @@ TI a eu des années et des ingénieurs. La suite, c'est de rattraper ça.
 
 Où on en est. Avec la ROM de TI et le firmware d'OsmocomBB, non modifiés : enregistrement, SMS, appels, chiffrement, voix.
 
-Avec la ROM libre : 30 tests sur 31. Le téléphone complet, la slide le marque encore ouvert. Depuis le 20 décembre, le firmware de TI tourne dessus : il s'enregistre, et il appelle, avec le chiffrement.
+Avec la ROM libre : 30 tests sur 31. Et le téléphone complet tourne dessus : enregistrement, appels, voix dans les deux sens. Depuis le 20 décembre, le firmware de TI aussi : il s'enregistre, et il appelle, avec le chiffrement.
 
 À ma connaissance, c'est le premier firmware DSP libre pour un baseband GSM, et la première émulation libre d'un tel DSP qui va jusqu'à l'appel.
 

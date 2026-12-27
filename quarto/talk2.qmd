@@ -1426,6 +1426,37 @@ Le vocodeur rend la même chose que libgsm, bit pour bit, sur 5 000 trames dans 
 :::
 
 
+## The whole phone, on the free ROM
+
+::: {.hl mark="VERDICT: OK"}
+{{< include logs/free-verdict.md >}}
+:::
+<p class="src">osmo-all &#45;&#45;rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk.sh demo free-call · 2026-12-27</p>
+
+- The same test as for TI's ROM, only the ROM changes: location update, two calls, voice down out of the free vocoder, a 1 kHz tone up and back through the echo [VERIFIED]{.tag}
+- Full Rate speech. Emulated: the free ROM has not run on a real chip
+
+:::: {.texte lang=fr}
+Et le téléphone complet ? Regardez la dernière ligne : VERDICT OK.
+
+C'est le même test que pour la ROM de TI. Une seule chose change : la ROM. Il n'y a plus de code de TI dans le DSP. Le téléphone s'enregistre, il appelle deux fois, et la voix passe dans les deux sens, sur un réseau Osmocom standard.
+
+Deux limites, je vous les donne : c'est de la parole Full Rate, et c'est émulé. Cette ROM n'a jamais tourné sur une vraie puce.
+
+Tout est dans les paquets. Vous pouvez l'installer, et vérifier vous-mêmes.
+::::
+
+::: {.notes}
+Et le téléphone complet ? Regardez la dernière ligne : VERDICT OK.
+
+C'est le même test que pour la ROM de TI. Une seule chose change : la ROM. Il n'y a plus de code de TI dans le DSP. Le téléphone s'enregistre, il appelle deux fois, et la voix passe dans les deux sens, sur un réseau Osmocom standard.
+
+Deux limites, je vous les donne : c'est de la parole Full Rate, et c'est émulé. Cette ROM n'a jamais tourné sur une vraie puce.
+
+Tout est dans les paquets. Vous pouvez l'installer, et vérifier vous-mêmes.
+:::
+
+
 ## The price
 
 - Sync burst: 116,061 cycles per frame at most, TI's ROM 27,650. 24 % of the 480,000-cycle frame [OBSERVED]{.tag}
@@ -1453,7 +1484,7 @@ TI a eu des années et des ingénieurs. La suite, c'est de rattraper ça.
 
 - The phone's own firmware and TI's DSP ROM, unmodified, on a PC: LU, SMS, calls with A5/1, voice both ways [VERIFIED]{.tag}
 - The magic 23: the SB window margin, in the ROM and in TI's sources [VERY LIKELY]{.tag}
-- A free DSP ROM: 30 of 31 on the bench [VERIFIED]{.tag}. On the whole phone, LU and call: [OPEN]{.tag .open}
+- A free DSP ROM: 30 of 31 on the bench [VERIFIED]{.tag}. On the whole phone, LU, calls, voice both ways [VERIFIED]{.tag}
 - Every block through the TI ROM, always, in every run: [OPEN]{.tag .open}. GPRS: not there
 - The C54x core against TI's worked examples: 210 of 210 pass, 22 not assembled yet
 - Packaged: `ppa:pl4ystore/ppa`, Ubuntu 24.04, `apt install osmo-all`
@@ -1463,7 +1494,7 @@ TI a eu des années et des ingénieurs. La suite, c'est de rattraper ça.
 
 Où on en est. Avec la ROM de TI et le firmware d'OsmocomBB, non modifiés : enregistrement, SMS, appels, chiffrement, voix.
 
-Avec la ROM libre : 30 tests sur 31. Le téléphone complet, la slide le marque encore ouvert. Depuis le 20 décembre, le firmware de TI tourne dessus : il s'enregistre, et il appelle, avec le chiffrement.
+Avec la ROM libre : 30 tests sur 31. Et le téléphone complet tourne dessus : enregistrement, appels, voix dans les deux sens. Depuis le 20 décembre, le firmware de TI aussi : il s'enregistre, et il appelle, avec le chiffrement.
 
 À ma connaissance, c'est le premier firmware DSP libre pour un baseband GSM, et la première émulation libre d'un tel DSP qui va jusqu'à l'appel.
 
@@ -1475,7 +1506,7 @@ Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l'ARM et le D
 
 Où on en est. Avec la ROM de TI et le firmware d'OsmocomBB, non modifiés : enregistrement, SMS, appels, chiffrement, voix.
 
-Avec la ROM libre : 30 tests sur 31. Le téléphone complet, la slide le marque encore ouvert. Depuis le 20 décembre, le firmware de TI tourne dessus : il s'enregistre, et il appelle, avec le chiffrement.
+Avec la ROM libre : 30 tests sur 31. Et le téléphone complet tourne dessus : enregistrement, appels, voix dans les deux sens. Depuis le 20 décembre, le firmware de TI aussi : il s'enregistre, et il appelle, avec le chiffrement.
 
 À ma connaissance, c'est le premier firmware DSP libre pour un baseband GSM, et la première émulation libre d'un tel DSP qui va jusqu'à l'appel.
 
@@ -1638,9 +1669,9 @@ sudo apt update && sudo apt install -y osmo-banc-repo
 sudo apt update && sudo apt install -y osmo-all   # osmo-dsp: without gr-gsm; osmo-grgsm: gr-gsm mode
 sudo dspcon --dl-rom-web                          # once, TI mode: the DSP ROM from FreeCalypso, in no package
 sudo qosmocon --dl-l1-web                         # once: the layer 1 firmware
-sudo osmo-all tmux                                # everything, one tmux session
+sudo osmo-all pbx tmux                            # everything, one tmux session (pbx: the 600)
 telnet 127.0.0.1 4247                             # the phone: enable, call 1 600
-dspcon -r /opt/GSM/c54x_exe/rom-libre/images      # free mode: the free ROM, shipped in c54x-exe (whole phone: open)
+sudo osmo-all stop; sudo osmo-all --rom-free pbx tmux   # free mode: the whole phone on the free ROM, no TI ROM needed
 # boot: virt_calypso, the Calypso machine in QEMU (chapter 1)
 git clone https://github.com/qemu/qemu ~/qemu && git -C ~/qemu checkout f71afb409a87
 git clone https://github.com/bbaranoff/virt_calypso && cd virt_calypso && ./install.sh ~/qemu
