@@ -8,3 +8,6 @@
 *.mp4
 *.zoom1.5
 quarto/i18n-out/
+
+# the trace QEMU leaves where the bench is started
+qemu.log
