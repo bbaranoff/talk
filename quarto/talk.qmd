@@ -142,7 +142,7 @@ Emulating the ARM is the easy half. The DSP is the hard half. This talk is about
 Ten months, from the git history. Three thousand five hundred commits on GitHub in a year; half of them change fewer than 80 lines. February: a Calypso machine in QEMU, and OsmocomBB boots on it.
 Spring: the DSP's shared memory and a radio link. June: the shunt, gr-gsm doing the DSP's job. July: the C54x core, written since April, starts to breathe inside QEMU. End of August: the shunt does a location update, SMS and a call.
 September: the phone and the DSP split into two programs, qosmo and c54x_exe. On the 20th, TI's own ROM finds the cell; two days later, a location update.
-October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, a free ROM, and TI's own firmware registers on the network.
+October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, a free ROM, TI's own firmware registers on the network, and GPRS attaches on TI's ROM.
 :::
 
 ## One phone, three DSPs
@@ -980,7 +980,8 @@ The real price is under noise. My ROM decides each bit, hard; TI's keeps soft va
 - The phone's own firmware and TI's DSP ROM, unmodified, on a PC: LU, SMS, calls with A5/1, voice both ways [VERIFIED]{.tag}
 - The magic 23: the SB window margin, in the ROM and in TI's sources [VERY LIKELY]{.tag}
 - A free DSP ROM: 30 of 31 on the bench [VERIFIED]{.tag}. On the whole phone, LU, calls, voice both ways [VERIFIED]{.tag}
-- Every block through the TI ROM, always, in every run: [OPEN]{.tag .open}. GPRS: not there
+- GPRS, on TI's ROM: attaches 11 times of 11, in 11 to 18 s; ping answered 5 of 5 in six runs, 2 of 5 in the other five [OBSERVED]{.tag}. Not on the free ROM
+- Every block through the TI ROM, always, in every run: [OPEN]{.tag .open}
 - The C54x core against TI's worked examples: 210 of 210 pass, 22 not assembled yet
 - Packaged: `ppa:pl4ystore/ppa`, Ubuntu 24.04, `apt install osmo-all`
 
@@ -988,7 +989,8 @@ The real price is under noise. My ROM decides each bit, hard; TI's keeps soft va
 Where we are now. The phone's own firmware and TI's DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways.
 The magic 23 has a name again.
 A free ROM passes 30 of 31 on the bench. And the whole phone runs on it: location update, calls, voice both ways.
-Proving that every block, always, goes through the TI ROM: still open. GPRS: not there. I prefer to tell you before you find it in the repo.
+GPRS, on TI's ROM, since this week: it attaches every time, in under twenty seconds, and it pings. With losses: half the runs lose three packets of five. Observed on the bench, not yet a take of talk.sh. Nothing on the free ROM.
+Proving that every block, always, goes through the TI ROM: still open. I prefer to tell you before you find it in the repo.
 :::
 
 
@@ -998,7 +1000,7 @@ Proving that every block, always, goes through the TI ROM: still open. GPRS: not
 - **GSM over LoRa**: two benches, signalling over IP, the voice over a LoRa link at 868 MHz. Raw GSM speech frames, coded and decoded by the ROM vocoders of the two phones: no IP on the air, no codec in the network
 - **The SMS text over ISM radio** (433 / 868 / 915 MHz, 2.4 GHz), the rest over IP. Several benches linked over WireGuard: inter-operator calls and SMS
 - **Magnetite** (FreeCalypso, the TI firmware) on the emulated C139: it registers; the call with its voice is next
-- **Soft decisions** in the free ROM; GPRS; more phones, more ROMs
+- **Soft decisions** in the free ROM; GPRS without losses, then on the free ROM; more phones, more ROMs
 
 ::: {.notes}
 What comes next.
@@ -1006,7 +1008,7 @@ osmo-gtk: the whole bench in one window. The air as a constellation, the network
 GSM over LoRa: two benches, two phones. The signalling goes over IP; the voice goes over a LoRa radio, as raw GSM frames, coded by one phone's ROM vocoder and decoded by the other's. Nothing in the network touches the voice.
 The same for SMS over ISM radio, and several benches linked into a small inter-operator network.
 Magnetite, TI's own firmware, now registers on the emulated C139; the call with its voice is next.
-And the free ROM needs soft decisions.
+And the free ROM needs soft decisions. GPRS needs to stop losing packets, then to run on the free ROM.
 :::
 
 
