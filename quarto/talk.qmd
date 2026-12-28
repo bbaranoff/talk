@@ -963,6 +963,41 @@ You can install it and check it yourself.
 :::
 
 
+## Demo: chaos, on the free ROM {.demo}
+
+```{=html}
+<video class="demo-video" src="demos/chaos/videos/chaos.mp4" preload="auto" playsinline></video>
+<p class="src">demos/chaos/videos/chaos.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh chaos (harvard.sh verify; run_script chaos: rainbow call random 30 40c3deadbeef, verify, mobile) · 2026-12-28</p>
+```
+
+::: {.notes}
+(let it play; the call is in real time)
+The free ROM, verified word for word before we start. Then a call to 600, and thirty orders at random: fake SMS, fake calls, USSD, hold and retrieve rejects, messages the firmware has never seen, nonsense on the SACCH, DSP errors. Every field is filled with the same signature, 40c3deadbeef.
+Where do they come from? Not from the network. From code grafted on the free ROM, in the DSP: the DSP hands the ARM blocks that never went over the air. What you read is the mobile's own log: it rejects, it drops, it says unknown. It never crashes.
+At the end, the ROM is put back and verified again: identical. And the mobile is back in idle, on its cell.
+The honest line: the ROM was modified from the host for the duration of the test. The point is not an attack, it is that the DSP is where the ARM's reality is written.
+:::
+
+
+## Demo: the DSP lies about the cell {.demo}
+
+```{=html}
+<video class="demo-video" src="demos/fake-cell/videos/fake-cell.mp4" preload="auto" playsinline></video>
+<p class="src">demos/fake-cell/videos/fake-cell.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh fake-cell (harvard.sh cgi; cgi 1 2 3 4; cgi 1 2 3 4 keep; cgi off) · 2026-12-28</p>
+```
+
+- The real cell: 001-01-1-6001. The DSP rewrites the identity in the system information it hands to the ARM: 001-02-3-4
+- The firmware believes it, updates its location, and its own VTY says so. The network still sees the phone on the real cell: nothing went over the air
+
+::: {.notes}
+(let it play)
+First, the cell three ways: what the mobile sees, what the network has, what the DSP forces. Nothing yet, the three agree.
+Then cgi one two three four. The DSP rewrites MCC, MNC, LAC and cell id in the system information before the ARM reads it. The firmware does what a firmware does: a location update on its new cell. Its own VTY: registered on 001-02-3-4. The network, meanwhile, has the phone where it always was.
+Then keep: the lie holds as long as we want. cgi off, and the mobile comes back on the real cell.
+On a real phone, this is the layer you cannot see. Everything above it, the firmware, the OS, the apps, takes the DSP's word for what the air said. Here you can write that word yourself, and watch what the rest believes.
+:::
+
+
 ## The price
 
 - Sync burst: 116,061 cycles per frame at most, TI's ROM 27,650. 24 % of the 480,000-cycle frame [OBSERVED]{.tag}

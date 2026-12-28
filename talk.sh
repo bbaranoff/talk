@@ -43,7 +43,9 @@ verdict|ti|4. who does the work|TI ROM: location update, two calls, voice both w
 toa23|docker|5. the magic 23|reproduce.sh, cold, on a blank Ubuntu
 rom-libre|docker|6. free mode|the free ROM built from source, dsp_tester, the vocoder
 uplink|ti|bonus|« hello 40c3 », from the phone to the network
-free-call|free|6. free mode|the whole phone on the free ROM: the same verdict'
+free-call|free|6. free mode|the whole phone on the free ROM: the same verdict
+chaos|free|6. free mode|thirty absurd orders from the DSP during a call; the ROM verified after, the mobile still camped
+fake-cell|free|6. free mode|the DSP rewrites the cell identity; the firmware believes it, then comes back'
 
 say()  { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 err()  { printf 'talk.sh: %s\n' "$*" >&2; }
@@ -124,6 +126,21 @@ preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
       [ "$(printf '%s' "$x" | grep -o '[0-9]* PASS' | cut -d' ' -f1)" -ge 30 ] || { echo "$x"; return 1; }
       video "$d/$n/videos/$n.mp4" && echo "$x" ;;
     uplink) video "$d/$n/videos/$n.mp4" && echo "what Asterisk receives from the phone: listen to it" ;;
+    chaos)
+      scene_ok "$d/$n" || return 1
+      x=$(sed 's/\x1b\[[0-9;]*m//g' "$d/$n/logs/harvard.log" 2>/dev/null)
+      y=$(grep -a -c 'words *identical' <<< "$x"); [ "$y" -ge 2 ] || { echo "the ROM after chaos: $y of 2 images identical"; return 1; }
+      y=$(grep -a -o '[0-9]* lines written by the phone' <<< "$x" | tail -1); [ -n "$y" ] && [ "${y%% *}" -gt 0 ] || { echo "no lines written by the phone"; return 1; }
+      grep -q 'MM idle, normal service' "$d/$n/logs/after.txt" 2>/dev/null || { echo "the mobile is not back in idle"; return 1; }
+      video "$d/$n/videos/$n.mp4" && echo "PROM0 and PDROM identical after chaos; $y; the mobile back in idle" ;;
+    fake-cell)
+      scene_ok "$d/$n" || return 1
+      x=$(sed 's/\x1b\[[0-9;]*m//g' "$d/$n/logs/harvard.log" 2>/dev/null)
+      grep -q 'registered with CGI 001-02-3-4' <<< "$x" || { echo "the mobile never registered on the forced cell"; return 1; }
+      grep -q 'back on the real cell: 001-01-1-6001' <<< "$x" || { echo "the mobile did not come back on the real cell"; return 1; }
+      y=$(grep -a -c 'CGI=001-02-3-4' "$d/$n/logs/mobile.log" 2>/dev/null); [ "$y" -gt 0 ] || { echo "the forced CGI never shows in the mobile's log"; return 1; }
+      grep -q 'CGI=001-01-1-6001' "$d/$n/logs/after.txt" 2>/dev/null || { echo "show ms does not end on the real cell"; return 1; }
+      video "$d/$n/videos/$n.mp4" && echo "registered on 001-02-3-4 (the DSP's lie, $y monitor lines), back on 001-01-1-6001" ;;
   esac
 }
 
@@ -136,11 +153,12 @@ manque() { # NAME: what this machine lacks for it (nothing printed: it can run)
        [ "$need" = grgsm ] || have dspcon || m+=" dspcon" ;;
   esac
   case $1 in
-    arm|dsp-onoff|dsp-dump|grgsm-iq) for c in Xvfb xterm xdotool ffmpeg pactl; do have "$c" || m+=" $c"; done ;;
+    arm|dsp-onoff|dsp-dump|grgsm-iq|chaos|fake-cell) for c in Xvfb xterm xdotool ffmpeg pactl; do have "$c" || m+=" $c"; done ;;
     rssi) for c in Xvfb xdotool ffmpeg; do have "$c" || m+=" $c"; done ;;
     magnetite) for c in magnetite-film xdotool xwininfo ffmpeg; do have "$c" || m+=" $c"; done; [ -n "${DISPLAY:-}" ] || m+=" a-desktop(DISPLAY)" ;;
   esac
   case $1 in verdict|free-call|uplink) for c in pactl parec pacat; do have "$c" || m+=" $c"; done; [ "$1" != uplink ] || have ffmpeg || m+=" ffmpeg" ;; esac
+  case $1 in chaos|fake-cell) have gdb-multiarch || m+=" gdb-multiarch"; have script || m+=" script(bsdutils)"; have tmux || m+=" tmux" ;; esac
   case $1 in arm|dsp-onoff|dsp-dump) have gdb-multiarch || m+=" gdb-multiarch"; [ "$1" != dsp-onoff ] || have sox || m+=" sox" ;;
     grgsm-iq) for c in grgsm_livemon grgsm_capture grgsm_decode; do have $c || m+=" $c"; done ;; esac
   case $need in ti|magnetite) [ "$(id -u)" != 0 ] || [ -s "${DSPCON_ROM:-/root/.cache/dspcon/rom}/calypso_dsp.PROM0.bin" ] || m+=" the-DSP-ROM(dspcon --dl-rom-web)" ;;
@@ -380,6 +398,7 @@ lancer() { # NAME
     rom-libre)  "$D/rom-libre/run.sh" --mp4 ;;
     uplink)     montante ;;
     free-call)  parole free-call 2 ;;
+    chaos|fake-cell) DSPCON_ROM=${DSPCON_ROM_LIBRE:-/opt/GSM/c54x_exe/rom-libre/images} "$D/ti/run.sh" "$1" ;;
   esac
 }
 

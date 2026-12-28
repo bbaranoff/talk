@@ -363,12 +363,28 @@ SAY:
 HIGHLIGHTED:
   marked in amber: "VERDICT: OK"; all lines bright
 
---- 7.6 — The price ---
+--- 7.6 — Demo: chaos, on the free ROM ---
+SAY:
+  (let it play; the call is in real time)
+  The free ROM, verified word for word before we start. Then a call to 600, and thirty orders at random: fake SMS, fake calls, USSD, hold and retrieve rejects, messages the firmware has never seen, nonsense on the SACCH, DSP errors. Every field is filled with the same signature, 40c3deadbeef.
+  Where do they come from? Not from the network. From code grafted on the free ROM, in the DSP: the DSP hands the ARM blocks that never went over the air. What you read is the mobile's own log: it rejects, it drops, it says unknown. It never crashes.
+  At the end, the ROM is put back and verified again: identical. And the mobile is back in idle, on its cell.
+  The honest line: the ROM was modified from the host for the duration of the test. The point is not an attack, it is that the DSP is where the ARM's reality is written.
+
+--- 7.7 — Demo: the DSP lies about the cell ---
+SAY:
+  (let it play)
+  First, the cell three ways: what the mobile sees, what the network has, what the DSP forces. Nothing yet, the three agree.
+  Then cgi one two three four. The DSP rewrites MCC, MNC, LAC and cell id in the system information before the ARM reads it. The firmware does what a firmware does: a location update on its new cell. Its own VTY: registered on 001-02-3-4. The network, meanwhile, has the phone where it always was.
+  Then keep: the lie holds as long as we want. cgi off, and the mobile comes back on the real cell.
+  On a real phone, this is the layer you cannot see. Everything above it, the firmware, the OS, the apps, takes the DSP's word for what the air said. Here you can write that word yourself, and watch what the rest believes.
+
+--- 7.8 — The price ---
 SAY:
   What it costs. The free ROM is four times slower than TI's on the sync burst, and still fits in a quarter of the frame.
   The real price is under noise. My ROM decides each bit, hard; TI's keeps soft values. At 4.9 dB, 88 blocks of 100 against 98. At 3 dB, 21 against 57. Soft values are the next step.
 
---- 7.7 — State of the art (now) ---
+--- 7.9 — State of the art (now) ---
 SAY:
   Where we are now. The phone's own firmware and TI's DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways.
   The magic 23 has a name again.
@@ -376,7 +392,7 @@ SAY:
   GPRS, on TI's ROM, since this week: it attaches every time, in under twenty seconds, and it pings. With losses: half the runs lose three packets of five. Observed on the bench, not yet a take of talk.sh. Nothing on the free ROM.
   Proving that every block, always, goes through the TI ROM: still open. I prefer to tell you before you find it in the repo.
 
---- 7.8 — Next ---
+--- 7.10 — Next ---
 SAY:
   What comes next.
   osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far.
@@ -385,7 +401,7 @@ SAY:
   Magnetite, TI's own firmware, now registers on the emulated C139; the call with its voice is next.
   And the free ROM needs soft decisions. GPRS needs to stop losing packets, then to run on the free ROM.
 
---- 7.9 — Who is it for ---
+--- 7.11 — Who is it for ---
 SAY:
   Who could use this.
   Security researchers: a whole phone, baseband included, on a PC. You can stop the ARM under gdb, pause the DSP, read the keys. No radio licence, no shielded room.
@@ -394,7 +410,7 @@ SAY:
   Education: GSM from the burst to the call, every layer visible. I have taught classes of thirty: thirty phones, one PC each, no radio licence.
   And preservation: which brings me to my wish.
 
---- 7.10 — (statement) A MAME for mobile phones? ---
+--- 7.12 — (statement) A MAME for mobile phones? ---
 SAY:
   What I would love: a preservation movement for phones, like MAME for arcade games.
   Old basebands are disappearing. Their ROMs are history.
