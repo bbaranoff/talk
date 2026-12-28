@@ -983,7 +983,7 @@ The honest line: the ROM was modified from the host for the duration of the test
 
 ```{=html}
 <video class="demo-video" src="demos/fake-cell/videos/fake-cell.mp4" preload="auto" playsinline></video>
-<p class="src">demos/fake-cell/videos/fake-cell.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh fake-cell (harvard.sh cgi; cgi 1 2 3 4; cgi 1 2 3 4 keep; cgi off) · 2026-12-28</p>
+<p class="src">demos/fake-cell/videos/fake-cell.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh fake-cell (harvard.sh cgi; cgi 1 2 3 4; cgi 1 2 3 4 keep) · 2026-12-28</p>
 ```
 
 - The real cell: 001-01-1-6001. The DSP rewrites the identity in the system information it hands to the ARM: 001-02-3-4
@@ -993,7 +993,7 @@ The honest line: the ROM was modified from the host for the duration of the test
 (let it play)
 First, the cell three ways: what the mobile sees, what the network has, what the DSP forces. Nothing yet, the three agree.
 Then cgi one two three four. The DSP rewrites MCC, MNC, LAC and cell id in the system information before the ARM reads it. The firmware does what a firmware does: a location update on its new cell. Its own VTY: registered on 001-02-3-4. The network, meanwhile, has the phone where it always was.
-Then keep: the lie holds as long as we want. cgi off, and the mobile comes back on the real cell.
+Then keep: the lie holds, and the take ends there. The firmware lives on a cell that does not exist, and nothing above it can tell.
 On a real phone, this is the layer you cannot see. Everything above it, the firmware, the OS, the apps, takes the DSP's word for what the air said. Here you can write that word yourself, and watch what the rest believes.
 :::
 

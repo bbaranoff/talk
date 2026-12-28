@@ -376,7 +376,7 @@ SAY:
   (let it play)
   First, the cell three ways: what the mobile sees, what the network has, what the DSP forces. Nothing yet, the three agree.
   Then cgi one two three four. The DSP rewrites MCC, MNC, LAC and cell id in the system information before the ARM reads it. The firmware does what a firmware does: a location update on its new cell. Its own VTY: registered on 001-02-3-4. The network, meanwhile, has the phone where it always was.
-  Then keep: the lie holds as long as we want. cgi off, and the mobile comes back on the real cell.
+  Then keep: the lie holds, and the take ends there. The firmware lives on a cell that does not exist, and nothing above it can tell.
   On a real phone, this is the layer you cannot see. Everything above it, the firmware, the OS, the apps, takes the DSP's word for what the air said. Here you can write that word yourself, and watch what the rest believes.
 
 --- 7.8 — The price ---

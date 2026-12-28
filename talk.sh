@@ -45,7 +45,7 @@ rom-libre|docker|6. free mode|the free ROM built from source, dsp_tester, the vo
 uplink|ti|bonus|« hello 40c3 », from the phone to the network
 free-call|free|6. free mode|the whole phone on the free ROM: the same verdict
 chaos|free|6. free mode|thirty absurd orders from the DSP during a call; the ROM verified after, the mobile still camped
-fake-cell|free|6. free mode|the DSP rewrites the cell identity; the firmware believes it, then comes back'
+fake-cell|free|6. free mode|the DSP rewrites the cell identity; the firmware believes it, comes back, then lives on the lie'
 
 say()  { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 err()  { printf 'talk.sh: %s\n' "$*" >&2; }
@@ -139,8 +139,8 @@ preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
       grep -q 'registered with CGI 001-02-3-4' <<< "$x" || { echo "the mobile never registered on the forced cell"; return 1; }
       grep -q 'back on the real cell: 001-01-1-6001' <<< "$x" || { echo "the mobile did not come back on the real cell"; return 1; }
       y=$(grep -a -c 'CGI=001-02-3-4' "$d/$n/logs/mobile.log" 2>/dev/null); [ "$y" -gt 0 ] || { echo "the forced CGI never shows in the mobile's log"; return 1; }
-      grep -q 'CGI=001-01-1-6001' "$d/$n/logs/after.txt" 2>/dev/null || { echo "show ms does not end on the real cell"; return 1; }
-      video "$d/$n/videos/$n.mp4" && echo "registered on 001-02-3-4 (the DSP's lie, $y monitor lines), back on 001-01-1-6001" ;;
+      grep -q 'CGI=001-02-3-4' "$d/$n/logs/after.txt" 2>/dev/null || { echo "show ms does not end on the forced cell (keep)"; return 1; }
+      video "$d/$n/videos/$n.mp4" && echo "registered on 001-02-3-4 (the DSP's lie, $y monitor lines), back on 001-01-1-6001, then kept on the lie" ;;
   esac
 }
 
