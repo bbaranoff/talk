@@ -1998,7 +1998,7 @@ logs/toa23-summary.txt, demos/toa23/casts/toa23.cast (exit status, 35.8 s) · c5
 <p><em>The magic 23 is the SB window margin: TI hard-wired a 191-sample window in the DSP ROM, and 191 = 148 + 2·23 − 3.</em></p>
 </blockquote>
 <div class="hl" data-lines="2" data-mark="preuves/tools/toa23/reproduce.sh">
-<div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">-b</span> 40c3 https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
 <span id="cb22-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">preuves/tools/toa23/reproduce.sh</span>     <span class="co"># → preuves/tools/toa23/work/toa.log</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ul>
@@ -2489,7 +2489,7 @@ entering interrupt loop</code></pre>
 <span id="cb32-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/virt_calypso <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> virt_calypso <span class="kw">&amp;&amp;</span> <span class="ex">./install.sh</span> ~/qemu</span>
 <span id="cb32-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">mkdir</span> ~/qemu/build <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/qemu/build <span class="kw">&amp;&amp;</span> <span class="ex">../configure</span> <span class="at">--target-list</span><span class="op">=</span>arm-softmmu <span class="kw">&amp;&amp;</span> <span class="ex">ninja</span><span class="kw">)</span> <span class="kw">&amp;&amp;</span> <span class="ex">./boot.sh</span></span>
 <span id="cb32-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the magic 23, cold; the free ROM's vocoder against libgsm</span></span>
-<span id="cb32-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="ex">c54x_exe/preuves/tools/toa23/reproduce.sh</span></span>
+<span id="cb32-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">-b</span> 40c3 https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="ex">c54x_exe/preuves/tools/toa23/reproduce.sh</span></span>
 <span id="cb32-16"><a href="" aria-hidden="true" tabindex="-1"></a><span class="va">OSMOBB</span><span class="op">=&lt;</span>osmocom-bb <span class="ex">firmware</span> tree<span class="op">&gt;</span> QOSMO=<span class="op">&lt;</span>qosmo tree<span class="op">&gt;</span> c54x_exe/tests/vocodeur.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Everything is public. Rebuild it. Break it. Tell me.</p>
 <div class="texte" lang="fr">

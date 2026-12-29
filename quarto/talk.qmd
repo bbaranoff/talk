@@ -856,7 +856,7 @@ Exit status zero. One command, a blank Ubuntu, thirty-six seconds.
 
 ::: {.hl lines="2" mark="preuves/tools/toa23/reproduce.sh"}
 ```bash
-git clone https://github.com/bbaranoff/c54x_exe && cd c54x_exe
+git clone -b 40c3 https://github.com/bbaranoff/c54x_exe && cd c54x_exe
 preuves/tools/toa23/reproduce.sh     # → preuves/tools/toa23/work/toa.log
 ```
 :::
@@ -1174,15 +1174,16 @@ Everything is public. Rebuild it. Break it. Tell me.
 # Want to create my talk? {.flat .smaller}
 
 ```bash
-# the deck, its demos (a submodule: the takes, their logs, their videos), its script
-git clone --recurse-submodules https://github.com/bbaranoff/talk && cd talk/quarto
-quarto render talk.qmd                  # talk.html: this deck (Quarto 1.5)
-python3 -I tools/script.py              # ../script.txt: the talk as spoken, read from the notes
-tools/excerpts.sh                       # logs/*.md: every log on the slides, cut from the takes' logs
+# the deck, its demos (a submodule: the takes, their logs, their videos), its script: one command
+git clone --recurse-submodules https://github.com/bbaranoff/talk && cd talk
+./talk.sh list                          # the demos, in the order of the talk
+./talk.sh verify                        # the takes against their own logs: nothing is run, no root
+./talk.sh create-deck                   # talk.html again from talk.qmd (Quarto 1.5), script.txt from the notes
+./talk.sh deck                          # the talk as given: no network needed
 # the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)
-cd demos && sudo ./ti/run.sh arm        # one take: arm, dsp-onoff, dsp-dump (SANS_RESEAU=1)
-sudo ./make-all.sh                      # all of them, then the MP4s, the logs, the slides, the deck video
-sudo ./make-all-blank.sh                # the same in a blank ubuntu:24.04 container: only Docker needed
+./talk.sh check                         # what this machine has, which demos it can run
+sudo ./talk.sh demo chaos fake-cell     # these takes again, each one checked on its own logs
+sudo ./talk.sh all                      # cold (a blank Ubuntu, Docker), bench (the PPA), then the slides
 ```
 
 Every line on these slides comes from a take: change the bench, record again, the deck follows.
@@ -1195,9 +1196,14 @@ Every line on these slides comes from a take: change the bench, record again, th
 # Go further {.flat .smaller}
 
 - [**c54x.org**](https://c54x.org)
-- [**c54x.org/about**](https://c54x.org/about/)
-- [**c54x.org/git**](https://c54x.org/git/)
+- [**/about**](https://c54x.org/about/) — the hub: the CCC dossier, the write-ups, the talk script
+- [**/git**](https://c54x.org/git/) — the sources
+- [**/web**](https://c54x.org/web/) — the bench, live in your browser
+- [**/dm**](https://c54x.org/dm/) — breaking A5/1 by hand
+- [**/tp**](https://c54x.org/tp/) — a full GSM network on one PC, no radio (4 h) · [/tp_real](https://c54x.org/tp_real/)
+- [**/fight**](https://c54x.org/fight/) — the A5/1 arena · soon
+- [**/cours**](https://c54x.org/cours/) — the SDR Blackbook, 2G to 5G · [**/me**](https://c54x.org/me/) — who I am, my other courses
 
 ::: {.notes}
-(the last screen: the site, the about page, the sources)
+(the last screen: every companion page on c54x.org. /about is the hub, /git the sources, /web the live bench console. /dm and /tp are the teaching pages, /fight is coming.)
 :::

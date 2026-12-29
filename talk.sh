@@ -30,6 +30,7 @@ set -uo pipefail
 export LC_ALL=C.UTF-8 GIT_TERMINAL_PROMPT=0
 SELF=$(readlink -f "${BASH_SOURCE[0]}"); HERE=$(dirname "$SELF")
 GH=https://github.com/bbaranoff
+TAG=40c3        # the tag every clone of a bench repository is taken at
 MOI=${SUDO_USER:-$(id -un)}; CHEZ=$(getent passwd "$MOI" | cut -d: -f6); CHEZ=${CHEZ:-$HOME}
 WORK=${TALK_WORK:-$CHEZ/talk-work}; DEMO_MAX=${DEMO_MAX:-90}
 
@@ -187,10 +188,10 @@ copie() {
   local p=/usr/local/lib/qosmo/gdb/gdb-telnet.py
   [ -f /opt/GSM/qosmo/tools/gdb-telnet.py ] || [ ! -f $p ] || sed -i "s#/opt/GSM/qosmo/tools/gdb-telnet.py#$p#" "$D/ti/scene-lib.sh"
 }
-depot() { # REPO CANDIDATE...: a local clone of bbaranoff/REPO, cloned into the work folder when there is none
+depot() { # REPO CANDIDATE...: a local clone of bbaranoff/REPO, cloned at $TAG into the work folder when there is none
   local r=$1 c; shift
   for c in "$@" "$WORK/src/$r"; do [ -n "$c" ] && [ -d "$c" ] && { echo "$c"; return 0; }; done
-  mkdir -p "$WORK/src"; git clone -q --depth 1 "$GH/$r" "$WORK/src/$r" >&2 && echo "$WORK/src/$r"
+  mkdir -p "$WORK/src"; git clone -q --depth 1 -b "$TAG" "$GH/$r" "$WORK/src/$r" >&2 && echo "$WORK/src/$r"
 }
 sources() { # the trees the recorders look for in the author's home
   [ -n "${HARVARD:-}" ] && [ -x "$HARVARD" ] || HARVARD=$(depot c54x_exe "$CHEZ/c54x_exe" /opt/GSM/c54x_exe)/harvard.sh

@@ -1301,7 +1301,7 @@ Une commande, un Ubuntu vierge, 36 secondes.
 
 ::: {.hl lines="2" mark="preuves/tools/toa23/reproduce.sh"}
 ```bash
-git clone https://github.com/bbaranoff/c54x_exe && cd c54x_exe
+git clone -b 40c3 https://github.com/bbaranoff/c54x_exe && cd c54x_exe
 preuves/tools/toa23/reproduce.sh     # → preuves/tools/toa23/work/toa.log
 ```
 :::
@@ -1677,7 +1677,7 @@ git clone https://github.com/qemu/qemu ~/qemu && git -C ~/qemu checkout f71afb40
 git clone https://github.com/bbaranoff/virt_calypso && cd virt_calypso && ./install.sh ~/qemu
 (mkdir ~/qemu/build && cd ~/qemu/build && ../configure --target-list=arm-softmmu && ninja) && ./boot.sh
 # the magic 23, cold; the free ROM's vocoder against libgsm
-git clone https://github.com/bbaranoff/c54x_exe && c54x_exe/preuves/tools/toa23/reproduce.sh
+git clone -b 40c3 https://github.com/bbaranoff/c54x_exe && c54x_exe/preuves/tools/toa23/reproduce.sh
 OSMOBB=<osmocom-bb firmware tree> QOSMO=<qosmo tree> c54x_exe/tests/vocodeur.sh
 ```
 

@@ -1683,7 +1683,7 @@ logs/toa23-summary.txt, demos/toa23/casts/toa23.cast (exit status, 35.8 s) · c5
 <p><em>The magic 23 is the SB window margin: TI hard-wired a 191-sample window in the DSP ROM, and 191 = 148 + 2·23 − 3.</em></p>
 </blockquote>
 <div class="hl" data-lines="2" data-mark="preuves/tools/toa23/reproduce.sh">
-<div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">-b</span> 40c3 https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
 <span id="cb22-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">preuves/tools/toa23/reproduce.sh</span>     <span class="co"># → preuves/tools/toa23/work/toa.log</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ul>
@@ -2143,15 +2143,16 @@ entering interrupt loop</code></pre>
 
 <section id="want-to-create-my-talk" class="title-slide slide level1 flat smaller center">
 <h1>Want to create my talk?</h1>
-<div class="sourceCode" id="cb33"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the deck, its demos (a submodule: the takes, their logs, their videos), its script</span></span>
-<span id="cb33-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--recurse-submodules</span> https://github.com/bbaranoff/talk <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> talk/quarto</span>
-<span id="cb33-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render talk.qmd                  <span class="co"># talk.html: this deck (Quarto 1.5)</span></span>
-<span id="cb33-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> tools/script.py              <span class="co"># ../script.txt: the talk as spoken, read from the notes</span></span>
-<span id="cb33-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">tools/excerpts.sh</span>                       <span class="co"># logs/*.md: every log on the slides, cut from the takes' logs</span></span>
-<span id="cb33-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)</span></span>
-<span id="cb33-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> demos <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> ./ti/run.sh arm        <span class="co"># one take: arm, dsp-onoff, dsp-dump (SANS_RESEAU=1)</span></span>
-<span id="cb33-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all.sh                      <span class="co"># all of them, then the MP4s, the logs, the slides, the deck video</span></span>
-<span id="cb33-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all-blank.sh                <span class="co"># the same in a blank ubuntu:24.04 container: only Docker needed</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the deck, its demos (a submodule: the takes, their logs, their videos), its script: one command</span></span>
+<span id="cb33-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--recurse-submodules</span> https://github.com/bbaranoff/talk <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> talk</span>
+<span id="cb33-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> list                          <span class="co"># the demos, in the order of the talk</span></span>
+<span id="cb33-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> verify                        <span class="co"># the takes against their own logs: nothing is run, no root</span></span>
+<span id="cb33-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> create-deck                   <span class="co"># talk.html again from talk.qmd (Quarto 1.5), script.txt from the notes</span></span>
+<span id="cb33-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> deck                          <span class="co"># the talk as given: no network needed</span></span>
+<span id="cb33-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)</span></span>
+<span id="cb33-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> check                         <span class="co"># what this machine has, which demos it can run</span></span>
+<span id="cb33-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./talk.sh demo chaos fake-cell     <span class="co"># these takes again, each one checked on its own logs</span></span>
+<span id="cb33-10"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./talk.sh all                      <span class="co"># cold (a blank Ubuntu, Docker), bench (the PPA), then the slides</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Every line on these slides comes from a take: change the bench, record again, the deck follows.</p>
 <aside class="notes">
 <p>(on screen after Do it yourself, during the questions: how this very deck is made, and remade)</p>
@@ -2172,11 +2173,16 @@ entering interrupt loop</code></pre>
 <h1>Go further</h1>
 <ul>
 <li><a href="https://c54x.org"><strong>c54x.org</strong></a></li>
-<li><a href="https://c54x.org/about/"><strong>c54x.org/about</strong></a></li>
-<li><a href="https://c54x.org/git/"><strong>c54x.org/git</strong></a></li>
+<li><a href="https://c54x.org/about/"><strong>/about</strong></a> — the hub: the CCC dossier, the write-ups, the talk script</li>
+<li><a href="https://c54x.org/git/"><strong>/git</strong></a> — the sources</li>
+<li><a href="https://c54x.org/web/"><strong>/web</strong></a> — the bench, live in your browser</li>
+<li><a href="https://c54x.org/dm/"><strong>/dm</strong></a> — breaking A5/1 by hand</li>
+<li><a href="https://c54x.org/tp/"><strong>/tp</strong></a> — a full GSM network on one PC, no radio (4 h) · <a href="https://c54x.org/tp_real/">/tp_real</a></li>
+<li><a href="https://c54x.org/fight/"><strong>/fight</strong></a> — the A5/1 arena · soon</li>
+<li><a href="https://c54x.org/cours/"><strong>/cours</strong></a> — the SDR Blackbook, 2G to 5G · <a href="https://c54x.org/me/"><strong>/me</strong></a> — who I am, my other courses</li>
 </ul>
 <aside class="notes">
-<p>(the last screen: the site, the about page, the sources)</p>
+<p>(the last screen: every companion page on c54x.org. /about is the hub, /git the sources, /web the live bench console. /dm and /tp are the teaching pages, /fight is coming.)</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
