@@ -1161,14 +1161,7 @@ sudo dspcon --dl-rom-web                          # once, TI mode: the DSP ROM f
 sudo qosmocon --dl-l1-web                         # once: the layer 1 firmware
 sudo osmo-all pbx tmux                            # everything, one tmux session (pbx: the 600)
 telnet 127.0.0.1 4247                             # the phone: enable, call 1 600
-sudo osmo-all stop; sudo osmo-all --rom-free pbx tmux   # free mode: the whole phone on the free ROM, no TI ROM needed
-# boot: virt_calypso, the Calypso machine in QEMU (chapter 1)
-git clone https://github.com/qemu/qemu ~/qemu && git -C ~/qemu checkout f71afb409a87
-git clone https://github.com/bbaranoff/virt_calypso && cd virt_calypso && ./install.sh ~/qemu
-(mkdir ~/qemu/build && cd ~/qemu/build && ../configure --target-list=arm-softmmu && ninja) && ./boot.sh
-# the magic 23, cold; the free ROM's vocoder against libgsm
-git clone https://github.com/bbaranoff/c54x_exe && c54x_exe/preuves/tools/toa23/reproduce.sh
-OSMOBB=<osmocom-bb firmware tree> QOSMO=<qosmo tree> c54x_exe/tests/vocodeur.sh
+sudo osmo-all stop; sudo osmo-all --rom-free pbx
 ```
 
 Everything is public. Rebuild it. Break it. Tell me.
@@ -1201,16 +1194,10 @@ Every line on these slides comes from a take: change the bench, record again, th
 
 # Go further {.flat .smaller}
 
-- [**about**](https://c54x.org/about/) — the hub: the CCC dossier, the write-ups, the talk script
-- the two write-ups: [**c54x_exe**](https://c54x.org/c54x_exe/) · [**qosmo**](https://c54x.org/qosmo/)
-- [**web**](https://c54x.org/web/) — the bench, live in your browser
-- [**dm**](https://c54x.org/dm/) — breaking A5/1 by hand
-- [**tp**](https://c54x.org/tp/) — a full GSM network on one PC, no radio (4 h) · [tp_real](https://c54x.org/tp_real/)
-- [**fight**](https://c54x.org/fight/) — the A5/1 arena · [resultats](https://c54x.org/resultats/) · [dino](https://c54x.org/dino/), the game
-- [**cours**](https://c54x.org/cours/) — the SDR Blackbook, 2G to 5G · [**me**](https://c54x.org/me/) — who I am, my other courses
-
-All on [c54x.org](https://c54x.org).
+- [**c54x.org**](https://c54x.org)
+- [**c54x.org/about**](https://c54x.org/about/)
+- [**c54x.org/git**](https://c54x.org/git/)
 
 ::: {.notes}
-(the last screen: every companion page on c54x.org. The about hub gathers the two write-ups — c54x_exe and qosmo, now hosted on the site — and the CCC dossier. /web is the live bench console. DM, TP, FIGHT, resultats and dino are the teaching, CTF and game pages.)
+(the last screen: the site, the about page, the sources)
 :::

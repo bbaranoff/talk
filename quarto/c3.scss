@@ -240,7 +240,7 @@ $s-h1: 176px;        /* chapter titles */
   position: relative; z-index: 30;
 }
 .reveal .slides section.demo p.src {
-  position: fixed; left: 64px; right: 160px; bottom: 16px; margin: 0 !important; z-index: 40;
+  position: fixed; left: 64px; right: 160px; top: 6px; bottom: auto; margin: 0 !important; z-index: 40;
   background: rgba(0, 19, 0, 0.82); padding: 3px 8px; border-radius: 3px; width: max-content; max-width: calc(100% - 240px);
 }
 .reveal section.thanks p.src { display: none; }

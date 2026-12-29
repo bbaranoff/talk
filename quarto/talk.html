@@ -518,7 +518,7 @@
 <p class="frise-depots">2026, from the git history of the repositories: <code>virt_calypso</code>, the <code>qemu</code> fork, <code>qosmo</code>, <code>c54x_exe</code>, <code>interface</code>, <code>osmo-ppa</code>, <code>osmo-gtk</code>. On GitHub, in one year: <code>3,509 commits</code>, half of them under 80 lines.</p>
 <p class="src">3,509 commits, 109 repositories · gh api graphql: default branches, my own commits only (both author names), merges left out · 2025-12-13 to 2026-12-12</p>
 <aside class="notes">
-<p>Ten months, from the git history. Three thousand five hundred commits on GitHub in a year; half of them change fewer than 80 lines. February: a Calypso machine in QEMU, and OsmocomBB boots on it. Spring: the DSP’s shared memory and a radio link. June: the shunt, gr-gsm doing the DSP’s job. July: the C54x core, written since April, starts to breathe inside QEMU. End of August: the shunt does a location update, SMS and a call. September: the phone and the DSP split into two programs, qosmo and c54x_exe. On the 20th, TI’s own ROM finds the cell; two days later, a location update. October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, a free ROM, and TI’s own firmware registers on the network.</p>
+<p>Ten months, from the git history. Three thousand five hundred commits on GitHub in a year; half of them change fewer than 80 lines. February: a Calypso machine in QEMU, and OsmocomBB boots on it. Spring: the DSP’s shared memory and a radio link. June: the shunt, gr-gsm doing the DSP’s job. July: the C54x core, written since April, starts to breathe inside QEMU. End of August: the shunt does a location update, SMS and a call. September: the phone and the DSP split into two programs, qosmo and c54x_exe. On the 20th, TI’s own ROM finds the cell; two days later, a location update. October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, a free ROM, TI’s own firmware registers on the network, and GPRS attaches on TI’s ROM.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1838,6 +1838,46 @@ osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk
           display:block!important;
       }</style></aside>
 </section>
+<section id="demo-chaos-on-the-free-rom" class="slide level2 demo">
+<h2>Demo: chaos, on the free ROM</h2>
+<video class="demo-video" src="demos/chaos/videos/chaos.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/chaos/videos/chaos.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh chaos (harvard.sh verify; run_script chaos: rainbow call random 30 40c3deadbeef, verify, mobile) · 2026-12-28</p>
+<aside class="notes">
+<p>(let it play; the call is in real time) The free ROM, verified word for word before we start. Then a call to 600, and thirty orders at random: fake SMS, fake calls, USSD, hold and retrieve rejects, messages the firmware has never seen, nonsense on the SACCH, DSP errors. Every field is filled with the same signature, 40c3deadbeef. Where do they come from? Not from the network. From code grafted on the free ROM, in the DSP: the DSP hands the ARM blocks that never went over the air. What you read is the mobile’s own log: it rejects, it drops, it says unknown. It never crashes. At the end, the ROM is put back and verified again: identical. And the mobile is back in idle, on its cell. The honest line: the ROM was modified from the host for the duration of the test. The point is not an attack, it is that the DSP is where the ARM’s reality is written.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="demo-the-dsp-lies-about-the-cell" class="slide level2 demo">
+<h2>Demo: the DSP lies about the cell</h2>
+<video class="demo-video" src="demos/fake-cell/videos/fake-cell.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/fake-cell/videos/fake-cell.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh fake-cell (harvard.sh cgi; cgi 1 2 3 4; cgi 1 2 3 4 keep) · 2026-12-28</p>
+<ul>
+<li>The real cell: 001-01-1-6001. The DSP rewrites the identity in the system information it hands to the ARM: 001-02-3-4</li>
+<li>The firmware believes it, updates its location, and its own VTY says so. The network still sees the phone on the real cell: nothing went over the air</li>
+</ul>
+<aside class="notes">
+<p>(let it play) First, the cell three ways: what the mobile sees, what the network has, what the DSP forces. Nothing yet, the three agree. Then cgi one two three four. The DSP rewrites MCC, MNC, LAC and cell id in the system information before the ARM reads it. The firmware does what a firmware does: a location update on its new cell. Its own VTY: registered on 001-02-3-4. The network, meanwhile, has the phone where it always was. Then keep: the lie holds, and the take ends there. The firmware lives on a cell that does not exist, and nothing above it can tell. On a real phone, this is the layer you cannot see. Everything above it, the firmware, the OS, the apps, takes the DSP’s word for what the air said. Here you can write that word yourself, and watch what the rest believes.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="the-price" class="slide level2">
 <h2>The price</h2>
 <ul>
@@ -1865,12 +1905,13 @@ osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk
 <li>The phone’s own firmware and TI’s DSP ROM, unmodified, on a PC: LU, SMS, calls with A5/1, voice both ways <span class="tag">VERIFIED</span></li>
 <li>The magic 23: the SB window margin, in the ROM and in TI’s sources <span class="tag">VERY LIKELY</span></li>
 <li>A free DSP ROM: 30 of 31 on the bench <span class="tag">VERIFIED</span>. On the whole phone, LU, calls, voice both ways <span class="tag">VERIFIED</span></li>
-<li>Every block through the TI ROM, always, in every run: <span class="tag open">OPEN</span>. GPRS: not there</li>
+<li>GPRS, on TI’s ROM: attaches 11 times of 11, in 11 to 18 s; ping answered 5 of 5 in six runs, 2 of 5 in the other five <span class="tag">OBSERVED</span>. Not on the free ROM</li>
+<li>Every block through the TI ROM, always, in every run: <span class="tag open">OPEN</span></li>
 <li>The C54x core against TI’s worked examples: 210 of 210 pass, 22 not assembled yet</li>
 <li>Packaged: <code>ppa:pl4ystore/ppa</code>, Ubuntu 24.04, <code>apt install osmo-all</code></li>
 </ul>
 <aside class="notes">
-<p>Where we are now. The phone’s own firmware and TI’s DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways. The magic 23 has a name again. A free ROM passes 30 of 31 on the bench. And the whole phone runs on it: location update, calls, voice both ways. Proving that every block, always, goes through the TI ROM: still open. GPRS: not there. I prefer to tell you before you find it in the repo.</p>
+<p>Where we are now. The phone’s own firmware and TI’s DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways. The magic 23 has a name again. A free ROM passes 30 of 31 on the bench. And the whole phone runs on it: location update, calls, voice both ways. GPRS, on TI’s ROM, since this week: it attaches every time, in under twenty seconds, and it pings. With losses: half the runs lose three packets of five. Observed on the bench, not yet a take of talk.sh. Nothing on the free ROM. Proving that every block, always, goes through the TI ROM: still open. I prefer to tell you before you find it in the repo.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1890,10 +1931,10 @@ osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk
 <li><strong>GSM over LoRa</strong>: two benches, signalling over IP, the voice over a LoRa link at 868 MHz. Raw GSM speech frames, coded and decoded by the ROM vocoders of the two phones: no IP on the air, no codec in the network</li>
 <li><strong>The SMS text over ISM radio</strong> (433 / 868 / 915 MHz, 2.4 GHz), the rest over IP. Several benches linked over WireGuard: inter-operator calls and SMS</li>
 <li><strong>Magnetite</strong> (FreeCalypso, the TI firmware) on the emulated C139: it registers; the call with its voice is next</li>
-<li><strong>Soft decisions</strong> in the free ROM; GPRS; more phones, more ROMs</li>
+<li><strong>Soft decisions</strong> in the free ROM; GPRS without losses, then on the free ROM; more phones, more ROMs</li>
 </ul>
 <aside class="notes">
-<p>What comes next. osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far. GSM over LoRa: two benches, two phones. The signalling goes over IP; the voice goes over a LoRa radio, as raw GSM frames, coded by one phone’s ROM vocoder and decoded by the other’s. Nothing in the network touches the voice. The same for SMS over ISM radio, and several benches linked into a small inter-operator network. Magnetite, TI’s own firmware, now registers on the emulated C139; the call with its voice is next. And the free ROM needs soft decisions.</p>
+<p>What comes next. osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far. GSM over LoRa: two benches, two phones. The signalling goes over IP; the voice goes over a LoRa radio, as raw GSM frames, coded by one phone’s ROM vocoder and decoded by the other’s. Nothing in the network touches the voice. The same for SMS over ISM radio, and several benches linked into a small inter-operator network. Magnetite, TI’s own firmware, now registers on the emulated C139; the call with its voice is next. And the free ROM needs soft decisions. GPRS needs to stop losing packets, then to run on the free ROM.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -2083,14 +2124,7 @@ entering interrupt loop</code></pre>
 <span id="cb32-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> qosmocon <span class="at">--dl-l1-web</span>                         <span class="co"># once: the layer 1 firmware</span></span>
 <span id="cb32-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all pbx tmux                            <span class="co"># everything, one tmux session (pbx: the 600)</span></span>
 <span id="cb32-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">telnet</span> 127.0.0.1 4247                             <span class="co"># the phone: enable, call 1 600</span></span>
-<span id="cb32-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all stop<span class="kw">;</span> <span class="fu">sudo</span> osmo-all <span class="at">--rom-free</span> pbx tmux   <span class="co"># free mode: the whole phone on the free ROM, no TI ROM needed</span></span>
-<span id="cb32-10"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># boot: virt_calypso, the Calypso machine in QEMU (chapter 1)</span></span>
-<span id="cb32-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/qemu/qemu ~/qemu <span class="kw">&amp;&amp;</span> <span class="fu">git</span> <span class="at">-C</span> ~/qemu checkout f71afb409a87</span>
-<span id="cb32-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/virt_calypso <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> virt_calypso <span class="kw">&amp;&amp;</span> <span class="ex">./install.sh</span> ~/qemu</span>
-<span id="cb32-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">mkdir</span> ~/qemu/build <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/qemu/build <span class="kw">&amp;&amp;</span> <span class="ex">../configure</span> <span class="at">--target-list</span><span class="op">=</span>arm-softmmu <span class="kw">&amp;&amp;</span> <span class="ex">ninja</span><span class="kw">)</span> <span class="kw">&amp;&amp;</span> <span class="ex">./boot.sh</span></span>
-<span id="cb32-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the magic 23, cold; the free ROM's vocoder against libgsm</span></span>
-<span id="cb32-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="ex">c54x_exe/preuves/tools/toa23/reproduce.sh</span></span>
-<span id="cb32-16"><a href="" aria-hidden="true" tabindex="-1"></a><span class="va">OSMOBB</span><span class="op">=&lt;</span>osmocom-bb <span class="ex">firmware</span> tree<span class="op">&gt;</span> QOSMO=<span class="op">&lt;</span>qosmo tree<span class="op">&gt;</span> c54x_exe/tests/vocodeur.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb32-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all stop<span class="kw">;</span> <span class="fu">sudo</span> osmo-all <span class="at">--rom-free</span> pbx</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Everything is public. Rebuild it. Break it. Tell me.</p>
 <aside class="notes">
 <p>(nothing to say: on screen during the Q&amp;A, so people have time to read and copy the commands)</p>
@@ -2137,17 +2171,12 @@ entering interrupt loop</code></pre>
 <section id="go-further" class="title-slide slide level1 flat smaller center">
 <h1>Go further</h1>
 <ul>
-<li><a href="https://c54x.org/about/"><strong>about</strong></a> — the hub: the CCC dossier, the write-ups, the talk script</li>
-<li>the two write-ups: <a href="https://c54x.org/c54x_exe/"><strong>c54x_exe</strong></a> · <a href="https://c54x.org/qosmo/"><strong>qosmo</strong></a></li>
-<li><a href="https://c54x.org/web/"><strong>web</strong></a> — the bench, live in your browser</li>
-<li><a href="https://c54x.org/dm/"><strong>dm</strong></a> — breaking A5/1 by hand</li>
-<li><a href="https://c54x.org/tp/"><strong>tp</strong></a> — a full GSM network on one PC, no radio (4 h) · <a href="https://c54x.org/tp_real/">tp_real</a></li>
-<li><a href="https://c54x.org/fight/"><strong>fight</strong></a> — the A5/1 arena · <a href="https://c54x.org/resultats/">resultats</a> · <a href="https://c54x.org/dino/">dino</a>, the game</li>
-<li><a href="https://c54x.org/cours/"><strong>cours</strong></a> — the SDR Blackbook, 2G to 5G · <a href="https://c54x.org/me/"><strong>me</strong></a> — who I am, my other courses</li>
+<li><a href="https://c54x.org"><strong>c54x.org</strong></a></li>
+<li><a href="https://c54x.org/about/"><strong>c54x.org/about</strong></a></li>
+<li><a href="https://c54x.org/git/"><strong>c54x.org/git</strong></a></li>
 </ul>
-<p>All on <a href="https://c54x.org">c54x.org</a>.</p>
 <aside class="notes">
-<p>(the last screen: every companion page on c54x.org. The about hub gathers the two write-ups — c54x_exe and qosmo, now hosted on the site — and the CCC dossier. /web is the live bench console. DM, TP, FIGHT, resultats and dino are the teaching, CTF and game pages.)</p>
+<p>(the last screen: the site, the about page, the sources)</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;

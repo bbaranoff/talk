@@ -4,6 +4,8 @@
 #   ./talk.sh list              the demos, in the order of the talk (default)
 #   ./talk.sh verify            the takes of the repository against their own logs: nothing is run, no root
 #   ./talk.sh deck              the talk as given: opens talk.html, no network needed
+#   ./talk.sh create-deck [fr]  the deck built again from talk.qmd (quarto render), then checked and opened as deck does;
+#                               fr: talk2.html too, the French text under each slide. Not as root
 #   ./talk.sh check             what this machine has, and which demos it can run: nothing is changed
 #   ./talk.sh install           the bench, from the PPA (Ubuntu 24.04)
 #   ./talk.sh demo NAME...      run these demos again, each one checked on its own logs
@@ -538,6 +540,26 @@ case $CMD in
         [ $KO = 0 ] || exit 1
         echo "every video and picture is there. The talk: file://$H"
         if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && have xdg-open && [ "$(id -u)" != 0 ]; then xdg-open "$H" >/dev/null 2>&1 & fi ;;
+  create-deck) trouver_talk || exit 1; Q=$SRC/quarto
+        [ "$(id -u)" != 0 ] || { err "create-deck: not as root, the rendered files would belong to root"; exit 1; }
+        have quarto || { err "quarto is not installed (the deck is rendered with Quarto 1.5): https://quarto.org/docs/get-started/"; exit 1; }
+        # the takes: the commit of the demos the talk names. No network: the takes already here are used
+        [ ! -e "$SRC/.git" ] || git -C "$SRC" submodule update --init quarto/demos \
+          || err "the demos submodule was not updated (no network?): the takes already in $Q/demos are used"
+        say "the script, read from the notes"
+        ( cd "$Q" && python3 -I tools/script.py ) || err "tools/script.py failed: script.txt is left as it was"
+        say "the deck, rendered from talk.qmd"
+        ( cd "$Q" && quarto render talk.qmd ) || { err "quarto render talk.qmd failed"; exit 1; }
+        if [ "${1:-}" = fr ]; then
+          say "talk2: the same slides, the French text under each one"
+          ( cd "$Q" && python3 -I tools/talk2.py && quarto render talk2.qmd ) \
+            || { KO=1; err "talk2 was not rendered: texte-fr.md needs one « ### title » block per slide, in the order of talk.qmd"; }
+        fi
+        # on stage there is no network: what the page would fetch is said here, not found there
+        while IFS= read -r l; do err "the deck fetches this from the network: $l"; KO=1; done \
+          < <(grep -oE '<(script|link|img|video|source|iframe)[^>]*(src|href)="https?://[^"]+"' "$Q/talk.html" | grep -oE 'https?://[^"]+' | sort -u)
+        "$SELF" deck || KO=1
+        [ $KO = 0 ] || exit 1 ;;
   check) for n in $(noms all); do m=$(manque "$n")
           [ -z "$m" ] && BILAN+=("OK|$n|can run") || { SAUT=1; BILAN+=("SKIP|$n|missing: $m"); }; done
         [ "$(id -u)" = 0 ] || echo "(not root: the TI ROM, in /root/.cache, is not looked for)"
