@@ -75,12 +75,16 @@ T=logs/toa23-toa.log
   done
 } | sed -E 's/\t+/ /g' | clip | fence log > logs/toa23-cold-phones.md
 for n in rom objdump phones; do [ "$(wc -l < logs/toa23-cold-$n.md)" -ge 9 ] || { echo "excerpts.sh: logs/toa23-cold-$n.md is short" >&2; exit 1; }; done
-grep -q 'exit status 0' demos/toa23/casts/toa23.cast || { echo "excerpts.sh: the toa23 cast does not end on exit status 0" >&2; exit 1; }
+# no take in demos/ (talk.sh --no-demos, a demo that failed): the committed logs and excerpts stay. A take that is there must be good
+C=demos/toa23/casts/toa23.cast
+if [ ! -s $C ]; then echo "excerpts.sh: no $C, logs/toa23-toa.log is the committed one" >&2
+else grep -q 'exit status 0' $C || { echo "excerpts.sh: the toa23 cast does not end on exit status 0" >&2; exit 1; }; fi
 # the table of « The run, in six lines » quotes the summary: each of its lines must be in talk.qmd as printed
 while IFS= read -r l; do grep -qF -- "$l" talk.qmd || { echo "excerpts.sh: talk.qmd does not quote the summary line: $l" >&2; exit 1; }; done < logs/toa23-summary.txt
 echo "extraits : logs/toa23-cold-rom.md logs/toa23-cold-objdump.md logs/toa23-cold-phones.md"
 # chapter 4: the verdict of the latest DSP-mode run (demos/dsp: run-dsp.sh + verif.sh in tmux), from its cast.
 # tmux wraps the lines at the pane width: the pieces are joined, not rewritten.
+if [ -s demos/dsp/casts/dsp.cast ]; then
 python3 -I - demos/dsp/casts/dsp.cast <<'PY' | fence log > logs/fullrom-verdict.md
 import json, re, sys
 raw = "".join(json.loads(l)[2] for l in open(sys.argv[1]).read().splitlines()[1:])
@@ -93,6 +97,7 @@ for m in re.finditer(r"(\[(?:verif|run dsp)\] [^\r\n]*)(?:\r\n([^\[\s][^\r\n]{0,
 print("\n".join(seen))
 PY
 echo "extraits : logs/fullrom-verdict.md"
+else echo "excerpts.sh: no demos/dsp/casts/dsp.cast, logs/fullrom-verdict.md kept" >&2; fi
 # chapitre 4 : ce que la ROM décode, compteurs du dsp.log du run verdict (osmo-minioperator, 8 nov., 2 appels au 600)
 { grep -a 'SB PLAUSIBLE' logs/verdict-dsp.log | tail -1
   grep -a -E '\[a_cd\].* ok L2' logs/verdict-dsp.log | tail -1
@@ -111,6 +116,7 @@ echo "extraits : logs/rom-decodes.md logs/rom-profile.md"
 # chapter 3: the DSP's pause in its log (demo dsp-onoff, TI mode, demos/ti/run.sh dsp-onoff) and the level of the
 # take's sound (demos/dsp-onoff/logs/son.raw, real time, 8 kHz), second by second from the first second with voice
 D=demos/dsp-onoff/logs
+if [ -s $D/dspcon.log ] && [ -s $D/son.raw ]; then
 { grep -a -m1 'PAUSE (SIGUSR1)' $D/dspcon.log | sed -E 's/^ +//'
   grep -a -m1 -E 'pont : RESUME' $D/dspcon.log | sed -E 's/^ +//'
   python3 -I - $D/son.raw <<'PY'
@@ -122,6 +128,7 @@ print("sound RMS per second from the call's first voice: " + " ".join("%d" % (v 
 PY
 } | clip | fence log > logs/dsp-pause.md
 echo "extraits : logs/dsp-pause.md"
+else echo "excerpts.sh: no take in $D, logs/dsp-pause.md kept" >&2; fi
 # A5/1 : la ROM programme un coprocesseur (ports I/O 0x2800..0x2818) et applique le flux chiffrant.
 # logs/rom-a5-ports.log est produit par tools/rom-a5.sh (objdump tic54x sur PROM0 du dump public).
 # On sélectionne des lignes ; l'awk ajoute seulement en fin de ligne le port (paN) ou l'immédiat (#N >= 256) en hexadécimal.
