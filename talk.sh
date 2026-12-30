@@ -198,6 +198,7 @@ copie() {
       (cd "$SRC" && tar cf - --exclude=.git --exclude=./quarto/demos --exclude=./quarto/hosted --exclude=node_modules .) | tar xf - -C "$T" || return 1
     fi
     mkdir -p "$D" && cp -a "$SRC/quarto/recorders/." "$D/" || return 1
+    mkdir -p "$D/toa23/logs" "$D/toa23/casts" || return 1      # its run.sh expects them
   elif [ ! -f "$D/make-all.sh" ]; then
     say "the copy: $T"; mkdir -p "$T"
     (cd "$SRC" && tar cf - --exclude=.git --exclude=./quarto/hosted --exclude=raw.mkv .) | tar xf - -C "$T" || return 1
