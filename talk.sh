@@ -169,7 +169,7 @@ preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
 manque() { # NAME: what this machine lacks for it (nothing printed: it can run)
   local c m="" need; need=$(champ "$1" 2)
   case $need in
-    docker) have docker || m=" docker" ;;
+    docker) have docker || m=" docker"; docker buildx version >/dev/null 2>&1 || m+=" docker-buildx" ;;      # docker build --output
     *) for c in osmo-all interface osmocom qosmocon mobile asterisk tmux python3; do have "$c" || m+=" $c"; done
        [ "$need" = grgsm ] || have dspcon || m+=" dspcon" ;;
   esac
@@ -200,6 +200,7 @@ paquets() { # NAME...: the packages these demos lack, one per line
   local n w; for n in "$@"; do for w in $(manque "$n"); do
     case $w in
       docker) echo docker.io ;;
+      docker-buildx) echo docker-buildx ;;
       Xvfb) echo xvfb ;;
       xterm) echo xterm; echo fonts-dejavu-core ;;      # the scenes write in DejaVu Sans Mono
       xwininfo) echo x11-utils ;;
@@ -707,6 +708,7 @@ case $CMD in
         apt-get install -y osmo-all osmo-grgsm asterisk git xvfb xterm fonts-dejavu-core xdotool x11-utils ffmpeg tmux gdb-multiarch \
           sox pulseaudio-utils python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
         have docker || apt-get install -y docker.io      # a docker-ce already there stays
+        docker buildx version >/dev/null 2>&1 || apt-get install -y docker-buildx
         dspcon --dl-rom-web; qosmocon --dl-l1-web; echo "installed: sudo ./talk.sh check" ;;
   demo) [ $# -gt 0 ] || { err "which one? ./talk.sh list"; exit 2; }
         [ $SEC = 1 ] || racine "${ARGS[@]}"; demos "$@"; suivre; fin ;;
