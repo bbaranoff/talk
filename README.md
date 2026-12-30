@@ -31,6 +31,10 @@ sudo ./talk.sh all                  # all of them, then the slides with the new 
 sudo ./talk.sh stop                 # stops the bench
 ```
 
+`quarto/demos` is a submodule. Without access to it (a plain `git clone`, the folder left empty), add `--no-demos`:
+`sudo ./talk.sh all --no-demos` does not ask for it. It records every demo with the scripts of `quarto/recorders`, then
+makes the talk with these takes, in `~/talk-work/no-demos/talk`. A video that has no take yet is named in the result.
+
 `-n` before `demo`, `cold`, `bench` or `all` says what would run and runs nothing. `./talk.sh --help` has the rest.
 
 | Demo | Mode | What it shows |
@@ -64,6 +68,7 @@ sudo ./talk.sh stop                 # stops the bench
 | `talk.sh` | the one command |
 | `quarto/` | the slides (`talk.qmd` → `talk.html`) and their tools: [quarto/README.md](quarto/README.md) |
 | `quarto/demos/` | submodule [bbaranoff/demos](https://github.com/bbaranoff/demos): recorders, logs, sound and videos |
+| `quarto/recorders/` | copies of the recorders of `quarto/demos`, for `--no-demos` (`quarto/tools/recorders.sh` refreshes them) |
 | `script.txt` | the spoken text |
 
 `./talk.sh create-deck` builds the slides again (Quarto 1.5, not as root).

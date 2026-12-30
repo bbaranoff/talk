@@ -15,6 +15,9 @@
 #   ./talk.sh all               cold, bench, then the slides rendered with the new takes
 #   ./talk.sh stop              stops the bench (and removes the two sound devices if this script made them)
 #   -n, --dry-run               with demo, cold, bench, all: say what would run, run nothing
+#   --no-demos                  with demo, cold, bench, all: without the submodule quarto/demos (bbaranoff/demos), which is
+#                               not asked for: the recorders are the copies in quarto/recorders, and the talk is made
+#                               with the takes of this run only, in TALK_WORK/no-demos/talk
 #
 # THE TAKES OF THE REPOSITORY ARE NEVER TOUCHED: everything runs in a copy, TALK_WORK
 # (default ~/talk-work). A demo that fails gets its committed take back in the copy.
@@ -66,6 +69,7 @@ trouver_talk() {
     [ -f "$SRC/quarto/talk.qmd" ] || { mkdir -p "$WORK/src"; git clone -q --depth 1 "$GH/talk" "$SRC"; } \
       || { err "cannot clone $GH/talk (private, or no network)"; SRC=""; return 1; }
   fi
+  [ $NODEMOS = 0 ] || return 0      # quarto/recorders is enough
   [ -f "$SRC/quarto/demos/make-all.sh" ] || git -C "$SRC" submodule update --init --depth 1 quarto/demos \
     || { err "the demos are missing: $GH/demos (private, or no network)"; return 1; }
 }
@@ -186,11 +190,18 @@ manque() { # NAME: what this machine lacks for it (nothing printed: it can run)
 D=""
 copie() {
   trouver_talk || return 1
-  D=$WORK/talk/quarto/demos
-  if [ ! -f "$D/make-all.sh" ]; then
-    say "the copy: $WORK/talk"; mkdir -p "$WORK/talk"
-    (cd "$SRC" && tar cf - --exclude=.git --exclude=./quarto/hosted --exclude=raw.mkv .) | tar xf - -C "$WORK/talk" || return 1
-  elif [ "$SRC" != "$WORK/talk" ] && [ -d "$SRC/quarto/demos" ]; then
+  D=$T/quarto/demos
+  if [ $NODEMOS = 1 ]; then
+    [ -f "$SRC/quarto/recorders/make-all.sh" ] || { err "no $SRC/quarto/recorders: the talk is too old for --no-demos"; return 1; }
+    if [ ! -f "$T/quarto/talk.qmd" ]; then
+      say "the copy, without the submodule of the demos: $T"; mkdir -p "$T"
+      (cd "$SRC" && tar cf - --exclude=.git --exclude=./quarto/demos --exclude=./quarto/hosted --exclude=node_modules .) | tar xf - -C "$T" || return 1
+    fi
+    mkdir -p "$D" && cp -a "$SRC/quarto/recorders/." "$D/" || return 1
+  elif [ ! -f "$D/make-all.sh" ]; then
+    say "the copy: $T"; mkdir -p "$T"
+    (cd "$SRC" && tar cf - --exclude=.git --exclude=./quarto/hosted --exclude=raw.mkv .) | tar xf - -C "$T" || return 1
+  elif [ "$SRC" != "$T" ] && [ -d "$SRC/quarto/demos" ]; then
     # a copy made earlier: its scripts follow the talk's, its takes (logs, casts, videos) stay
     (cd "$SRC/quarto/demos" && find . -type f \( -name '*.sh' -o -name '*.py' \) -print0 | tar cf - --null -T -) | tar xf - -C "$D" || return 1
   fi
@@ -259,7 +270,9 @@ voix_ok() { # the running voice port plays into gsm_audio (it chooses its device
   local r=${INTERFACE_RUN:-/tmp/interface} p; p=$(cat "$r/voix.pid" 2>/dev/null)
   [ -n "$p" ] && kill -0 "$p" 2>/dev/null && grep -aq -- '-> gsm_audio ;' "$r/voix.log" 2>/dev/null
 }
-vty() { python3 -I "$D/commun/vty.py" 4247 "$@" 2>/dev/null; }
+vty() { # COMMAND: the answer of the mobile's VTY
+  { exec 8<>/dev/tcp/127.0.0.1/4247 && { printf 'enable\n%s\n' "$1" >&8; timeout 2 cat <&8; exec 8>&-; }; } 2>/dev/null | tr -cd '\11\12\40-\176'
+}
 jusqua() { local n=$1 i; shift; for ((i = 0; i < n; i++)); do "$@" && return 0; sleep 1; done; return 1; }
 campe() { grep -q 'MM idle, normal service' <<< "$(vty 'show ms')"; }
 # the room's microphone is looped into gsm_mic by the bench: unplugged during a measure, plugged back after
@@ -282,7 +295,7 @@ parole() { # NAME CALLS: registered, CALLS calls to 600, the voice measured both
   else
     echo "registered: MM idle, normal service" | tee -a "$d/logs/verdict.log"; sleep "${REPOS:-10}"
     micro_coupe
-    python3 -I -u <(voix_py) "$D/commun/vty.py" "$d/audio" "$2" 2>&1 | tee -a "$d/logs/verdict.log"; rc=${PIPESTATUS[0]}
+    python3 -I -u <(voix_py) "$d/audio" "$2" 2>&1 | tee -a "$d/logs/verdict.log"; rc=${PIPESTATUS[0]}
     micro_rend
   fi
   cp /tmp/osmo-all/{dspcon,qosmocon,mobile}.log "${INTERFACE_RUN:-/tmp/interface}/voix.log" "$d/logs/" 2>/dev/null
@@ -293,11 +306,22 @@ voix_py() { cat <<'PY'
 #   call     the channel is Up in Asterisk
 #   DL voice Asterisk's announcement comes out of the phone (gsm_audio)
 #   UL voice 4 s of 1 kHz into the phone's microphone (gsm_mic), once Asterisk is in Echo(), come back
-import array, math, os, subprocess, sys, time, wave
-VTY, OUT, N = sys.argv[1], sys.argv[2], int(sys.argv[3])
+import array, math, os, socket, subprocess, sys, time, wave
+OUT, N = sys.argv[1], int(sys.argv[2])
 F, SEUIL_DL, SEUIL_TON = 8000, 300.0, 0.4
 
-def vty(c): return subprocess.run([sys.executable, "-I", VTY, "4247", c], capture_output=True, text=True).stdout
+def vty(c):
+    """the answer of the mobile's VTY to one command, empty when it does not answer"""
+    out = b""
+    try:
+        with socket.create_connection(("127.0.0.1", 4247), timeout=5) as s:
+            s.sendall(b"enable\n" + c.encode() + b"\n"); fin = time.time() + 2
+            while time.time() < fin:
+                s.settimeout(max(0.05, fin - time.time())); d = s.recv(4096)
+                if not d: break
+                out += d
+    except OSError: pass
+    return out.decode("ascii", "ignore").replace("\r", "")
 def ast(c): return subprocess.run(["asterisk", "-rx", c], capture_output=True, text=True).stdout
 def canal():
     """(state, application) of the call in Asterisk, or None"""
@@ -490,9 +514,9 @@ demos() { # NAME...
   for n in "$@"; do faire "$n"; done
 }
 deck_libre() { # the deck follows the take of free-call: nothing is changed without its VERDICT: OK
-  local q=$WORK/talk/quarto l=$D/free-call/logs/verdict.log
+  local q=$T/quarto l=$D/free-call/logs/verdict.log
   # always from the author's text, and with the author's tools
-  [ "$SRC" = "$WORK/talk" ] || { cp "$SRC"/quarto/{talk.qmd,texte-fr.md} "$q/" && cp -r "$SRC/quarto/tools/." "$q/tools/"; } || return 1
+  [ "$SRC" = "$T" ] || { cp "$SRC"/quarto/{talk.qmd,texte-fr.md} "$q/" && cp -r "$SRC/quarto/tools/." "$q/tools/"; } || return 1
   if ! preuve "$D" free-call >/dev/null; then echo "free-call: no OK take, the deck keeps « open »"; return 0; fi
   python3 -I - "$q/talk.qmd" "$l" "$q/logs/free-verdict.md" <<'PY'
 import re, sys
@@ -542,10 +566,16 @@ PY
 slides() {
   say "the slides, with the new takes"
   deck_libre || { KO=1; BILAN+=("KO|slides|talk.qmd could not follow the take of free-call"); return; }
-  if "$D/make-all.sh" sync slides 2>&1 | tee "$JOURNAL/slides.log" && [ -s "$WORK/talk/quarto/talk.html" ]; then
-    BILAN+=("OK|slides|file://$WORK/talk/quarto/talk.html")
+  if "$D/make-all.sh" sync slides 2>&1 | tee "$JOURNAL/slides.log" && [ -s "$T/quarto/talk.html" ]; then
+    if [ $NODEMOS = 1 ]; then      # the talk made with these takes alone: what has no take yet is said
+      local f m=""
+      while IFS= read -r f; do [ -s "$T/quarto/$f" ] || m+=" ${f##*/}"; done < <(grep -oE '(demos|screens)/[A-Za-z0-9/_.-]+\.(mp4|png)' "$T/quarto/talk.html" | sort -u)
+      [ -z "$m" ] && BILAN+=("OK|slides|file://$T/quarto/talk.html") || { SAUT=1; BILAN+=("SKIP|slides|file://$T/quarto/talk.html, without:$m"); }
+      return
+    fi
+    BILAN+=("OK|slides|file://$T/quarto/talk.html")
     echo; echo "to put it in your repository, once you have looked at it:"
-    echo "  cd $WORK/talk && cp quarto/talk.qmd quarto/talk.html quarto/texte-fr.md $SRC/quarto/ && cp script.txt $SRC/ && cp -rT quarto/logs $SRC/quarto/logs"
+    echo "  cd $T && cp quarto/talk.qmd quarto/talk.html quarto/texte-fr.md $SRC/quarto/ && cp script.txt $SRC/ && cp -rT quarto/logs $SRC/quarto/logs"
     local x; for x in "$D"/*/logs; do x=$(basename "$(dirname "$x")")      # the takes that are not in the repository yet
       diff -rq "$D/$x/logs" "$SRC/quarto/demos/$x/logs" >/dev/null 2>&1 || echo "  cp -rT quarto/demos/$x $SRC/quarto/demos/$x"; done
   else KO=1; BILAN+=("KO|slides|$JOURNAL/slides.log"); fi
@@ -553,9 +583,11 @@ slides() {
 suivre() { [ $SEC = 1 ] || [[ " ${BILAN[*]}" != *" OK|"* ]] || slides; }      # a good take: the slides follow it
 fin() { bilan; [ $KO = 1 ] && exit 1; [ $SAUT = 1 ] && exit 3; exit 0; }
 
-ARGS=("$@"); SEC=0; A=()
-for a in "$@"; do case $a in -n|--dry-run) SEC=1 ;; *) A+=("$a") ;; esac; done
+ARGS=("$@"); SEC=0; NODEMOS=0; A=()
+for a in "$@"; do case $a in -n|--dry-run) SEC=1 ;; --no-demos) NODEMOS=1 ;; *) A+=("$a") ;; esac; done
 set -- "${A[@]:-list}"; CMD=$1; shift
+[ $NODEMOS = 0 ] || case $CMD in demo|cold|bench|all) ;; *) err "--no-demos goes with demo, cold, bench or all"; exit 2 ;; esac
+T=$WORK/talk; [ $NODEMOS = 0 ] || T=$WORK/no-demos/talk      # the copy of the talk everything runs in
 case $CMD in
   -h|--help|help) sed -n '2,/^set -uo/{/^set -uo/!p}' "$SELF" | sed 's/^# \{0,1\}//' ;;
   list) printf '%-10s  %-10s  %-24s %s\n' NAME NEEDS CHAPTER SHOWS
