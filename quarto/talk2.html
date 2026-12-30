@@ -1385,119 +1385,6 @@ logs/couverture-20261016.txt · bench /opt/GSM/tests · 99-couverture.sh · 2026
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-</section>
-<section id="a51-what-the-rom-does" class="slide level2">
-<h2>A5/1: what the ROM does</h2>
-<ul>
-<li>The ROM does not compute A5/1</li>
-<li>It writes the key and the frame number to I/O ports, and reads 16 words of key stream back <span class="tag">PROVEN</span></li>
-<li>Downlink: it flips the sign of the received bits where the key stream says so. Uplink: it XORs the burst <span class="tag">PROVEN</span></li>
-<li>On silicon the cipher runs in a hardware block <span class="tag">VERY LIKELY</span>. Here the emulator models it</li>
-</ul>
-<div class="texte" lang="fr">
-<p>Une surprise. Je cherchais le chiffrement A5/1 dans la ROM. Il n’y est pas.</p>
-<p>La ROM donne la clé et le numéro de trame à une porte. Et par cette porte, elle reçoit le flux de chiffrement tout fait.</p>
-<p>Le chiffrement est très probablement un bloc matériel, dans le silicium. La ROM ne le calcule pas : elle sous-traite. Ici, ce bloc, c’est l’émulateur qui le remplace.</p>
-</div>
-<aside class="notes">
-<p>Une surprise. Je cherchais le chiffrement A5/1 dans la ROM. Il n’y est pas.</p>
-<p>La ROM donne la clé et le numéro de trame à une porte. Et par cette porte, elle reçoit le flux de chiffrement tout fait.</p>
-<p>Le chiffrement est très probablement un bloc matériel, dans le silicium. La ROM ne le calcule pas : elle sous-traite. Ici, ce bloc, c’est l’émulateur qui le remplace.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="a51-the-key-in" class="slide level2">
-<h2>A5/1: the key in</h2>
-<p>The firmware’s key and the frame number go out to the DSP’s I/O ports; sixteen words of key stream come back into 0x3f93.</p>
-<div class="hl" data-mark="portw">
-<pre class="log"><code>a_kc: ARM 0xffd00476 = DSP data 0xa3b..0xa3e
-b145:  portw  *(0xa3b),pa10243   ; 0x2803
-b14e:  portw  *(0xa3e),pa10246   ; 0x2806
-b151:  portw  *(0x3fc6),pa10247   ; 0x2807
-b154:  portw  *(0x3fc7),pa10248   ; 0x2808
-b167:  portw  *(0x4356),pa10240   ; 0x2800
-b16c:  portr  pa10242,*(0x4356)   ; 0x2802
-b1a7:  stm    #16275,ar1   ; 0x3f93
-b1ab:  portr  pa10249,*ar1+   ; 0x2809
-b1c9:  portr  pa10264,*ar1+   ; 0x2818
-PROM0: 29 accesses to these ports, all in b142..b1d1</code></pre>
-</div>
-<p class="src">
-logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375; gdb on firmware cb97f3f · tools/rom-a5.sh (objdump tic54x 2.42 of PROM0) · 2026-12-11
-</p>
-<ul>
-<li><code>objdump</code> tic54x on PROM0 of the public dump (<code>tools/rom-a5.sh</code>): the key goes out to the ports <span class="tag">PROVEN</span></li>
-</ul>
-<div class="texte" lang="fr">
-<p><span class="consigne">[Slide de détail : passer vite, ou la garder pour les questions.]</span></p>
-<p>Le désassemblage. « portw » : la clé sort du DSP, vers les portes. Et seize mots reviennent.</p>
-</div>
-<aside class="notes">
-<p><span class="consigne">[Slide de détail : passer vite, ou la garder pour les questions.]</span></p>
-<p>Le désassemblage. « portw » : la clé sort du DSP, vers les portes. Et seize mots reviennent.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="a51-the-key-stream-applied" class="slide level2">
-<h2>A5/1: the key stream, applied</h2>
-<p>The sixteen words at 0x3f93 are the key stream: downlink flips the sign of the soft bits (<code>neg</code>/<code>saccd</code>), uplink XORs them onto the burst.</p>
-<div class="hl" data-mark="saccd|xor">
-<pre class="log"><code>8183:  stm    #16275,ar2   ; 0x3f93
-8185:  calld  0x856b
-8187:  stm    #10752,ar3   ; 0x2a00
-856c:  stm    #24,t
-8575:  ld     *ar2+,ts,b
-8577:  neg    a
-8578:  saccd  a,*ar3+,blt
-85cb:  stm    #16266,ar3   ; 0x3f8a
-85cd:  stm    #7,brc
-85d1:  stm    #16283,ar4   ; 0x3f9b
-85d3:  ld     *ar3,a
-85d4:  xor    *ar4+,a
-85d5:  stl    a,*ar3+</code></pre>
-</div>
-<p class="src">
-logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375 · tools/rom-a5.sh (objdump tic54x 2.42 of PROM0) · 2026-12-11
-</p>
-<ul>
-<li><code>objdump</code> tic54x on PROM0 of the public dump (<code>tools/rom-a5.sh</code>): the key stream, applied to the burst <span class="tag">PROVEN</span></li>
-</ul>
-<div class="texte" lang="fr">
-<p><span class="consigne">[Slide de détail : passer vite, ou la garder pour les questions.]</span></p>
-<p>Et voilà où ils servent. En réception, ils changent le signe des bits reçus. En émission, un XOR sur le burst.</p>
-</div>
-<aside class="notes">
-<p><span class="consigne">[Slide de détail : passer vite, ou la garder pour les questions.]</span></p>
-<p>Et voilà où ils servent. En réception, ils changent le signe des bits reçus. En émission, un XOR sur le burst.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
 </section></section>
 <section>
 <section id="chapter-5-the-magic-23" class="title-slide slide level1 section-slide center" data-background-color="#75b44b" data-num="05">
@@ -1998,8 +1885,8 @@ logs/toa23-summary.txt, demos/toa23/casts/toa23.cast (exit status, 35.8 s) · c5
 <p><em>The magic 23 is the SB window margin: TI hard-wired a 191-sample window in the DSP ROM, and 191 = 148 + 2·23 − 3.</em></p>
 </blockquote>
 <div class="hl" data-lines="2" data-mark="preuves/tools/toa23/reproduce.sh">
-<div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">-b</span> 40c3 https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
-<span id="cb22-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">preuves/tools/toa23/reproduce.sh</span>     <span class="co"># → preuves/tools/toa23/work/toa.log</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">-b</span> 40c3 https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> c54x_exe</span>
+<span id="cb20-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">preuves/tools/toa23/reproduce.sh</span>     <span class="co"># → preuves/tools/toa23/work/toa.log</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ul>
 <li>The argument, signed: <code>preuves/proof_toa_23.md</code>. References on one page: <code>preuves/tools/toa23/REFERENCES.md</code></li>
@@ -2116,16 +2003,16 @@ rom-libre/CONTRAT-RX.md · c54x_exe c36775d (2026-12-10), traced on TI ROM 3606 
 <section id="same-bench-other-rom" class="slide level2">
 <h2>Same bench, other ROM</h2>
 <div class="hl" data-mark="35 PASS, 1 FAIL|20 decodes justes|8/8|tx-tch-efr">
-<pre class="log"><code>[PASS    ] sb         6 SB           20 SCH vises : 20 decodes justes, 0 CRC KO, 0 CRC ok au contenu faux …
-[PASS    ] nb         24 ALLC        BCCH norm. (ALLC, comme osmocom-bb) (tache 24) : 8/8 blocs decodes justes …
-[PASS    ] tx-sdcch-a5 12 DUL + A5    SDCCH/4 n0 montant chiffre A5/1 (DUL) …
-[PASS    ] rx-tch-fr  13+14 TCHT/A   TCH/F parole FR descendante : parole 169/169 trames justes dans a_dd_0 …
-[PASS    ] tx-tch-fr  13+14 TCHT/A   TCH/F parole FR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
-[FAIL    ] tx-tch-efr 13+14 TCHT/A   TCH/F parole EFR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
+<pre class="log"><code>[PASS    ] sb         6 SB           20 SCH vises : 20 decodes justes, 0 CRC KO, 0 CRC ok au contenu faux ; 20 …
+[PASS    ] nb         24 ALLC        BCCH norm. (ALLC, comme osmocom-bb) (tache 24) : 8/8 blocs decodes justes, 0 …
+[PASS    ] tx-sdcch-a5 12 DUL + A5    SDCCH/4 n0 montant chiffre A5/1 (DUL) : 6/6 blocs identiques a …
+[PASS    ] rx-tch-fr  13+14 TCHT/A   TCH/F parole FR descendante : parole 169/169 trames justes dans a_dd_0 (0 …
+[PASS    ] tx-tch-fr  13+14 TCHT/A   TCH/F parole FR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges ; bursts …
+[FAIL    ] tx-tch-efr 13+14 TCHT/A   TCH/F parole EFR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges ; bursts …
 bilan : 35 PASS, 1 FAIL, 0 NON-IMPL</code></pre>
 </div>
 <p class="src">
-dsp_tester on the free ROM · c54x_exe bec38ba (tag 40c3), the free ROM built from source · dsp_tester · 2026-12-29
+demos/rom-libre/logs/tester.log · c54x_exe bec38ba (tag 40c3), the free ROM built from source · dsp_tester --all (demos/rom-libre/run.sh), lines selected by tools/values.py · 2026-12-29
 </p>
 <ul>
 <li><code>dsp_tester</code>: the ARM and the BTS simulated, the same inputs as for TI’s ROM. 35 of 36 <span class="tag">VERIFIED</span></li>
@@ -2160,7 +2047,7 @@ call 2: OK | established yes | DL voice yes (max RMS 4749) | UL voice, 1 kHz ech
 VERDICT: OK - registered, 2 calls out of 2, voice down and up, back on the cell</code></pre>
 </div>
 <p class="src">
-osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk.sh demo free-call · 2026-12-27
+demos/free-call/logs/verdict.log · osmo-all --rom-free pbx, from the PPA: c54x-exe c247eb6, qosmo 6b0567f · talk.sh demo free-call · 2026-12-27
 </p>
 <ul>
 <li>The same test as for TI’s ROM, only the ROM changes: location update, two calls, voice down out of the free vocoder, a 1 kHz tone up and back through the echo <span class="tag">VERIFIED</span></li>
@@ -2189,13 +2076,78 @@ osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk
           display:block!important;
       }</style></aside>
 </section>
+<section id="demo-chaos-on-the-free-rom" class="slide level2 demo">
+<h2>Demo: chaos, on the free ROM</h2>
+<video class="demo-video" src="demos/chaos/videos/chaos.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/chaos/videos/chaos.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh chaos (harvard.sh verify; run_script chaos: rainbow call random 30 40c3deadbeef, verify, mobile) · 2026-12-28</p>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Vidéo chaos.mp4, 1 min 40. La laisser tourner : l’appel est en temps réel.]</span></p>
+<p>La ROM libre, vérifiée mot par mot avant de commencer. Puis un appel au 600, et trente ordres au hasard : faux SMS, faux appels, USSD, refus de mise en attente, messages que le firmware n’a jamais vus, n’importe quoi sur le SACCH, erreurs du DSP. Chaque champ porte la même signature : 40c3deadbeef.</p>
+<p>D’où ça vient ? Pas du réseau. D’un code greffé sur la ROM libre, dans le DSP : il donne à l’ARM des blocs qui ne sont jamais passés par la radio. Ce que vous lisez, c’est le log du mobile. Il refuse, il jette, il dit « inconnu ». Il ne plante jamais.</p>
+<p>À la fin, la ROM est remise en place et revérifiée : identique. Et le mobile est de nouveau au repos, sur sa cellule.</p>
+<p>Pour être honnête : la ROM a été modifiée depuis le PC, le temps du test. Le but n’est pas une attaque. C’est de montrer que la réalité de l’ARM s’écrit dans le DSP.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Vidéo chaos.mp4, 1 min 40. La laisser tourner : l’appel est en temps réel.]</span></p>
+<p>La ROM libre, vérifiée mot par mot avant de commencer. Puis un appel au 600, et trente ordres au hasard : faux SMS, faux appels, USSD, refus de mise en attente, messages que le firmware n’a jamais vus, n’importe quoi sur le SACCH, erreurs du DSP. Chaque champ porte la même signature : 40c3deadbeef.</p>
+<p>D’où ça vient ? Pas du réseau. D’un code greffé sur la ROM libre, dans le DSP : il donne à l’ARM des blocs qui ne sont jamais passés par la radio. Ce que vous lisez, c’est le log du mobile. Il refuse, il jette, il dit « inconnu ». Il ne plante jamais.</p>
+<p>À la fin, la ROM est remise en place et revérifiée : identique. Et le mobile est de nouveau au repos, sur sa cellule.</p>
+<p>Pour être honnête : la ROM a été modifiée depuis le PC, le temps du test. Le but n’est pas une attaque. C’est de montrer que la réalité de l’ARM s’écrit dans le DSP.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="demo-the-dsp-lies-about-the-cell" class="slide level2 demo">
+<h2>Demo: the DSP lies about the cell</h2>
+<video class="demo-video" src="demos/fake-cell/videos/fake-cell.mp4" preload="auto" playsinline=""></video>
+<p class="src">demos/fake-cell/videos/fake-cell.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh fake-cell (harvard.sh cgi; cgi 1 2 3 4; cgi 1 2 3 4 keep) · 2026-12-28</p>
+<ul>
+<li>The real cell: 001-01-1-6001. The DSP rewrites the identity in the system information it hands to the ARM: 001-02-3-4</li>
+<li>The firmware believes it, updates its location, and its own VTY says so. The network still sees the phone on the real cell: nothing went over the air</li>
+</ul>
+<div class="texte" lang="fr">
+<p><span class="consigne">[Vidéo fake-cell.mp4, 1 min 20. La laisser tourner.]</span></p>
+<p>D’abord, la cellule vue de trois façons : ce que voit le mobile, ce qu’a le réseau, ce que force le DSP. Rien pour l’instant : les trois sont d’accord.</p>
+<p>Puis cgi 1 2 3 4. Le DSP réécrit l’identité de la cellule avant que l’ARM ne la lise. Et le firmware fait son travail de firmware : il s’enregistre sur sa nouvelle cellule. Sa propre console le dit : 001-02-3-4. Le réseau, lui, voit toujours le téléphone là où il était.</p>
+<p>Puis keep : le mensonge tient, et la prise s’arrête là. Le firmware vit sur une cellule qui n’existe pas, et rien au-dessus ne peut le savoir.</p>
+<p>Sur un vrai téléphone, c’est la couche que vous ne voyez pas. Tout ce qui est au-dessus, le firmware, le système, les applis, croit le DSP sur parole. Ici, vous pouvez écrire cette parole vous-mêmes, et regarder ce que le reste en croit.</p>
+</div>
+<aside class="notes">
+<p><span class="consigne">[Vidéo fake-cell.mp4, 1 min 20. La laisser tourner.]</span></p>
+<p>D’abord, la cellule vue de trois façons : ce que voit le mobile, ce qu’a le réseau, ce que force le DSP. Rien pour l’instant : les trois sont d’accord.</p>
+<p>Puis cgi 1 2 3 4. Le DSP réécrit l’identité de la cellule avant que l’ARM ne la lise. Et le firmware fait son travail de firmware : il s’enregistre sur sa nouvelle cellule. Sa propre console le dit : 001-02-3-4. Le réseau, lui, voit toujours le téléphone là où il était.</p>
+<p>Puis keep : le mensonge tient, et la prise s’arrête là. Le firmware vit sur une cellule qui n’existe pas, et rien au-dessus ne peut le savoir.</p>
+<p>Sur un vrai téléphone, c’est la couche que vous ne voyez pas. Tout ce qui est au-dessus, le firmware, le système, les applis, croit le DSP sur parole. Ici, vous pouvez écrire cette parole vous-mêmes, et regarder ce que le reste en croit.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="the-price" class="slide level2">
 <h2>The price</h2>
 <ul>
-<li>Sync burst: 116,061 cycles per frame at most, TI’s ROM 27,650. 24 % of the 480,000-cycle frame <span class="tag">OBSERVED</span></li>
-<li>Normal bursts: 156,489 cycles, a third of the frame <span class="tag">OBSERVED</span></li>
+<li>Sync burst: 116,079 cycles per frame at most, TI’s ROM 27,650. 24 % of the 480,000-cycle frame <span class="tag">OBSERVED</span></li>
+<li>Normal bursts: 156,756 cycles, a third of the frame <span class="tag">OBSERVED</span></li>
 <li>Under noise, hard decisions cost: at 4.9 dB, 88 blocks of 100 against TI’s 98; at 3.0 dB, 21 against 57 <span class="tag">OBSERVED</span></li>
 </ul>
+<p class="src">
+demos/rom-libre/logs/cycles.txt, rx-bruit.csv · c54x_exe bec38ba (tag 40c3), the free ROM built from source · dsp_tester --cycles, rx-bruit (demos/rom-libre/run.sh), read by tools/values.py · 2026-12-29 · TI’s ROM: c54x_exe tests/vecteurs/cycles-bilan.txt, rx-bruit.csv
+</p>
 <div class="texte" lang="fr">
 <p>Le prix. Elle est plus lente : sur le burst de synchro, quatre fois plus de calcul que TI. Ça tient quand même dans un quart de la trame.</p>
 <p>Et elle entend moins bien dans le bruit. À 3 décibels : 21 blocs décodés sur 100. TI en décode 57.</p>
@@ -2219,12 +2171,16 @@ osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk
 </section>
 <section id="state-of-the-art-now" class="slide level2 dense">
 <h2>State of the art (now)</h2>
+<p class="src">
+the free ROM: demos/rom-libre/logs/tester.log · c54x_exe bec38ba (tag 40c3) · 2026-12-29; the whole phone on it: demos/free-call/logs/verdict.log · c54x-exe c247eb6, qosmo 6b0567f · 2026-12-27
+</p>
 <ul>
 <li>The phone’s own firmware and TI’s DSP ROM, unmodified, on a PC: LU, SMS, calls with A5/1, voice both ways <span class="tag">VERIFIED</span></li>
 <li>The magic 23: the SB window margin, in the ROM and in TI’s sources <span class="tag">VERY LIKELY</span></li>
 <li>A free DSP ROM: 35 of 36 on the bench <span class="tag">VERIFIED</span>. On the whole phone, LU, calls, voice both ways <span class="tag">VERIFIED</span></li>
 <li>TI’s own firmware (Magnetite): its calls under A5/1 do not all go through; the demo runs in A5/0 <span class="tag open">OPEN</span></li>
-<li>Every block through the TI ROM, always, in every run: <span class="tag open">OPEN</span>. GPRS: in progress</li>
+<li>GPRS: in progress <span class="tag open">OPEN</span></li>
+<li>Every block through the TI ROM, always, in every run: <span class="tag open">OPEN</span></li>
 <li>The C54x core against TI’s worked examples: 210 of 210 pass, 22 not assembled yet</li>
 <li>Packaged: <code>ppa:pl4ystore/ppa</code>, Ubuntu 24.04, <code>apt install osmo-all</code></li>
 </ul>
@@ -2476,22 +2432,15 @@ entering interrupt loop</code></pre>
 
 <section id="do-it-yourself" class="title-slide slide level1 flat smaller center">
 <h1>Do it yourself</h1>
-<div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the bench, from the PPA (Ubuntu 24.04): Osmocom network, bridge, the DSP, QEMU, the phone</span></span>
-<span id="cb32-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> curl <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> add-apt-repository <span class="at">-y</span> ppa:pl4ystore/ppa</span>
-<span id="cb32-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-banc-repo</span>
-<span id="cb32-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-all   <span class="co"># osmo-dsp: without gr-gsm; osmo-grgsm: gr-gsm mode</span></span>
-<span id="cb32-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dspcon <span class="at">--dl-rom-web</span>                          <span class="co"># once, TI mode: the DSP ROM from FreeCalypso, in no package</span></span>
-<span id="cb32-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> qosmocon <span class="at">--dl-l1-web</span>                         <span class="co"># once: the layer 1 firmware</span></span>
-<span id="cb32-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all pbx tmux                            <span class="co"># everything, one tmux session (pbx: the 600)</span></span>
-<span id="cb32-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">telnet</span> 127.0.0.1 4247                             <span class="co"># the phone: enable, call 1 600</span></span>
-<span id="cb32-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all stop<span class="kw">;</span> <span class="fu">sudo</span> osmo-all <span class="at">--rom-free</span> pbx tmux   <span class="co"># free mode: the whole phone on the free ROM, no TI ROM needed</span></span>
-<span id="cb32-10"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># boot: virt_calypso, the Calypso machine in QEMU (chapter 1)</span></span>
-<span id="cb32-11"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/qemu/qemu ~/qemu <span class="kw">&amp;&amp;</span> <span class="fu">git</span> <span class="at">-C</span> ~/qemu checkout f71afb409a87</span>
-<span id="cb32-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/bbaranoff/virt_calypso <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> virt_calypso <span class="kw">&amp;&amp;</span> <span class="ex">./install.sh</span> ~/qemu</span>
-<span id="cb32-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">mkdir</span> ~/qemu/build <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/qemu/build <span class="kw">&amp;&amp;</span> <span class="ex">../configure</span> <span class="at">--target-list</span><span class="op">=</span>arm-softmmu <span class="kw">&amp;&amp;</span> <span class="ex">ninja</span><span class="kw">)</span> <span class="kw">&amp;&amp;</span> <span class="ex">./boot.sh</span></span>
-<span id="cb32-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the magic 23, cold; the free ROM's vocoder against libgsm</span></span>
-<span id="cb32-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">-b</span> 40c3 https://github.com/bbaranoff/c54x_exe <span class="kw">&amp;&amp;</span> <span class="ex">c54x_exe/preuves/tools/toa23/reproduce.sh</span></span>
-<span id="cb32-16"><a href="" aria-hidden="true" tabindex="-1"></a><span class="va">OSMOBB</span><span class="op">=&lt;</span>osmocom-bb <span class="ex">firmware</span> tree<span class="op">&gt;</span> QOSMO=<span class="op">&lt;</span>qosmo tree<span class="op">&gt;</span> c54x_exe/tests/vocodeur.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the bench, from the PPA (Ubuntu 24.04): Osmocom network, bridge, the DSP, QEMU, the phone</span></span>
+<span id="cb30-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="at">-y</span> curl <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> add-apt-repository <span class="at">-y</span> ppa:pl4ystore/ppa</span>
+<span id="cb30-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-banc-repo</span>
+<span id="cb30-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt install <span class="at">-y</span> osmo-all   <span class="co"># osmo-dsp: without gr-gsm; osmo-grgsm: gr-gsm mode</span></span>
+<span id="cb30-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dspcon <span class="at">--dl-rom-web</span>                          <span class="co"># once, TI mode: the DSP ROM from FreeCalypso, in no package</span></span>
+<span id="cb30-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> qosmocon <span class="at">--dl-l1-web</span>                         <span class="co"># once: the layer 1 firmware</span></span>
+<span id="cb30-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all pbx tmux                            <span class="co"># everything, one tmux session (pbx: the 600)</span></span>
+<span id="cb30-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">telnet</span> 127.0.0.1 4247                             <span class="co"># the phone: enable, call 1 600</span></span>
+<span id="cb30-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> osmo-all stop<span class="kw">;</span> <span class="fu">sudo</span> osmo-all <span class="at">--rom-free</span> pbx</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Everything is public. Rebuild it. Break it. Tell me.</p>
 <div class="texte" lang="fr">
 <p><span class="consigne">[Rien à dire. Laisser à l’écran pendant les questions.]</span></p>
@@ -2513,15 +2462,16 @@ entering interrupt loop</code></pre>
 
 <section id="want-to-create-my-talk" class="title-slide slide level1 flat smaller center">
 <h1>Want to create my talk?</h1>
-<div class="sourceCode" id="cb33"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the deck, its demos (a submodule: the takes, their logs, their videos), its script</span></span>
-<span id="cb33-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--recurse-submodules</span> https://github.com/bbaranoff/talk <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> talk/quarto</span>
-<span id="cb33-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render talk.qmd                  <span class="co"># talk.html: this deck (Quarto 1.5)</span></span>
-<span id="cb33-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> tools/script.py              <span class="co"># ../script.txt: the talk as spoken, read from the notes</span></span>
-<span id="cb33-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">tools/excerpts.sh</span>                       <span class="co"># logs/*.md: every log on the slides, cut from the takes' logs</span></span>
-<span id="cb33-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)</span></span>
-<span id="cb33-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> demos <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> ./ti/run.sh arm        <span class="co"># one take: arm, dsp-onoff, dsp-dump (SANS_RESEAU=1)</span></span>
-<span id="cb33-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all.sh                      <span class="co"># all of them, then the MP4s, the logs, the slides, the deck video</span></span>
-<span id="cb33-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./make-all-blank.sh                <span class="co"># the same in a blank ubuntu:24.04 container: only Docker needed</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the deck, its demos (a submodule: the takes, their logs, their videos), its script: one command</span></span>
+<span id="cb31-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--recurse-submodules</span> https://github.com/bbaranoff/talk <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> talk</span>
+<span id="cb31-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> list                          <span class="co"># the demos, in the order of the talk</span></span>
+<span id="cb31-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> verify                        <span class="co"># the takes against their own logs: nothing is run, no root</span></span>
+<span id="cb31-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> create-deck                   <span class="co"># talk.html again from talk.qmd (Quarto 1.5), script.txt from the notes</span></span>
+<span id="cb31-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> deck                          <span class="co"># the talk as given: no network needed</span></span>
+<span id="cb31-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)</span></span>
+<span id="cb31-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">./talk.sh</span> check                         <span class="co"># what this machine has, which demos it can run</span></span>
+<span id="cb31-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./talk.sh demo chaos fake-cell     <span class="co"># these takes again, each one checked on its own logs</span></span>
+<span id="cb31-10"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ./talk.sh all                      <span class="co"># cold (a blank Ubuntu, Docker), bench (the PPA), then the slides</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Every line on these slides comes from a take: change the bench, record again, the deck follows.</p>
 <div class="texte" lang="fr">
 <p><span class="consigne">[Rien à dire. À montrer pendant les questions : comment ce deck est fabriqué.]</span></p>
@@ -2544,15 +2494,15 @@ entering interrupt loop</code></pre>
 <section id="go-further" class="title-slide slide level1 flat smaller center">
 <h1>Go further</h1>
 <ul>
-<li><a href="https://c54x.org/about/"><strong>about</strong></a> — the hub: the CCC dossier, the write-ups, the talk script</li>
-<li>the two write-ups: <a href="https://c54x.org/c54x_exe/"><strong>c54x_exe</strong></a> · <a href="https://c54x.org/qosmo/"><strong>qosmo</strong></a></li>
-<li><a href="https://c54x.org/web/"><strong>web</strong></a> — the bench, live in your browser</li>
-<li><a href="https://c54x.org/dm/"><strong>dm</strong></a> — breaking A5/1 by hand</li>
-<li><a href="https://c54x.org/tp/"><strong>tp</strong></a> — a full GSM network on one PC, no radio (4 h) · <a href="https://c54x.org/tp_real/">tp_real</a></li>
-<li><a href="https://c54x.org/fight/"><strong>fight</strong></a> — the A5/1 arena · <a href="https://c54x.org/resultats/">resultats</a> · <a href="https://c54x.org/dino/">dino</a>, the game</li>
-<li><a href="https://c54x.org/cours/"><strong>cours</strong></a> — the SDR Blackbook, 2G to 5G · <a href="https://c54x.org/me/"><strong>me</strong></a> — who I am, my other courses</li>
+<li><a href="https://c54x.org"><strong>c54x.org</strong></a></li>
+<li><a href="https://c54x.org/about/"><strong>/about</strong></a> — the hub: the CCC dossier, the write-ups, the talk script</li>
+<li><a href="https://c54x.org/git/"><strong>/git</strong></a> — the sources</li>
+<li><a href="https://c54x.org/web/"><strong>/web</strong></a> — the bench, live in your browser</li>
+<li><a href="https://c54x.org/dm/"><strong>/dm</strong></a> — breaking A5/1 by hand</li>
+<li><a href="https://c54x.org/tp/"><strong>/tp</strong></a> — a full GSM network on one PC, no radio (4 h) · <a href="https://c54x.org/tp_real/">/tp_real</a></li>
+<li><a href="https://c54x.org/fight/"><strong>/fight</strong></a> — the A5/1 arena · soon</li>
+<li><a href="https://c54x.org/cours/"><strong>/cours</strong></a> — the SDR Blackbook, 2G to 5G · <a href="https://c54x.org/me/"><strong>/me</strong></a> — who I am, my other courses</li>
 </ul>
-<p>All on <a href="https://c54x.org">c54x.org</a>.</p>
 <div class="texte" lang="fr">
 <p><span class="consigne">[Rien à dire. Dernier écran : les pages de c54x.org.]</span></p>
 </div>

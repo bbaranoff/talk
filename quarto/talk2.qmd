@@ -882,78 +882,6 @@ Quatorze étapes par la ROM. Zéro par le PC. Et trois que je n'ai pas observée
 :::
 
 
-## A5/1: what the ROM does
-
-- The ROM does not compute A5/1
-- It writes the key and the frame number to I/O ports, and reads 16 words of key stream back [PROVEN]{.tag}
-- Downlink: it flips the sign of the received bits where the key stream says so. Uplink: it XORs the burst [PROVEN]{.tag}
-- On silicon the cipher runs in a hardware block [VERY LIKELY]{.tag}. Here the emulator models it
-
-:::: {.texte lang=fr}
-Une surprise. Je cherchais le chiffrement A5/1 dans la ROM. Il n'y est pas.
-
-La ROM donne la clé et le numéro de trame à une porte. Et par cette porte, elle reçoit le flux de chiffrement tout fait.
-
-Le chiffrement est très probablement un bloc matériel, dans le silicium. La ROM ne le calcule pas : elle sous-traite. Ici, ce bloc, c'est l'émulateur qui le remplace.
-::::
-
-::: {.notes}
-Une surprise. Je cherchais le chiffrement A5/1 dans la ROM. Il n'y est pas.
-
-La ROM donne la clé et le numéro de trame à une porte. Et par cette porte, elle reçoit le flux de chiffrement tout fait.
-
-Le chiffrement est très probablement un bloc matériel, dans le silicium. La ROM ne le calcule pas : elle sous-traite. Ici, ce bloc, c'est l'émulateur qui le remplace.
-:::
-
-
-## A5/1: the key in
-
-The firmware's key and the frame number go out to the DSP's I/O ports; sixteen words of key stream come back into 0x3f93.
-
-::: {.hl mark="portw"}
-{{< include logs/rom-a5-prog.md >}}
-:::
-<p class="src">logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375; gdb on firmware cb97f3f · tools/rom-a5.sh (objdump tic54x 2.42 of PROM0) · 2026-12-11</p>
-
-- `objdump` tic54x on PROM0 of the public dump (`tools/rom-a5.sh`): the key goes out to the ports [PROVEN]{.tag}
-
-:::: {.texte lang=fr}
-[\[Slide de détail : passer vite, ou la garder pour les questions.\]]{.consigne}
-
-Le désassemblage. « portw » : la clé sort du DSP, vers les portes. Et seize mots reviennent.
-::::
-
-::: {.notes}
-[\[Slide de détail : passer vite, ou la garder pour les questions.\]]{.consigne}
-
-Le désassemblage. « portw » : la clé sort du DSP, vers les portes. Et seize mots reviennent.
-:::
-
-
-## A5/1: the key stream, applied
-
-The sixteen words at 0x3f93 are the key stream: downlink flips the sign of the soft bits (`neg`/`saccd`), uplink XORs them onto the burst.
-
-::: {.hl mark="saccd|xor"}
-{{< include logs/rom-a5-use.md >}}
-:::
-<p class="src">logs/rom-a5-ports.log · TI DSP ROM 3606, FreeCalypso dump, PROM0 sha256 75ce5375 · tools/rom-a5.sh (objdump tic54x 2.42 of PROM0) · 2026-12-11</p>
-
-- `objdump` tic54x on PROM0 of the public dump (`tools/rom-a5.sh`): the key stream, applied to the burst [PROVEN]{.tag}
-
-:::: {.texte lang=fr}
-[\[Slide de détail : passer vite, ou la garder pour les questions.\]]{.consigne}
-
-Et voilà où ils servent. En réception, ils changent le signe des bits reçus. En émission, un XOR sur le burst.
-::::
-
-::: {.notes}
-[\[Slide de détail : passer vite, ou la garder pour les questions.\]]{.consigne}
-
-Et voilà où ils servent. En réception, ils changent le signe des bits reçus. En émission, un XOR sur le burst.
-:::
-
-
 # Chapter 5: the magic 23 {background-color="#75b44b" .section-slide num="05"}
 
 :::: {.texte lang=fr}
@@ -1397,17 +1325,9 @@ Et regardez la taille pour le burst de synchro : 02FC, 764 octets. Ça fait 191 
 ## Same bench, other ROM
 
 ::: {.hl mark="35 PASS, 1 FAIL|20 decodes justes|8/8|tx-tch-efr"}
-```{.log}
-[PASS    ] sb         6 SB           20 SCH vises : 20 decodes justes, 0 CRC KO, 0 CRC ok au contenu faux …
-[PASS    ] nb         24 ALLC        BCCH norm. (ALLC, comme osmocom-bb) (tache 24) : 8/8 blocs decodes justes …
-[PASS    ] tx-sdcch-a5 12 DUL + A5    SDCCH/4 n0 montant chiffre A5/1 (DUL) …
-[PASS    ] rx-tch-fr  13+14 TCHT/A   TCH/F parole FR descendante : parole 169/169 trames justes dans a_dd_0 …
-[PASS    ] tx-tch-fr  13+14 TCHT/A   TCH/F parole FR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
-[FAIL    ] tx-tch-efr 13+14 TCHT/A   TCH/F parole EFR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
-bilan : 35 PASS, 1 FAIL, 0 NON-IMPL
-```
+{{< include logs/rom-libre.md >}}
 :::
-<p class="src">dsp_tester on the free ROM · c54x_exe bec38ba (tag 40c3), the free ROM built from source · dsp_tester · 2026-12-29</p>
+<p class="src">demos/rom-libre/logs/tester.log · c54x_exe bec38ba (tag 40c3), the free ROM built from source · dsp_tester &#45;&#45;all (demos/rom-libre/run.sh), lines selected by tools/values.py · 2026-12-29</p>
 
 - `dsp_tester`: the ARM and the BTS simulated, the same inputs as for TI's ROM. 35 of 36 [VERIFIED]{.tag}
 - The FR vocoder, 5,000 frames each way, bit for bit equal to libgsm [VERIFIED]{.tag}
@@ -1431,7 +1351,7 @@ Le vocodeur rend la même chose que libgsm, bit pour bit, sur 5 000 trames dans 
 ::: {.hl mark="VERDICT: OK"}
 {{< include logs/free-verdict.md >}}
 :::
-<p class="src">osmo-all &#45;&#45;rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk.sh demo free-call · 2026-12-27</p>
+<p class="src">demos/free-call/logs/verdict.log · osmo-all &#45;&#45;rom-free pbx, from the PPA: c54x-exe c247eb6, qosmo 6b0567f · talk.sh demo free-call · 2026-12-27</p>
 
 - The same test as for TI's ROM, only the ROM changes: location update, two calls, voice down out of the free vocoder, a 1 kHz tone up and back through the echo [VERIFIED]{.tag}
 - Full Rate speech. Emulated: the free ROM has not run on a real chip
@@ -1457,11 +1377,80 @@ Tout est dans les paquets. Vous pouvez l'installer, et vérifier vous-mêmes.
 :::
 
 
+## Demo: chaos, on the free ROM {.demo}
+
+```{=html}
+<video class="demo-video" src="demos/chaos/videos/chaos.mp4" preload="auto" playsinline></video>
+<p class="src">demos/chaos/videos/chaos.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh chaos (harvard.sh verify; run_script chaos: rainbow call random 30 40c3deadbeef, verify, mobile) · 2026-12-28</p>
+```
+
+:::: {.texte lang=fr}
+[\[Vidéo chaos.mp4, 1 min 40. La laisser tourner : l'appel est en temps réel.\]]{.consigne}
+
+La ROM libre, vérifiée mot par mot avant de commencer. Puis un appel au 600, et trente ordres au hasard : faux SMS, faux appels, USSD, refus de mise en attente, messages que le firmware n'a jamais vus, n'importe quoi sur le SACCH, erreurs du DSP. Chaque champ porte la même signature : 40c3deadbeef.
+
+D'où ça vient ? Pas du réseau. D'un code greffé sur la ROM libre, dans le DSP : il donne à l'ARM des blocs qui ne sont jamais passés par la radio. Ce que vous lisez, c'est le log du mobile. Il refuse, il jette, il dit « inconnu ». Il ne plante jamais.
+
+À la fin, la ROM est remise en place et revérifiée : identique. Et le mobile est de nouveau au repos, sur sa cellule.
+
+Pour être honnête : la ROM a été modifiée depuis le PC, le temps du test. Le but n'est pas une attaque. C'est de montrer que la réalité de l'ARM s'écrit dans le DSP.
+::::
+
+::: {.notes}
+[\[Vidéo chaos.mp4, 1 min 40. La laisser tourner : l'appel est en temps réel.\]]{.consigne}
+
+La ROM libre, vérifiée mot par mot avant de commencer. Puis un appel au 600, et trente ordres au hasard : faux SMS, faux appels, USSD, refus de mise en attente, messages que le firmware n'a jamais vus, n'importe quoi sur le SACCH, erreurs du DSP. Chaque champ porte la même signature : 40c3deadbeef.
+
+D'où ça vient ? Pas du réseau. D'un code greffé sur la ROM libre, dans le DSP : il donne à l'ARM des blocs qui ne sont jamais passés par la radio. Ce que vous lisez, c'est le log du mobile. Il refuse, il jette, il dit « inconnu ». Il ne plante jamais.
+
+À la fin, la ROM est remise en place et revérifiée : identique. Et le mobile est de nouveau au repos, sur sa cellule.
+
+Pour être honnête : la ROM a été modifiée depuis le PC, le temps du test. Le but n'est pas une attaque. C'est de montrer que la réalité de l'ARM s'écrit dans le DSP.
+:::
+
+
+## Demo: the DSP lies about the cell {.demo}
+
+```{=html}
+<video class="demo-video" src="demos/fake-cell/videos/fake-cell.mp4" preload="auto" playsinline></video>
+<p class="src">demos/fake-cell/videos/fake-cell.mp4 · bench from the PPA, osmo-all --rom-free pbx: c54x-exe c247eb6 (free ROM), qosmo 6b0567f · demos/ti/run.sh fake-cell (harvard.sh cgi; cgi 1 2 3 4; cgi 1 2 3 4 keep) · 2026-12-28</p>
+```
+
+- The real cell: 001-01-1-6001. The DSP rewrites the identity in the system information it hands to the ARM: 001-02-3-4
+- The firmware believes it, updates its location, and its own VTY says so. The network still sees the phone on the real cell: nothing went over the air
+
+:::: {.texte lang=fr}
+[\[Vidéo fake-cell.mp4, 1 min 20. La laisser tourner.\]]{.consigne}
+
+D'abord, la cellule vue de trois façons : ce que voit le mobile, ce qu'a le réseau, ce que force le DSP. Rien pour l'instant : les trois sont d'accord.
+
+Puis cgi 1 2 3 4. Le DSP réécrit l'identité de la cellule avant que l'ARM ne la lise. Et le firmware fait son travail de firmware : il s'enregistre sur sa nouvelle cellule. Sa propre console le dit : 001-02-3-4. Le réseau, lui, voit toujours le téléphone là où il était.
+
+Puis keep : le mensonge tient, et la prise s'arrête là. Le firmware vit sur une cellule qui n'existe pas, et rien au-dessus ne peut le savoir.
+
+Sur un vrai téléphone, c'est la couche que vous ne voyez pas. Tout ce qui est au-dessus, le firmware, le système, les applis, croit le DSP sur parole. Ici, vous pouvez écrire cette parole vous-mêmes, et regarder ce que le reste en croit.
+::::
+
+::: {.notes}
+[\[Vidéo fake-cell.mp4, 1 min 20. La laisser tourner.\]]{.consigne}
+
+D'abord, la cellule vue de trois façons : ce que voit le mobile, ce qu'a le réseau, ce que force le DSP. Rien pour l'instant : les trois sont d'accord.
+
+Puis cgi 1 2 3 4. Le DSP réécrit l'identité de la cellule avant que l'ARM ne la lise. Et le firmware fait son travail de firmware : il s'enregistre sur sa nouvelle cellule. Sa propre console le dit : 001-02-3-4. Le réseau, lui, voit toujours le téléphone là où il était.
+
+Puis keep : le mensonge tient, et la prise s'arrête là. Le firmware vit sur une cellule qui n'existe pas, et rien au-dessus ne peut le savoir.
+
+Sur un vrai téléphone, c'est la couche que vous ne voyez pas. Tout ce qui est au-dessus, le firmware, le système, les applis, croit le DSP sur parole. Ici, vous pouvez écrire cette parole vous-mêmes, et regarder ce que le reste en croit.
+:::
+
+
 ## The price
 
-- Sync burst: 116,061 cycles per frame at most, TI's ROM 27,650. 24 % of the 480,000-cycle frame [OBSERVED]{.tag}
-- Normal bursts: 156,489 cycles, a third of the frame [OBSERVED]{.tag}
+- Sync burst: 116,079 cycles per frame at most, TI's ROM 27,650. 24 % of the 480,000-cycle frame [OBSERVED]{.tag}
+- Normal bursts: 156,756 cycles, a third of the frame [OBSERVED]{.tag}
 - Under noise, hard decisions cost: at 4.9 dB, 88 blocks of 100 against TI's 98; at 3.0 dB, 21 against 57 [OBSERVED]{.tag}
+
+<p class="src">demos/rom-libre/logs/cycles.txt, rx-bruit.csv · c54x_exe bec38ba (tag 40c3), the free ROM built from source · dsp_tester &#45;&#45;cycles, rx-bruit (demos/rom-libre/run.sh), read by tools/values.py · 2026-12-29 · TI's ROM: c54x_exe tests/vecteurs/cycles-bilan.txt, rx-bruit.csv</p>
 
 :::: {.texte lang=fr}
 Le prix. Elle est plus lente : sur le burst de synchro, quatre fois plus de calcul que TI. Ça tient quand même dans un quart de la trame.
@@ -1482,11 +1471,14 @@ TI a eu des années et des ingénieurs. La suite, c'est de rattraper ça.
 
 ## State of the art (now) {.dense}
 
+<p class="src">the free ROM: demos/rom-libre/logs/tester.log · c54x_exe bec38ba (tag 40c3) · 2026-12-29; the whole phone on it: demos/free-call/logs/verdict.log · c54x-exe c247eb6, qosmo 6b0567f · 2026-12-27</p>
+
 - The phone's own firmware and TI's DSP ROM, unmodified, on a PC: LU, SMS, calls with A5/1, voice both ways [VERIFIED]{.tag}
 - The magic 23: the SB window margin, in the ROM and in TI's sources [VERY LIKELY]{.tag}
 - A free DSP ROM: 35 of 36 on the bench [VERIFIED]{.tag}. On the whole phone, LU, calls, voice both ways [VERIFIED]{.tag}
 - TI's own firmware (Magnetite): its calls under A5/1 do not all go through; the demo runs in A5/0 [OPEN]{.tag .open}
-- Every block through the TI ROM, always, in every run: [OPEN]{.tag .open}. GPRS: in progress
+- GPRS: in progress [OPEN]{.tag .open}
+- Every block through the TI ROM, always, in every run: [OPEN]{.tag .open}
 - The C54x core against TI's worked examples: 210 of 210 pass, 22 not assembled yet
 - Packaged: `ppa:pl4ystore/ppa`, Ubuntu 24.04, `apt install osmo-all`
 
@@ -1672,14 +1664,7 @@ sudo dspcon --dl-rom-web                          # once, TI mode: the DSP ROM f
 sudo qosmocon --dl-l1-web                         # once: the layer 1 firmware
 sudo osmo-all pbx tmux                            # everything, one tmux session (pbx: the 600)
 telnet 127.0.0.1 4247                             # the phone: enable, call 1 600
-sudo osmo-all stop; sudo osmo-all --rom-free pbx tmux   # free mode: the whole phone on the free ROM, no TI ROM needed
-# boot: virt_calypso, the Calypso machine in QEMU (chapter 1)
-git clone https://github.com/qemu/qemu ~/qemu && git -C ~/qemu checkout f71afb409a87
-git clone https://github.com/bbaranoff/virt_calypso && cd virt_calypso && ./install.sh ~/qemu
-(mkdir ~/qemu/build && cd ~/qemu/build && ../configure --target-list=arm-softmmu && ninja) && ./boot.sh
-# the magic 23, cold; the free ROM's vocoder against libgsm
-git clone -b 40c3 https://github.com/bbaranoff/c54x_exe && c54x_exe/preuves/tools/toa23/reproduce.sh
-OSMOBB=<osmocom-bb firmware tree> QOSMO=<qosmo tree> c54x_exe/tests/vocodeur.sh
+sudo osmo-all stop; sudo osmo-all --rom-free pbx
 ```
 
 Everything is public. Rebuild it. Break it. Tell me.
@@ -1696,15 +1681,16 @@ Everything is public. Rebuild it. Break it. Tell me.
 # Want to create my talk? {.flat .smaller}
 
 ```bash
-# the deck, its demos (a submodule: the takes, their logs, their videos), its script
-git clone --recurse-submodules https://github.com/bbaranoff/talk && cd talk/quarto
-quarto render talk.qmd                  # talk.html: this deck (Quarto 1.5)
-python3 -I tools/script.py              # ../script.txt: the talk as spoken, read from the notes
-tools/excerpts.sh                       # logs/*.md: every log on the slides, cut from the takes' logs
+# the deck, its demos (a submodule: the takes, their logs, their videos), its script: one command
+git clone --recurse-submodules https://github.com/bbaranoff/talk && cd talk
+./talk.sh list                          # the demos, in the order of the talk
+./talk.sh verify                        # the takes against their own logs: nothing is run, no root
+./talk.sh create-deck                   # talk.html again from talk.qmd (Quarto 1.5), script.txt from the notes
+./talk.sh deck                          # the talk as given: no network needed
 # the demos, recorded again on your bench (the previous slide: osmo-all from the PPA)
-cd demos && sudo ./ti/run.sh arm        # one take: arm, dsp-onoff, dsp-dump (SANS_RESEAU=1)
-sudo ./make-all.sh                      # all of them, then the MP4s, the logs, the slides, the deck video
-sudo ./make-all-blank.sh                # the same in a blank ubuntu:24.04 container: only Docker needed
+./talk.sh check                         # what this machine has, which demos it can run
+sudo ./talk.sh demo chaos fake-cell     # these takes again, each one checked on its own logs
+sudo ./talk.sh all                      # cold (a blank Ubuntu, Docker), bench (the PPA), then the slides
 ```
 
 Every line on these slides comes from a take: change the bench, record again, the deck follows.
@@ -1720,15 +1706,14 @@ Every line on these slides comes from a take: change the bench, record again, th
 
 # Go further {.flat .smaller}
 
-- [**about**](https://c54x.org/about/) — the hub: the CCC dossier, the write-ups, the talk script
-- the two write-ups: [**c54x_exe**](https://c54x.org/c54x_exe/) · [**qosmo**](https://c54x.org/qosmo/)
-- [**web**](https://c54x.org/web/) — the bench, live in your browser
-- [**dm**](https://c54x.org/dm/) — breaking A5/1 by hand
-- [**tp**](https://c54x.org/tp/) — a full GSM network on one PC, no radio (4 h) · [tp_real](https://c54x.org/tp_real/)
-- [**fight**](https://c54x.org/fight/) — the A5/1 arena · [resultats](https://c54x.org/resultats/) · [dino](https://c54x.org/dino/), the game
-- [**cours**](https://c54x.org/cours/) — the SDR Blackbook, 2G to 5G · [**me**](https://c54x.org/me/) — who I am, my other courses
-
-All on [c54x.org](https://c54x.org).
+- [**c54x.org**](https://c54x.org)
+- [**/about**](https://c54x.org/about/) — the hub: the CCC dossier, the write-ups, the talk script
+- [**/git**](https://c54x.org/git/) — the sources
+- [**/web**](https://c54x.org/web/) — the bench, live in your browser
+- [**/dm**](https://c54x.org/dm/) — breaking A5/1 by hand
+- [**/tp**](https://c54x.org/tp/) — a full GSM network on one PC, no radio (4 h) · [/tp_real](https://c54x.org/tp_real/)
+- [**/fight**](https://c54x.org/fight/) — the A5/1 arena · soon
+- [**/cours**](https://c54x.org/cours/) — the SDR Blackbook, 2G to 5G · [**/me**](https://c54x.org/me/) — who I am, my other courses
 
 :::: {.texte lang=fr}
 [\[Rien à dire. Dernier écran : les pages de c54x.org.\]]{.consigne}

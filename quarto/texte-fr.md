@@ -335,6 +335,28 @@ Deux limites, je vous les donne : c'est de la parole Full Rate, et c'est émulé
 
 Tout est dans les paquets. Vous pouvez l'installer, et vérifier vous-mêmes.
 
+### Demo: chaos, on the free ROM
+[Vidéo chaos.mp4, 1 min 40. La laisser tourner : l'appel est en temps réel.]
+
+La ROM libre, vérifiée mot par mot avant de commencer. Puis un appel au 600, et trente ordres au hasard : faux SMS, faux appels, USSD, refus de mise en attente, messages que le firmware n'a jamais vus, n'importe quoi sur le SACCH, erreurs du DSP. Chaque champ porte la même signature : 40c3deadbeef.
+
+D'où ça vient ? Pas du réseau. D'un code greffé sur la ROM libre, dans le DSP : il donne à l'ARM des blocs qui ne sont jamais passés par la radio. Ce que vous lisez, c'est le log du mobile. Il refuse, il jette, il dit « inconnu ». Il ne plante jamais.
+
+À la fin, la ROM est remise en place et revérifiée : identique. Et le mobile est de nouveau au repos, sur sa cellule.
+
+Pour être honnête : la ROM a été modifiée depuis le PC, le temps du test. Le but n'est pas une attaque. C'est de montrer que la réalité de l'ARM s'écrit dans le DSP.
+
+### Demo: the DSP lies about the cell
+[Vidéo fake-cell.mp4, 1 min 20. La laisser tourner.]
+
+D'abord, la cellule vue de trois façons : ce que voit le mobile, ce qu'a le réseau, ce que force le DSP. Rien pour l'instant : les trois sont d'accord.
+
+Puis cgi 1 2 3 4. Le DSP réécrit l'identité de la cellule avant que l'ARM ne la lise. Et le firmware fait son travail de firmware : il s'enregistre sur sa nouvelle cellule. Sa propre console le dit : 001-02-3-4. Le réseau, lui, voit toujours le téléphone là où il était.
+
+Puis keep : le mensonge tient, et la prise s'arrête là. Le firmware vit sur une cellule qui n'existe pas, et rien au-dessus ne peut le savoir.
+
+Sur un vrai téléphone, c'est la couche que vous ne voyez pas. Tout ce qui est au-dessus, le firmware, le système, les applis, croit le DSP sur parole. Ici, vous pouvez écrire cette parole vous-mêmes, et regarder ce que le reste en croit.
+
 ### The price
 Le prix. Elle est plus lente : sur le burst de synchro, quatre fois plus de calcul que TI. Ça tient quand même dans un quart de la trame.
 
