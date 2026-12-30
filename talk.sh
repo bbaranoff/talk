@@ -8,7 +8,8 @@
 #                               fr: talk2.html too, the French text under each slide. Not as root
 #   ./talk.sh check             what this machine has, and which demos it can run: nothing is changed
 #   ./talk.sh install           the bench, from the PPA (Ubuntu 24.04)
-#   ./talk.sh demo NAME...      run these demos again, each one checked on its own logs
+#   ./talk.sh demo NAME...      run these demos again, each one checked on its own logs. The apt packages
+#                               they lack are installed first (cold, bench and all do it too)
 #   ./talk.sh cold | bench      the demos on a blank Ubuntu (Docker) | the demos on the bench (the PPA)
 #   ./talk.sh slides            the slides again, from the takes of the copy; when « demo free-call » is OK, the
 #                               deck says it: one more slide with its log, « open » becomes « verified »
@@ -175,7 +176,9 @@ manque() { # NAME: what this machine lacks for it (nothing printed: it can run)
   case $1 in
     arm|dsp-onoff|dsp-dump|grgsm-iq|chaos|fake-cell) for c in Xvfb xterm xdotool ffmpeg pactl; do have "$c" || m+=" $c"; done ;;
     rssi) for c in Xvfb xdotool ffmpeg; do have "$c" || m+=" $c"; done ;;
-    magnetite) for c in magnetite-film xdotool xwininfo ffmpeg; do have "$c" || m+=" $c"; done; [ -n "${DISPLAY:-}" ] || m+=" a-desktop(DISPLAY)" ;;
+    magnetite) for c in magnetite-film xdotool xwininfo ffmpeg; do have "$c" || m+=" $c"; done
+      /usr/bin/python3 -I -c 'import gi, cairo; gi.require_version("Gtk", "3.0")' 2>/dev/null || m+=" python3-gi(GTK-3)"
+      [ -n "${DISPLAY:-}" ] || m+=" a-desktop(DISPLAY)" ;;
   esac
   case $1 in verdict|free-call|uplink) for c in pactl parec pacat; do have "$c" || m+=" $c"; done; [ "$1" != uplink ] || have ffmpeg || m+=" ffmpeg" ;; esac
   case $1 in chaos|fake-cell) have gdb-multiarch || m+=" gdb-multiarch"; have script || m+=" script(bsdutils)"; have tmux || m+=" tmux" ;; esac
@@ -184,6 +187,47 @@ manque() { # NAME: what this machine lacks for it (nothing printed: it can run)
   case $need in ti|magnetite) [ "$(id -u)" != 0 ] || [ -s "${DSPCON_ROM:-/root/.cache/dspcon/rom}/calypso_dsp.PROM0.bin" ] || m+=" the-DSP-ROM(dspcon --dl-rom-web)" ;;
     free) [ -s "${DSPCON_ROM_LIBRE:-/opt/GSM/c54x_exe/rom-libre/images}/calypso_dsp.PROM0.bin" ] || m+=" the-free-ROM(package c54x-exe)" ;; esac
   printf '%s' "${m# }"
+}
+
+# --- the packages: what manque() names, installed with apt -------------------------------------------
+noble() { grep -q 'VERSION_ID="24.04"' /etc/os-release; }
+ppa() { # the PPA and the Osmocom repository, when apt does not know them yet
+  [ -n "$(apt-cache madison osmo-all 2>/dev/null)" ] && dpkg -s osmo-banc-repo >/dev/null 2>&1 && return 0
+  apt-get install -y curl software-properties-common && add-apt-repository -y ppa:pl4ystore/ppa && apt-get update \
+    && apt-get install -y osmo-banc-repo && apt-get update
+}
+paquets() { # NAME...: the packages these demos lack, one per line
+  local n w; for n in "$@"; do for w in $(manque "$n"); do
+    case $w in
+      docker) echo docker.io ;;
+      Xvfb) echo xvfb ;;
+      xterm) echo xterm; echo fonts-dejavu-core ;;      # the scenes write in DejaVu Sans Mono
+      xwininfo) echo x11-utils ;;
+      pactl|parec|pacat) echo pulseaudio-utils ;;
+      script*) echo bsdutils ;;
+      python3-gi*) printf '%s\n' python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0 ;;
+      xdotool|ffmpeg|gdb-multiarch|sox|tmux|python3|asterisk) echo "$w" ;;
+      osmo-all|interface|osmocom|qosmocon|mobile|dspcon) echo osmo-all ;;
+      grgsm_*) echo osmo-grgsm ;;
+      the-free-ROM*) echo c54x-exe ;;
+    esac; done; done | sort -u      # the rest (TI's ROM, a desktop, magnetite-film) is in no package
+}
+installer() { # NAME...: apt install what these demos lack. A failure is said; the demo is then skipped
+  local p; mapfile -t p < <(paquets "$@"); [ ${#p[@]} -gt 0 ] || return 0
+  if [ "$SEC" = 1 ]; then echo "would run: apt-get install -y ${p[*]}"; return 0; fi
+  say "apt install ${p[*]}"
+  ( export DEBIAN_FRONTEND=noninteractive; apt-get update || err "apt-get update: some lists were not refreshed"
+    case " ${p[*]} " in *" osmo-all "*|*" osmo-grgsm "*|*" c54x-exe "*)
+      noble || { err "the bench is packaged for Ubuntu 24.04 only"; exit 1; }; ppa || exit 1 ;; esac
+    apt-get install -y "${p[@]}" ) </dev/null 9>&- || err "apt install failed: ${p[*]}"
+}
+MAGNETITE=""
+magnetite_la() { # [clone]: magnetite-film is in no package: taken from osmo-ppa, with the osmo-all of the same commit
+  have magnetite-film && return 0
+  local c; for c in "$CHEZ/osmo-ppa" "$WORK/src/osmo-ppa"; do
+    [ -x "$c/osmo-all/magnetite-film" ] && { MAGNETITE=$c/osmo-all; break; }; done
+  [ -n "$MAGNETITE" ] || [ "${1:-}" != clone ] || { c=$(depot osmo-ppa) && MAGNETITE=$c/osmo-all; }
+  [ -z "$MAGNETITE" ] || export PATH=$PATH:$MAGNETITE
 }
 
 # --- the copy everything runs in --------------------------------------------------------------------
@@ -437,7 +481,8 @@ lancer() { # NAME
     arm|dsp-onoff) "$D/ti/run.sh" "$1" ;;
     dsp-dump)   SANS_RESEAU=1 "$D/ti/run.sh" dsp-dump ;;
     rssi)       "$D/screens/c123.sh" rssi ;;
-    magnetite)  son || return 1; t0=$(date '+%F %T'); MODE=""; mkdir -p "$D/magnetite/logs" "$D/magnetite/videos"
+    magnetite)  [ -z "$MAGNETITE" ] || PATH=$MAGNETITE:$PATH      # this demo only: the osmo-all that goes with magnetite-film
+                son || return 1; t0=$(date '+%F %T'); MODE=""; mkdir -p "$D/magnetite/logs" "$D/magnetite/videos"
                 FILM_SON=${FILM_SON:-gsm_audio.monitor} OSMO_ALL_MAGNETITE=${OSMO_ALL_MAGNETITE:-$FIRMWARE/magnetite/c139-flash.img} OSMO_C123_GTK=${OSMO_C123_GTK:-$OSMO_GTK/tools/osmo-c123-gtk.py} \
                   magnetite-film -b -a -o "$D/magnetite/videos/magnetite.mp4"
                 journalctl -u osmo-msc --since "$t0" --no-pager > "$D/magnetite/logs/msc.log"
@@ -510,8 +555,9 @@ demos() { # NAME...
     trap rendre EXIT; trap 'echo; bilan; exit 130' INT TERM
     copie || exit 1
     JOURNAL=$WORK/logs/$(date +%Y%m%d-%H%M%S); mkdir -p "$JOURNAL"
+    installer "$@"; [[ " $* " != *" magnetite "* ]] || magnetite_la clone
     for n in "$@"; do [ "$(champ "$n" 2)" = docker ] || { sources; MODE=$(mode_reel); break; }; done
-  fi
+  else installer "$@"; magnetite_la; fi
   for n in "$@"; do faire "$n"; done
 }
 deck_libre() { # the deck follows the take of free-call: nothing is changed without its VERDICT: OK
@@ -626,15 +672,18 @@ case $CMD in
           < <(grep -oE '<(script|link|img|video|source|iframe)[^>]*(src|href)="https?://[^"]+"' "$Q/talk.html" | grep -oE 'https?://[^"]+' | sort -u)
         "$SELF" deck || KO=1
         [ $KO = 0 ] || exit 1 ;;
-  check) for n in $(noms all); do m=$(manque "$n")
+  check) magnetite_la; for n in $(noms all); do m=$(manque "$n")
           [ -z "$m" ] && BILAN+=("OK|$n|can run") || { SAUT=1; BILAN+=("SKIP|$n|missing: $m"); }; done
         [ "$(id -u)" = 0 ] || echo "(not root: the TI ROM, in /root/.cache, is not looked for)"
+        mapfile -t p < <(paquets $(noms all))
+        [ ${#p[@]} -eq 0 ] || echo "to install (demo, cold, bench and all do it themselves): ${p[*]}"
         echo "disk: $(df -h --output=avail "$CHEZ" | tail -1 | tr -d ' ') free; $(nproc) cores"; fin ;;
-  install) grep -q 'VERSION_ID="24.04"' /etc/os-release || { err "Ubuntu 24.04 only"; exit 1; }
+  install) noble || { err "Ubuntu 24.04 only"; exit 1; }
         racine "${ARGS[@]}"; set -e
-        apt-get update; apt-get install -y curl software-properties-common git
-        add-apt-repository -y ppa:pl4ystore/ppa; apt-get update; apt-get install -y osmo-banc-repo; apt-get update
-        apt-get install -y osmo-all osmo-grgsm xvfb xterm xdotool x11-utils ffmpeg tmux gdb-multiarch sox pulseaudio-utils docker.io
+        apt-get update; ppa
+        apt-get install -y osmo-all osmo-grgsm asterisk git xvfb xterm fonts-dejavu-core xdotool x11-utils ffmpeg tmux gdb-multiarch \
+          sox pulseaudio-utils python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
+        have docker || apt-get install -y docker.io      # a docker-ce already there stays
         dspcon --dl-rom-web; qosmocon --dl-l1-web; echo "installed: sudo ./talk.sh check" ;;
   demo) [ $# -gt 0 ] || { err "which one? ./talk.sh list"; exit 2; }
         [ $SEC = 1 ] || racine "${ARGS[@]}"; demos "$@"; suivre; fin ;;
