@@ -39,7 +39,7 @@ SAY:
   Ten months, from the git history. Three thousand five hundred commits on GitHub in a year; half of them change fewer than 80 lines. February: a Calypso machine in QEMU, and OsmocomBB boots on it.
   Spring: the DSP's shared memory and a radio link. June: the shunt, gr-gsm doing the DSP's job. July: the C54x core, written since April, starts to breathe inside QEMU. End of August: the shunt does a location update, SMS and a call.
   September: the phone and the DSP split into two programs, qosmo and c54x_exe. On the 20th, TI's own ROM finds the cell; two days later, a location update.
-  October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, a free ROM, TI's own firmware registers on the network, and GPRS in progress.
+  October: fourteen steps of the signal processing done by the ROM, none by the host. November: the magic 23, explained. December: one PPA for the whole bench, a free ROM, TI's own firmware registers on the network, and GPRS in progress.
 
 --- 1.7 - One phone, three DSPs ---
 SAY:
@@ -185,7 +185,7 @@ SAY:
 SAY:
   Two diffs. The first run: one word off, at 0x2cf7d, 13cc against 11cc. One bit, 0x0200.
   Not the ROM, not the core: a shim of mine, on the host side, that sets a sync bit in the shared memory for TI's layer 1. The dump passed through that very word, and the shim wrote into it. On a real phone nobody writes there but the DSP.
-  Fixed this morning: the shim acts only on a traffic channel. Second run: zero difference, 6,917 lines of 6,917. And the calls still have their voice.
+  Fixed since: the shim acts only on a traffic channel. Second run: zero difference, 6,917 lines of 6,917. And the calls still have their voice.
   That is what a dump is for: it catches what you added.
 HIGHLIGHTED:
   marked in amber: "13cc", "11cc", "differing: 1", "differing: 0"; all lines bright
@@ -213,25 +213,6 @@ SAY:
   Three not observed: the two GPRS rows, and the host vocoder, expected absent when the ROM vocodes.
 HIGHLIGHTED:
   marked in amber: "14 ROM, 0 hote"; all lines bright
-
---- 5.9 - A5/1: what the ROM does ---
-SAY:
-  Is A5/1 a shortcut of mine? No: the ROM does not compute A5/1.
-  It writes the key and the frame number to I/O ports, and reads sixteen words of key stream back. Downlink, it flips the sign of the soft bits. Uplink, it XORs the burst.
-  On silicon the cipher runs in a hardware block: very likely, no TI datasheet says so. Here the emulator models that block.
-  The disassembly follows, on the next two slides.
-
---- 5.10 - A5/1: the key in ---
-SAY:
-  Look at portw: the key goes out of the DSP, to the ports. The firmware's a_kc lands at 0x0a3b; the ROM writes it to the ports, starts the block, and reads sixteen words back into 0x3f93.
-HIGHLIGHTED:
-  marked in amber: "portw"; all lines bright
-
---- 5.11 - A5/1: the key stream, applied ---
-SAY:
-  Look at xor: the key stream, applied to the burst. 0x3f93 goes to the downlink routine, which flips the soft bits; the uplink loop XORs onto the burst.
-HIGHLIGHTED:
-  marked in amber: "saccd", "xor"; all lines bright
 
 --- 6.1 - Chapter 5: the magic 23 ---
 SAY:
