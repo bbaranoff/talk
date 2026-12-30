@@ -227,23 +227,6 @@ Le banc note, pour chaque étape, qui l'a faite. Regardez la dernière ligne.
 
 Quatorze étapes par la ROM. Zéro par le PC. Et trois que je n'ai pas observées : elles sont à l'écran aussi. Deux, c'est le GPRS.
 
-### A5/1: what the ROM does
-Une surprise. Je cherchais le chiffrement A5/1 dans la ROM. Il n'y est pas.
-
-La ROM donne la clé et le numéro de trame à une porte. Et par cette porte, elle reçoit le flux de chiffrement tout fait.
-
-Le chiffrement est très probablement un bloc matériel, dans le silicium. La ROM ne le calcule pas : elle sous-traite. Ici, ce bloc, c'est l'émulateur qui le remplace.
-
-### A5/1: the key in
-[Slide de détail : passer vite, ou la garder pour les questions.]
-
-Le désassemblage. « portw » : la clé sort du DSP, vers les portes. Et seize mots reviennent.
-
-### A5/1: the key stream, applied
-[Slide de détail : passer vite, ou la garder pour les questions.]
-
-Et voilà où ils servent. En réception, ils changent le signe des bits reçus. En émission, un XOR sur le burst.
-
 ### Chapter 5: the magic 23
 [Chrono au début : ____ : ____]
 
