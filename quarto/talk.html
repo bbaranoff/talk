@@ -518,7 +518,7 @@
 <p class="frise-depots">2026, from the git history of the repositories: <code>virt_calypso</code>, the <code>qemu</code> fork, <code>qosmo</code>, <code>c54x_exe</code>, <code>interface</code>, <code>osmo-ppa</code>, <code>osmo-gtk</code>. On GitHub, in one year: <code>3,509 commits</code>, half of them under 80 lines.</p>
 <p class="src">3,509 commits, 109 repositories · gh api graphql: default branches, my own commits only (both author names), merges left out · 2025-12-13 to 2026-12-12</p>
 <aside class="notes">
-<p>Ten months, from the git history. Three thousand five hundred commits on GitHub in a year; half of them change fewer than 80 lines. February: a Calypso machine in QEMU, and OsmocomBB boots on it. Spring: the DSP’s shared memory and a radio link. June: the shunt, gr-gsm doing the DSP’s job. July: the C54x core, written since April, starts to breathe inside QEMU. End of August: the shunt does a location update, SMS and a call. September: the phone and the DSP split into two programs, qosmo and c54x_exe. On the 20th, TI’s own ROM finds the cell; two days later, a location update. October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, a free ROM, TI’s own firmware registers on the network, and GPRS attaches on TI’s ROM.</p>
+<p>Ten months, from the git history. Three thousand five hundred commits on GitHub in a year; half of them change fewer than 80 lines. February: a Calypso machine in QEMU, and OsmocomBB boots on it. Spring: the DSP’s shared memory and a radio link. June: the shunt, gr-gsm doing the DSP’s job. July: the C54x core, written since April, starts to breathe inside QEMU. End of August: the shunt does a location update, SMS and a call. September: the phone and the DSP split into two programs, qosmo and c54x_exe. On the 20th, TI’s own ROM finds the cell; two days later, a location update. October: every signal processing step done by the ROM. November: the magic 23, proven. December: one PPA for the whole bench, a free ROM, TI’s own firmware registers on the network, and GPRS in progress.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1778,25 +1778,25 @@ rom-libre/CONTRAT-RX.md · c54x_exe c36775d (2026-12-10), traced on TI ROM 3606 
 </section>
 <section id="same-bench-other-rom" class="slide level2">
 <h2>Same bench, other ROM</h2>
-<div class="hl" data-mark="30 PASS, 1 FAIL|20 decodes justes|8/8|tx-tch-efr">
-<pre class="log"><code>[PASS    ] sb         6 SB           20 SCH vises : 20 decodes justes, 0 CRC KO, 0 CRC ok au contenu faux …
-[PASS    ] nb         24 ALLC        BCCH norm. (ALLC, comme osmocom-bb) (tache 24) : 8/8 blocs decodes justes …
-[PASS    ] tx-sdcch-a5 12 DUL + A5    SDCCH/4 n0 montant chiffre A5/1 (DUL) …
-[PASS    ] rx-tch-fr  13+14 TCHT/A   TCH/F parole FR descendante : parole 169/169 trames justes dans a_dd_0 …
-[PASS    ] tx-tch-fr  13+14 TCHT/A   TCH/F parole FR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
-[FAIL    ] tx-tch-efr 13+14 TCHT/A   TCH/F parole EFR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
-bilan : 30 PASS, 1 FAIL, 0 NON-IMPL</code></pre>
+<div class="hl" data-mark="35 PASS, 1 FAIL|20 decodes justes|8/8|tx-tch-efr">
+<pre class="log"><code>[PASS    ] sb         6 SB           20 SCH vises : 20 decodes justes, 0 CRC KO, 0 CRC ok au contenu faux ; 20 …
+[PASS    ] nb         24 ALLC        BCCH norm. (ALLC, comme osmocom-bb) (tache 24) : 8/8 blocs decodes justes, 0 …
+[PASS    ] tx-sdcch-a5 12 DUL + A5    SDCCH/4 n0 montant chiffre A5/1 (DUL) : 6/6 blocs identiques a …
+[PASS    ] rx-tch-fr  13+14 TCHT/A   TCH/F parole FR descendante : parole 169/169 trames justes dans a_dd_0 (0 …
+[PASS    ] tx-tch-fr  13+14 TCHT/A   TCH/F parole FR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges ; bursts …
+[FAIL    ] tx-tch-efr 13+14 TCHT/A   TCH/F parole EFR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges ; bursts …
+bilan : 35 PASS, 1 FAIL, 0 NON-IMPL</code></pre>
 </div>
 <p class="src">
-dsp_tester on the free ROM · c54x_exe 4bee001, the free ROM built from source · dsp_tester · 2026-12-10
+demos/rom-libre/logs/tester.log · c54x_exe bec38ba (tag 40c3), the free ROM built from source · dsp_tester --all (demos/rom-libre/run.sh), lines selected by tools/values.py · 2026-12-29
 </p>
 <ul>
-<li><code>dsp_tester</code>: the ARM and the BTS simulated, the same inputs as for TI’s ROM. 30 of 31 <span class="tag">VERIFIED</span></li>
+<li><code>dsp_tester</code>: the ARM and the BTS simulated, the same inputs as for TI’s ROM. 35 of 36 <span class="tag">VERIFIED</span></li>
 <li>The FR vocoder, 5,000 frames each way, bit for bit equal to libgsm <span class="tag">VERIFIED</span></li>
 <li>Not yet: EFR speech uplink, the one FAIL</li>
 </ul>
 <aside class="notes">
-<p>Look at the last line: 30 pass, 1 fails. The same bench that tests TI’s ROM: the ARM and the base station simulated, the same inputs, and the outputs compared with libosmocoding. Sync burst, control blocks, ciphered SDCCH, speech both ways. The vocoder, 5,000 frames each way, equal to libgsm bit for bit. The one failure is honest: EFR speech uplink, not written yet.</p>
+<p>Look at the last line: 35 pass, 1 fails. The same bench that tests TI’s ROM: the ARM and the base station simulated, the same inputs, and the outputs compared with libosmocoding. Sync burst, control blocks, ciphered SDCCH, speech both ways. The vocoder, 5,000 frames each way, equal to libgsm bit for bit. The one failure is honest: EFR speech uplink, not written yet.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1818,7 +1818,7 @@ call 2: OK | established yes | DL voice yes (max RMS 4749) | UL voice, 1 kHz ech
 VERDICT: OK - registered, 2 calls out of 2, voice down and up, back on the cell</code></pre>
 </div>
 <p class="src">
-osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk.sh demo free-call · 2026-12-27
+demos/free-call/logs/verdict.log · osmo-all --rom-free pbx, from the PPA: c54x-exe c247eb6, qosmo 6b0567f · talk.sh demo free-call · 2026-12-27
 </p>
 <ul>
 <li>The same test as for TI’s ROM, only the ROM changes: location update, two calls, voice down out of the free vocoder, a 1 kHz tone up and back through the echo <span class="tag">VERIFIED</span></li>
@@ -1881,10 +1881,13 @@ osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk
 <section id="the-price" class="slide level2">
 <h2>The price</h2>
 <ul>
-<li>Sync burst: 116,061 cycles per frame at most, TI’s ROM 27,650. 24 % of the 480,000-cycle frame <span class="tag">OBSERVED</span></li>
-<li>Normal bursts: 156,489 cycles, a third of the frame <span class="tag">OBSERVED</span></li>
+<li>Sync burst: 116,079 cycles per frame at most, TI’s ROM 27,650. 24 % of the 480,000-cycle frame <span class="tag">OBSERVED</span></li>
+<li>Normal bursts: 156,756 cycles, a third of the frame <span class="tag">OBSERVED</span></li>
 <li>Under noise, hard decisions cost: at 4.9 dB, 88 blocks of 100 against TI’s 98; at 3.0 dB, 21 against 57 <span class="tag">OBSERVED</span></li>
 </ul>
+<p class="src">
+demos/rom-libre/logs/cycles.txt, rx-bruit.csv · c54x_exe bec38ba (tag 40c3), the free ROM built from source · dsp_tester --cycles, rx-bruit (demos/rom-libre/run.sh), read by tools/values.py · 2026-12-29 · TI’s ROM: c54x_exe tests/vecteurs/cycles-bilan.txt, rx-bruit.csv
+</p>
 <aside class="notes">
 <p>What it costs. The free ROM is four times slower than TI’s on the sync burst, and still fits in a quarter of the frame. The real price is under noise. My ROM decides each bit, hard; TI’s keeps soft values. At 4.9 dB, 88 blocks of 100 against 98. At 3 dB, 21 against 57. Soft values are the next step.</p>
 <style type="text/css">
@@ -1899,19 +1902,23 @@ osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk
           display:block!important;
       }</style></aside>
 </section>
-<section id="state-of-the-art-now" class="slide level2">
+<section id="state-of-the-art-now" class="slide level2 dense">
 <h2>State of the art (now)</h2>
+<p class="src">
+the free ROM: demos/rom-libre/logs/tester.log · c54x_exe bec38ba (tag 40c3) · 2026-12-29; the whole phone on it: demos/free-call/logs/verdict.log · c54x-exe c247eb6, qosmo 6b0567f · 2026-12-27
+</p>
 <ul>
 <li>The phone’s own firmware and TI’s DSP ROM, unmodified, on a PC: LU, SMS, calls with A5/1, voice both ways <span class="tag">VERIFIED</span></li>
 <li>The magic 23: the SB window margin, in the ROM and in TI’s sources <span class="tag">VERY LIKELY</span></li>
-<li>A free DSP ROM: 30 of 31 on the bench <span class="tag">VERIFIED</span>. On the whole phone, LU, calls, voice both ways <span class="tag">VERIFIED</span></li>
-<li>GPRS, on TI’s ROM: attaches 11 times of 11, in 11 to 18 s; ping answered 5 of 5 in six runs, 2 of 5 in the other five <span class="tag">OBSERVED</span>. Not on the free ROM</li>
+<li>A free DSP ROM: 35 of 36 on the bench <span class="tag">VERIFIED</span>. On the whole phone, LU, calls, voice both ways <span class="tag">VERIFIED</span></li>
+<li>TI’s own firmware (Magnetite): its calls under A5/1 do not all go through; the demo runs in A5/0 <span class="tag open">OPEN</span></li>
+<li>GPRS: in progress <span class="tag open">OPEN</span></li>
 <li>Every block through the TI ROM, always, in every run: <span class="tag open">OPEN</span></li>
 <li>The C54x core against TI’s worked examples: 210 of 210 pass, 22 not assembled yet</li>
 <li>Packaged: <code>ppa:pl4ystore/ppa</code>, Ubuntu 24.04, <code>apt install osmo-all</code></li>
 </ul>
 <aside class="notes">
-<p>Where we are now. The phone’s own firmware and TI’s DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways. The magic 23 has a name again. A free ROM passes 30 of 31 on the bench. And the whole phone runs on it: location update, calls, voice both ways. GPRS, on TI’s ROM, since this week: it attaches every time, in under twenty seconds, and it pings. With losses: half the runs lose three packets of five. Observed on the bench, not yet a take of talk.sh. Nothing on the free ROM. Proving that every block, always, goes through the TI ROM: still open. I prefer to tell you before you find it in the repo.</p>
+<p>Where we are now. The phone’s own firmware and TI’s DSP ROM run unmodified on a PC: location update, SMS, calls with A5/1, voice both ways. The magic 23 has a name again. A free ROM passes 35 of 36 on the bench. And the whole phone runs on it: location update, calls, voice both ways. TI’s own firmware, Magnetite: its calls do not all go through under A5/1. The demo runs without ciphering. Open issue. GPRS: in progress. Proving that every block, always, goes through the TI ROM: still open. I prefer to tell you before you find it in the repo.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1930,11 +1937,11 @@ osmo-all --rom-free pbx, from the PPA · c54x-exe c247eb6, qosmo 6b0567f · talk
 <li><strong>osmo-gtk</strong>, the bench in a window: the air as an I/Q constellation and an FFT, the network, the mobiles, the frames, the logs; the phone in its skin, keypad and screen (C115, C123, C139, C155, DP-L10, J100, K220); the chips of the phone; remote control and a presentation mode</li>
 <li><strong>GSM over LoRa</strong>: two benches, signalling over IP, the voice over a LoRa link at 868 MHz. Raw GSM speech frames, coded and decoded by the ROM vocoders of the two phones: no IP on the air, no codec in the network</li>
 <li><strong>The SMS text over ISM radio</strong> (433 / 868 / 915 MHz, 2.4 GHz), the rest over IP. Several benches linked over WireGuard: inter-operator calls and SMS</li>
-<li><strong>Magnetite</strong> (FreeCalypso, the TI firmware) on the emulated C139: it registers; the call with its voice is next</li>
-<li><strong>Soft decisions</strong> in the free ROM; GPRS without losses, then on the free ROM; more phones, more ROMs</li>
+<li><strong>Magnetite</strong> (FreeCalypso, the TI firmware) on the emulated C139: it registers and calls in A5/0; next, its calls under A5/1 and a clean voice</li>
+<li><strong>Soft decisions</strong> in the free ROM; GPRS; more phones, more ROMs</li>
 </ul>
 <aside class="notes">
-<p>What comes next. osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far. GSM over LoRa: two benches, two phones. The signalling goes over IP; the voice goes over a LoRa radio, as raw GSM frames, coded by one phone’s ROM vocoder and decoded by the other’s. Nothing in the network touches the voice. The same for SMS over ISM radio, and several benches linked into a small inter-operator network. Magnetite, TI’s own firmware, now registers on the emulated C139; the call with its voice is next. And the free ROM needs soft decisions. GPRS needs to stop losing packets, then to run on the free ROM.</p>
+<p>What comes next. osmo-gtk: the whole bench in one window. The air as a constellation, the network, the frames, and the phone in its skin, with its keypad. Seven phones so far. GSM over LoRa: two benches, two phones. The signalling goes over IP; the voice goes over a LoRa radio, as raw GSM frames, coded by one phone’s ROM vocoder and decoded by the other’s. Nothing in the network touches the voice. The same for SMS over ISM radio, and several benches linked into a small inter-operator network. Magnetite, TI’s own firmware, registers and calls on the emulated C139, without ciphering. Next: its calls under A5/1, and a clean voice. And the free ROM needs soft decisions. GPRS is in progress.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;

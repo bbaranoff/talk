@@ -1396,7 +1396,7 @@ Et regardez la taille pour le burst de synchro : 02FC, 764 octets. Ça fait 191 
 
 ## Same bench, other ROM
 
-::: {.hl mark="30 PASS, 1 FAIL|20 decodes justes|8/8|tx-tch-efr"}
+::: {.hl mark="35 PASS, 1 FAIL|20 decodes justes|8/8|tx-tch-efr"}
 ```{.log}
 [PASS    ] sb         6 SB           20 SCH vises : 20 decodes justes, 0 CRC KO, 0 CRC ok au contenu faux …
 [PASS    ] nb         24 ALLC        BCCH norm. (ALLC, comme osmocom-bb) (tache 24) : 8/8 blocs decodes justes …
@@ -1404,12 +1404,12 @@ Et regardez la taille pour le burst de synchro : 02FC, 764 octets. Ça fait 191 
 [PASS    ] rx-tch-fr  13+14 TCHT/A   TCH/F parole FR descendante : parole 169/169 trames justes dans a_dd_0 …
 [PASS    ] tx-tch-fr  13+14 TCHT/A   TCH/F parole FR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
 [FAIL    ] tx-tch-efr 13+14 TCHT/A   TCH/F parole EFR, 208 trames (ordre TI) + SACCH/TF : 209 blocs charges …
-bilan : 30 PASS, 1 FAIL, 0 NON-IMPL
+bilan : 35 PASS, 1 FAIL, 0 NON-IMPL
 ```
 :::
-<p class="src">dsp_tester on the free ROM · c54x_exe 4bee001, the free ROM built from source · dsp_tester · 2026-12-10</p>
+<p class="src">dsp_tester on the free ROM · c54x_exe bec38ba (tag 40c3), the free ROM built from source · dsp_tester · 2026-12-29</p>
 
-- `dsp_tester`: the ARM and the BTS simulated, the same inputs as for TI's ROM. 30 of 31 [VERIFIED]{.tag}
+- `dsp_tester`: the ARM and the BTS simulated, the same inputs as for TI's ROM. 35 of 36 [VERIFIED]{.tag}
 - The FR vocoder, 5,000 frames each way, bit for bit equal to libgsm [VERIFIED]{.tag}
 - Not yet: EFR speech uplink, the one FAIL
 
@@ -1480,12 +1480,13 @@ TI a eu des années et des ingénieurs. La suite, c'est de rattraper ça.
 :::
 
 
-## State of the art (now)
+## State of the art (now) {.dense}
 
 - The phone's own firmware and TI's DSP ROM, unmodified, on a PC: LU, SMS, calls with A5/1, voice both ways [VERIFIED]{.tag}
 - The magic 23: the SB window margin, in the ROM and in TI's sources [VERY LIKELY]{.tag}
-- A free DSP ROM: 30 of 31 on the bench [VERIFIED]{.tag}. On the whole phone, LU, calls, voice both ways [VERIFIED]{.tag}
-- Every block through the TI ROM, always, in every run: [OPEN]{.tag .open}. GPRS: not there
+- A free DSP ROM: 35 of 36 on the bench [VERIFIED]{.tag}. On the whole phone, LU, calls, voice both ways [VERIFIED]{.tag}
+- TI's own firmware (Magnetite): its calls under A5/1 do not all go through; the demo runs in A5/0 [OPEN]{.tag .open}
+- Every block through the TI ROM, always, in every run: [OPEN]{.tag .open}. GPRS: in progress
 - The C54x core against TI's worked examples: 210 of 210 pass, 22 not assembled yet
 - Packaged: `ppa:pl4ystore/ppa`, Ubuntu 24.04, `apt install osmo-all`
 
@@ -1494,11 +1495,11 @@ TI a eu des années et des ingénieurs. La suite, c'est de rattraper ça.
 
 Où on en est. Avec la ROM de TI et le firmware d'OsmocomBB, non modifiés : enregistrement, SMS, appels, chiffrement, voix.
 
-Avec la ROM libre : 30 tests sur 31. Et le téléphone complet tourne dessus : enregistrement, appels, voix dans les deux sens. Depuis le 20 décembre, le firmware de TI aussi : il s'enregistre, et il appelle, avec le chiffrement.
+Avec la ROM libre : 35 tests sur 36. Et le téléphone complet tourne dessus : enregistrement, appels, voix dans les deux sens. Depuis le 20 décembre, le firmware de TI aussi : il s'enregistre, et il appelle, sans chiffrement.
 
 À ma connaissance, c'est le premier firmware DSP libre pour un baseband GSM, et la première émulation libre d'un tel DSP qui va jusqu'à l'appel.
 
-Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l'ARM et le DSP sont cohérents entre eux, pas dans l'absolu. La preuve que chaque bloc passe toujours par la ROM. Et le GPRS.
+Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l'ARM et le DSP sont cohérents entre eux, pas dans l'absolu. La preuve que chaque bloc passe toujours par la ROM. Les appels du firmware de TI en A5/1 : ils ne passent pas tous. Et le GPRS.
 ::::
 
 ::: {.notes}
@@ -1506,11 +1507,11 @@ Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l'ARM et le D
 
 Où on en est. Avec la ROM de TI et le firmware d'OsmocomBB, non modifiés : enregistrement, SMS, appels, chiffrement, voix.
 
-Avec la ROM libre : 30 tests sur 31. Et le téléphone complet tourne dessus : enregistrement, appels, voix dans les deux sens. Depuis le 20 décembre, le firmware de TI aussi : il s'enregistre, et il appelle, avec le chiffrement.
+Avec la ROM libre : 35 tests sur 36. Et le téléphone complet tourne dessus : enregistrement, appels, voix dans les deux sens. Depuis le 20 décembre, le firmware de TI aussi : il s'enregistre, et il appelle, sans chiffrement.
 
 À ma connaissance, c'est le premier firmware DSP libre pour un baseband GSM, et la première émulation libre d'un tel DSP qui va jusqu'à l'appel.
 
-Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l'ARM et le DSP sont cohérents entre eux, pas dans l'absolu. La preuve que chaque bloc passe toujours par la ROM. Et le GPRS.
+Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l'ARM et le DSP sont cohérents entre eux, pas dans l'absolu. La preuve que chaque bloc passe toujours par la ROM. Les appels du firmware de TI en A5/1 : ils ne passent pas tous. Et le GPRS.
 :::
 
 
@@ -1519,7 +1520,7 @@ Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l'ARM et le D
 - **osmo-gtk**, the bench in a window: the air as an I/Q constellation and an FFT, the network, the mobiles, the frames, the logs; the phone in its skin, keypad and screen (C115, C123, C139, C155, DP-L10, J100, K220); the chips of the phone; remote control and a presentation mode
 - **GSM over LoRa**: two benches, signalling over IP, the voice over a LoRa link at 868 MHz. Raw GSM speech frames, coded and decoded by the ROM vocoders of the two phones: no IP on the air, no codec in the network
 - **The SMS text over ISM radio** (433 / 868 / 915 MHz, 2.4 GHz), the rest over IP. Several benches linked over WireGuard: inter-operator calls and SMS
-- **Magnetite** (FreeCalypso, the TI firmware) on the emulated C139: it registers; the call with its voice is next
+- **Magnetite** (FreeCalypso, the TI firmware) on the emulated C139: it registers and calls in A5/0; next, its calls under A5/1 and a clean voice
 - **Soft decisions** in the free ROM; GPRS; more phones, more ROMs
 
 :::: {.texte lang=fr}

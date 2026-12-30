@@ -74,6 +74,11 @@ trouver_talk() {
 video() { [ -s "$1" ] || { echo "no video ${1##*/}"; return 1; }; }
 scene_ok() { grep -q '^scene exit status: 0$' "$1/logs/run.log" 2>/dev/null || { echo "the scene did not end with 0"; return 1; }; }
 dump() { grep -a -E '^(DSP dump|[0-9a-f]{5} :)' "$1" | sed -n '/PDROM/,$p' | tr -d '\r'; }
+son_la() { # FILE: the call is heard in it (without ffmpeg: not checked)
+  have ffmpeg || return 0
+  local m; m=$(ffmpeg -nostdin -hide_banner -i "$1" -vn -af volumedetect -f null - 2>&1 | sed -n 's/.*max_volume: \(-\{0,1\}[0-9]*\).*/\1/p')
+  [ -n "$m" ] && [ "$m" -gt -50 ] || { echo "the video is silent (max ${m:-none} dB): gsm_audio muted?"; return 1; }
+}
 preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
   local d=$1 n=$2 x y
   case $n in
@@ -86,6 +91,7 @@ preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
       grep -aqE 'LOCATION UPDATING ACCEPT|MM idle, normal service' "$d/$n/logs/mobile.log" || { echo "no location update"; return 1; }
       x=$(grep -ac '^SCHBSIC' "$d/$n/logs/grgsm-decode.out"); y=$(grep -acE '^ *[0-9]+ [0-9]+: ' "$d/$n/logs/grgsm-decode.out")
       [ "$x" -gt 0 ] && [ "$y" -gt 0 ] || { echo "gr-gsm decodes nothing"; return 1; }
+      son_la "$d/$n/videos/$n.mp4" || return 1
       video "$d/$n/videos/$n.mp4" && echo "location update; gr-gsm: $x SCH, $y blocks decoded" ;;
     arm)
       scene_ok "$d/$n" || return 1
@@ -96,6 +102,7 @@ preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
       x=$(grep -a -o 'PAUSE (SIGUSR1) fn=[0-9]*' "$d/$n/logs/dspcon.log" | tail -1 | grep -o '[0-9]*$')
       y=$(grep -a -o 'RESUME fn=[0-9]*' "$d/$n/logs/dspcon.log" | tail -1 | grep -o '[0-9]*$')
       [ -n "$x" ] && [ "$x" = "$y" ] || { echo "pause at frame ${x:-none}, resume at frame ${y:-none}"; return 1; }
+      son_la "$d/$n/videos/$n.mp4" || return 1
       video "$d/$n/videos/$n.mp4" && echo "paused and resumed on the same frame, $x" ;;
     rssi)
       [ -s "$d/screens/rssi.png" ] && grep -q 'OsmocomBB rssi' "$d/screens/rssi.txt" 2>/dev/null \
@@ -103,8 +110,13 @@ preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
     magnetite)
       video "$d/$n/videos/$n.mp4" || return 1
       if [ -f "$d/$n/logs/msc.log" ]; then
-        grep -q 'VLR: update for IMSI=001010001000002' "$d/$n/logs/msc.log" && echo "registered (osmo-msc); the call and the SMS: look at the film" \
-          || { echo "the MSC never saw its IMSI"; return 1; }
+        grep -q 'VLR: update for IMSI=001010001000002' "$d/$n/logs/msc.log" || { echo "the MSC never saw its IMSI"; return 1; }
+        grep -aq 'MT SMS injected: IMSI=001010001000002' "$d/$n/logs/sms.log" 2>/dev/null || { echo "registered, but no SMS was sent on to it (logs/sms.log)"; return 1; }
+        grep -aqE 'instance 2 : TCH TN=[0-9]+ ouvert' "$d/$n/logs/pont.log" 2>/dev/null || { echo "registered, but its call never got a speech channel (logs/pont.log)"; return 1; }
+        grep -aq 'MT_FORWARD_SM_RESULT' "$d/$n/logs/sms.log" || { echo "the SMS was sent on, the phone did not acknowledge it (logs/sms.log)"; return 1; }
+        grep -q 'encryption a5 0' "$d/$n/logs/a5.log" 2>/dev/null || { echo "the network was not in A5/0 (logs/a5.log)"; return 1; }
+        son_la "$d/$n/videos/$n.mp4" || return 1
+        echo "registered, the call heard, the SMS received by the phone: that it is read, look at the film"
       else echo "a film, without logs: look at it"; fi ;;
     dsp-dump)
       scene_ok "$d/$n" || return 1
@@ -135,6 +147,7 @@ preuve() { # DEMOS_DIR NAME: prints the proof, or what is missing (status 1)
       y=$(grep -a -c 'words *identical' <<< "$x"); [ "$y" -ge 2 ] || { echo "the ROM after chaos: $y of 2 images identical"; return 1; }
       y=$(grep -a -o '[0-9]* lines written by the phone' <<< "$x" | tail -1); [ -n "$y" ] && [ "${y%% *}" -gt 0 ] || { echo "no lines written by the phone"; return 1; }
       grep -q 'MM idle, normal service' "$d/$n/logs/after.txt" 2>/dev/null || { echo "the mobile is not back in idle"; return 1; }
+      son_la "$d/$n/videos/$n.mp4" || return 1
       video "$d/$n/videos/$n.mp4" && echo "PROM0 and PDROM identical after chaos; $y; the mobile back in idle" ;;
     fake-cell)
       scene_ok "$d/$n" || return 1
@@ -177,6 +190,9 @@ copie() {
   if [ ! -f "$D/make-all.sh" ]; then
     say "the copy: $WORK/talk"; mkdir -p "$WORK/talk"
     (cd "$SRC" && tar cf - --exclude=.git --exclude=./quarto/hosted --exclude=raw.mkv .) | tar xf - -C "$WORK/talk" || return 1
+  elif [ "$SRC" != "$WORK/talk" ] && [ -d "$SRC/quarto/demos" ]; then
+    # a copy made earlier: its scripts follow the talk's, its takes (logs, casts, videos) stay
+    (cd "$SRC/quarto/demos" && find . -type f \( -name '*.sh' -o -name '*.py' \) -print0 | tar cf - --null -T -) | tar xf - -C "$D" || return 1
   fi
   # three repairs, in the copy only:
   # rom-libre/run.sh passes its pins with « docker run -e NAME » but never exports them: they arrive empty
@@ -226,6 +242,10 @@ son() {
     pactl list short sinks | cut -f2 | grep -qx "$k" && continue
     id=$(pactl load-module module-null-sink "sink_name=$k" rate=8000 channels=1) || { err "cannot make the sound device $k"; return 1; }
     echo "$id $k" >> "$WORK/.sinks"; echo "sound device made: $k (./talk.sh stop removes it)"
+  done
+  # the sound server remembers mute and volume by name: a sink muted once comes back muted, and its monitor gives zeros
+  for k in gsm_audio gsm_mic; do
+    pactl set-sink-mute "$k" 0 && pactl set-sink-volume "$k" 100% || { err "cannot unmute the sound device $k"; return 1; }
   done
 }
 son_retire() { # only what son() made, and only if the module is still that one
@@ -392,10 +412,14 @@ lancer() { # NAME
     arm|dsp-onoff) "$D/ti/run.sh" "$1" ;;
     dsp-dump)   SANS_RESEAU=1 "$D/ti/run.sh" dsp-dump ;;
     rssi)       "$D/screens/c123.sh" rssi ;;
-    magnetite)  t0=$(date '+%F %T'); MODE=""; mkdir -p "$D/magnetite/logs" "$D/magnetite/videos"
-                OSMO_ALL_MAGNETITE=${OSMO_ALL_MAGNETITE:-$FIRMWARE/magnetite/c139-flash.img} OSMO_C123_GTK=${OSMO_C123_GTK:-$OSMO_GTK/tools/osmo-c123-gtk.py} \
+    magnetite)  son || return 1; t0=$(date '+%F %T'); MODE=""; mkdir -p "$D/magnetite/logs" "$D/magnetite/videos"
+                FILM_SON=${FILM_SON:-gsm_audio.monitor} OSMO_ALL_MAGNETITE=${OSMO_ALL_MAGNETITE:-$FIRMWARE/magnetite/c139-flash.img} OSMO_C123_GTK=${OSMO_C123_GTK:-$OSMO_GTK/tools/osmo-c123-gtk.py} \
                   magnetite-film -b -a -o "$D/magnetite/videos/magnetite.mp4"
-                journalctl -u osmo-msc --since "$t0" --no-pager > "$D/magnetite/logs/msc.log" ;;
+                journalctl -u osmo-msc --since "$t0" --no-pager > "$D/magnetite/logs/msc.log"
+                cp /tmp/calypso/logs/smsc-op1.log "$D/magnetite/logs/sms.log" 2>/dev/null
+                # the ciphering the network ran with: asked to the MSC, still up after the film
+                { exec 8<>/dev/tcp/127.0.0.1/4254 && { printf 'enable\nshow running-config\n' >&8; timeout 3 grep -a -m1 'encryption a5' <&8; exec 8>&-; }; } 2>/dev/null | tr -d '\r' > "$D/magnetite/logs/a5.log"
+                cp /tmp/interface/pont.log "$D/magnetite/logs/pont.log" 2>/dev/null ;;      # the voice: the next bench overwrites it
     verdict)    parole verdict 2 ;;
     toa23)      "$D/toa23/run.sh" && (cd "$D/toa23" && ../cast2mp4.sh casts/toa23.cast videos/toa23.mp4) ;;
     rom-libre)  "$D/rom-libre/run.sh" --mp4 ;;
@@ -432,7 +456,10 @@ faire() { # NAME
     mkdir -p "$JOURNAL/failed"; rm -rf "$JOURNAL/failed/$n"; mv "$D/$f" "$JOURNAL/failed/$n"; mv "$WORK/before" "$D/$f"
   fi
 }
-mode_reel() { # the mode the bench is in, empty when unknown
+telephone_la() { pgrep -x qosmocon >/dev/null && pgrep -x mobile >/dev/null; }
+mode_reel() { # the mode the bench is in, empty when unknown or when a part of it is down: it is then started again
+  systemctl is-active -q osmo-msc && asterisk -rx 'core show uptime' >/dev/null 2>&1 || return 0
+  jusqua 15 telephone_la || return 0
   pgrep -f 'pont/pont.py' >/dev/null 2>&1 && { echo grgsm; return; }
   pgrep -f 'pont/pont_dsp.py' >/dev/null 2>&1 || return 0
   tmux has-session -t osmo-all 2>/dev/null || return 0
@@ -464,7 +491,8 @@ demos() { # NAME...
 }
 deck_libre() { # the deck follows the take of free-call: nothing is changed without its VERDICT: OK
   local q=$WORK/talk/quarto l=$D/free-call/logs/verdict.log
-  [ "$SRC" = "$WORK/talk" ] || cp "$SRC/quarto/talk.qmd" "$q/talk.qmd"        # always from the author's text
+  # always from the author's text, and with the author's tools
+  [ "$SRC" = "$WORK/talk" ] || { cp "$SRC"/quarto/{talk.qmd,texte-fr.md} "$q/" && cp -r "$SRC/quarto/tools/." "$q/tools/"; } || return 1
   if ! preuve "$D" free-call >/dev/null; then echo "free-call: no OK take, the deck keeps « open »"; return 0; fi
   python3 -I - "$q/talk.qmd" "$l" "$q/logs/free-verdict.md" <<'PY'
 import re, sys
@@ -482,7 +510,7 @@ SLIDE = """## The whole phone, on the free ROM
 ::: {.hl mark="VERDICT: OK"}
 {{< include logs/free-verdict.md >}}
 :::
-<p class="src">osmo-all &#45;&#45;rom-free pbx, from the PPA · c54x-exe %s, qosmo %s · talk.sh demo free-call · %s</p>
+<p class="src">demos/free-call/logs/verdict.log · osmo-all &#45;&#45;rom-free pbx, from the PPA: c54x-exe %s, qosmo %s · talk.sh demo free-call · %s</p>
 
 - The same test as for TI's ROM, only the ROM changes: location update, %s, voice down out of the free vocoder, a 1 kHz tone up and back through the echo [VERIFIED]{.tag}
 - Full Rate speech. Emulated: the free ROM has not run on a real chip
@@ -517,10 +545,12 @@ slides() {
   if "$D/make-all.sh" sync slides 2>&1 | tee "$JOURNAL/slides.log" && [ -s "$WORK/talk/quarto/talk.html" ]; then
     BILAN+=("OK|slides|file://$WORK/talk/quarto/talk.html")
     echo; echo "to put it in your repository, once you have looked at it:"
-    echo "  cd $WORK/talk && cp quarto/talk.qmd quarto/talk.html $SRC/quarto/ && cp script.txt $SRC/"
-    [ ! -f "$WORK/talk/quarto/logs/free-verdict.md" ] || echo "  cp quarto/logs/free-verdict.md $SRC/quarto/logs/ && cp -rT quarto/demos/free-call $SRC/quarto/demos/free-call"
+    echo "  cd $WORK/talk && cp quarto/talk.qmd quarto/talk.html quarto/texte-fr.md $SRC/quarto/ && cp script.txt $SRC/ && cp -rT quarto/logs $SRC/quarto/logs"
+    local x; for x in "$D"/*/logs; do x=$(basename "$(dirname "$x")")      # the takes that are not in the repository yet
+      diff -rq "$D/$x/logs" "$SRC/quarto/demos/$x/logs" >/dev/null 2>&1 || echo "  cp -rT quarto/demos/$x $SRC/quarto/demos/$x"; done
   else KO=1; BILAN+=("KO|slides|$JOURNAL/slides.log"); fi
 }
+suivre() { [ $SEC = 1 ] || [[ " ${BILAN[*]}" != *" OK|"* ]] || slides; }      # a good take: the slides follow it
 fin() { bilan; [ $KO = 1 ] && exit 1; [ $SAUT = 1 ] && exit 3; exit 0; }
 
 ARGS=("$@"); SEC=0; A=()
@@ -547,6 +577,8 @@ case $CMD in
         # the takes: the commit of the demos the talk names. No network: the takes already here are used
         [ ! -e "$SRC/.git" ] || git -C "$SRC" submodule update --init quarto/demos \
           || err "the demos submodule was not updated (no network?): the takes already in $Q/demos are used"
+        say "the numbers, read from the logs of the takes"
+        ( cd "$Q" && python3 -I tools/values.py ) || { err "tools/values.py stopped: talk.qmd is left as it was"; exit 1; }
         say "the script, read from the notes"
         ( cd "$Q" && python3 -I tools/script.py ) || err "tools/script.py failed: script.txt is left as it was"
         say "the deck, rendered from talk.qmd"
@@ -572,8 +604,8 @@ case $CMD in
         apt-get install -y osmo-all osmo-grgsm xvfb xterm xdotool x11-utils ffmpeg tmux gdb-multiarch sox pulseaudio-utils docker.io
         dspcon --dl-rom-web; qosmocon --dl-l1-web; echo "installed: sudo ./talk.sh check" ;;
   demo) [ $# -gt 0 ] || { err "which one? ./talk.sh list"; exit 2; }
-        [ $SEC = 1 ] || racine "${ARGS[@]}"; demos "$@"; fin ;;
-  cold|bench) [ $SEC = 1 ] || racine "${ARGS[@]}"; demos $(noms $CMD); fin ;;
+        [ $SEC = 1 ] || racine "${ARGS[@]}"; demos "$@"; suivre; fin ;;
+  cold|bench) [ $SEC = 1 ] || racine "${ARGS[@]}"; demos $(noms $CMD); suivre; fin ;;
   slides) racine "${ARGS[@]}"; demos; slides; fin ;;
   all)  [ $SEC = 1 ] || racine "${ARGS[@]}"; demos $(noms cold) $(noms bench); [ $SEC = 1 ] || slides; fin ;;
   stop) racine "${ARGS[@]}"; osmo-all stop; son_retire ;;

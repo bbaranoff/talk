@@ -50,12 +50,12 @@ for p in parts:
     rows.append(("%d.%d" % (h, v), title, say, highlights(body)))
 
 with open("../script.txt", "w", encoding="utf-8") as f:
-    f.write("EMULATING THE BASEBAND — 40C3, 40 min — the spoken script, slide by slide\n")
+    f.write("EMULATING THE BASEBAND - 40C3, 40 min - the spoken script, slide by slide\n")
     f.write("Generated from quarto/talk.qmd by quarto/tools/script.py: do not edit, edit the deck.\n")
     f.write("Rule: on every slide with a log, trace, code or terminal, the first sentence says what to look at,\n")
     f.write("and the screen highlights the same thing. Proofs and sources: discours.txt.\n\n")
     for num, title, say, hl in rows:
-        f.write("--- %s — %s ---\n" % (num, title))
+        f.write("--- %s - %s ---\n" % (num, title))
         f.write("SAY:\n" + ("\n".join("  " + l for l in say.splitlines()) if say else "  (nothing)") + "\n")
         if hl: f.write("HIGHLIGHTED:\n" + "\n".join("  " + x for x in hl) + "\n")
         f.write("\n")

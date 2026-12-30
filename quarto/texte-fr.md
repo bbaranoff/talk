@@ -364,11 +364,11 @@ TI a eu des années et des ingénieurs. La suite, c'est de rattraper ça.
 
 Où on en est. Avec la ROM de TI et le firmware d'OsmocomBB, non modifiés : enregistrement, SMS, appels, chiffrement, voix.
 
-Avec la ROM libre : 30 tests sur 31. Et le téléphone complet tourne dessus : enregistrement, appels, voix dans les deux sens. Depuis le 20 décembre, le firmware de TI aussi : il s'enregistre, et il appelle, avec le chiffrement.
+Avec la ROM libre : 35 tests sur 36. Et le téléphone complet tourne dessus : enregistrement, appels, voix dans les deux sens. Depuis le 20 décembre, le firmware de TI aussi : il s'enregistre, et il appelle, sans chiffrement.
 
 À ma connaissance, c'est le premier firmware DSP libre pour un baseband GSM, et la première émulation libre d'un tel DSP qui va jusqu'à l'appel.
 
-Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l'ARM et le DSP sont cohérents entre eux, pas dans l'absolu. La preuve que chaque bloc passe toujours par la ROM. Et le GPRS.
+Ce qui reste ouvert, et je préfère le dire moi-même. Le temps : l'ARM et le DSP sont cohérents entre eux, pas dans l'absolu. La preuve que chaque bloc passe toujours par la ROM. Les appels du firmware de TI en A5/1 : ils ne passent pas tous. Et le GPRS.
 
 ### Next
 La suite, en trois lignes. Une interface graphique, osmo-gtk, pour voir l'I/Q et les téléphones. Du GSM sur LoRa, entre deux bancs. Et de nouveaux téléphones : il y en a sept à l'écran aujourd'hui, j'en veux d'autres.

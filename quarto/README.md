@@ -68,5 +68,5 @@ Markup used in `talk.qmd`, styled in `c3.scss`:
 Without `/opt/GSM/fc-magnetite` (TI's sources) or `/opt/GSM/osmocom-bb` at `168b8c5f`, `tools/excerpts.sh` keeps the
 committed `ti-l1time.md`, `ti-l1cmplx.md` and `toa23-75.md`.
 
-The free-mode slides quote `dsp_tester` on the free ROM (c54x_exe `4bee001`, 10 Dec 2026) and `rom-libre/CONTRAT-RX.md`;
-the free ROM has no demo video yet.
+The free-mode slides quote `dsp_tester` on the free ROM (c54x_exe `4bee001`, 10 Dec 2026) and `rom-libre/CONTRAT-RX.md`.
+Its demos are in `demos/`: `rom-libre`, `free-call`, `chaos`, `fake-cell`.
