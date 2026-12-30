@@ -297,18 +297,41 @@ son() {
   for k in gsm_audio gsm_mic; do
     pactl list short sinks | cut -f2 | grep -qx "$k" && continue
     id=$(pactl load-module module-null-sink "sink_name=$k" rate=8000 channels=1) || { err "cannot make the sound device $k"; return 1; }
-    echo "$id $k" >> "$WORK/.sinks"; echo "sound device made: $k (./talk.sh stop removes it)"
+    echo "$id $k" >> "$WORK/.sinks"; echo "sound device made: $k, for the demos only"
   done
+  # heard on the real loudspeaker too, unless a loop does it already
+  s=$(pactl get-default-sink 2>/dev/null)
+  case $s in ""|gsm_*) ;; *) pactl list short modules | grep -q 'module-loopback.*source=gsm_audio.monitor' \
+    || { id=$(pactl load-module module-loopback source=gsm_audio.monitor "sink=$s" latency_msec=60) && echo "$id loop" >> "$WORK/.sinks"; } ;; esac
   # the sound server remembers mute and volume by name: a sink muted once comes back muted, and its monitor gives zeros
   for k in gsm_audio gsm_mic; do
     pactl set-sink-mute "$k" 0 && pactl set-sink-volume "$k" 100% || { err "cannot unmute the sound device $k"; return 1; }
   done
 }
-son_retire() { # only what son() made, and only if the module is still that one
+son_retire() { # only the devices son() made, if the module is still that one, and the loops that hang on them
   [ -f "$WORK/.sinks" ] || return 0
-  local id k; son_serveur_seul || return 0
-  while read -r id k; do pactl list short modules | grep -qE "^${id}[[:space:]]+module-null-sink[[:space:]].*sink_name=$k( |$)" && pactl unload-module "$id"; done < "$WORK/.sinks"
-  rm -f "$WORK/.sinks"
+  local id k n=0; son_serveur_seul || return 0
+  while read -r id k; do
+    [ "$k" != loop ] && pactl list short modules | grep -qE "^${id}[[:space:]]+module-null-sink[[:space:]].*sink_name=$k( |$)" || continue
+    pactl list short modules | awk -v k="$k" '$2 == "module-loopback" && ($0 ~ "sink=" k "([ \t]|$)" || $0 ~ "source=" k ".monitor") { print $1 }' \
+      | while read -r l; do pactl unload-module "$l"; done
+    pactl unload-module "$id" && n=1
+  done < "$WORK/.sinks"
+  rm -f "$WORK/.sinks"; [ $n = 0 ] || echo "the sound devices of the demos are removed"
+}
+son_fin() { # after the demos: the devices go, and the bench that stays up talks to the real loudspeaker and microphone
+  [ -f "$WORK/.sinks" ] || return 0
+  local r=${INTERFACE_RUN:-/tmp/interface} p="" cwd; local -a e=() c=()
+  if voix_ok; then      # its voice port chose its devices when it started: the same one again, on the default ones
+    p=$(cat "$r/voix.pid"); cwd=$(readlink "/proc/$p/cwd")
+    mapfile -d '' -t e < "/proc/$p/environ"; mapfile -d '' -t c < "/proc/$p/cmdline"
+    pkill -P "$p"; kill "$p" 2>/dev/null; jusqua 5 eval "! kill -0 $p 2>/dev/null" || kill -9 "$p" 2>/dev/null
+  fi
+  son_retire
+  [ -n "$p" ] && [ ${#c[@]} -gt 0 ] || return 0
+  ( cd "$cwd" || exit; for f in {3..99}; do eval "exec $f>&-"; done
+    exec setsid env -i "${e[@]}" VSP_SINK=@DEFAULT_SINK@ VSP_SOURCE=@DEFAULT_SOURCE@ VSP_MICRO_REEL=0 "${c[@]}" ) > "$r/voix.log" 2>&1 </dev/null &
+  echo $! > "$r/voix.pid"; echo "the voice of the bench: the real loudspeaker and microphone"
 }
 son_serveur_seul() { pactl info >/dev/null 2>&1 || { local s="/run/user/$(id -u "$MOI")/pulse/native"; [ -S "$s" ] && export PULSE_SERVER="unix:$s" && pactl info >/dev/null 2>&1; }; }
 voix_ok() { # the running voice port plays into gsm_audio (it chooses its devices once, when it starts)
@@ -552,7 +575,7 @@ demos() { # NAME...
   local n; for n in "$@"; do [ -n "$(champ "$n" 1)" ] || { err "unknown demo: $n (./talk.sh list)"; exit 2; }; done
   if [ "$SEC" = 0 ]; then
     mkdir -p "$WORK" || exit 1; exec 9> "$WORK/.lock"; flock -n 9 || { err "already running (in $WORK)"; exit 1; }
-    trap rendre EXIT; trap 'echo; bilan; exit 130' INT TERM
+    trap 'son_fin; rendre' EXIT; trap 'echo; bilan; exit 130' INT TERM
     copie || exit 1
     JOURNAL=$WORK/logs/$(date +%Y%m%d-%H%M%S); mkdir -p "$JOURNAL"
     installer "$@"; [[ " $* " != *" magnetite "* ]] || magnetite_la clone

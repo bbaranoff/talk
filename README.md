@@ -59,6 +59,9 @@ makes the talk with these takes, in `~/talk-work/no-demos/talk`. A video that ha
   each run are in `~/talk-work/logs/<date>/`, those of a failed demo in `failed/<demo>/`.
 - `magnetite` needs a desktop: its window can be moved or covered during the take, not minimised. The bench runs it
   without encryption (A5/0).
+- The demos need two virtual sound devices (`gsm_audio`, `gsm_mic`): the film records the phone alone, the tests play a
+  known sound into its microphone. They exist during the demos only. Afterwards they are removed, and the bench that
+  stays up uses the real loudspeaker and microphone (wear headphones: the microphone hears the loudspeaker).
 - `demo`, `cold`, `bench` and `all` first install the apt packages the demos lack; `check` lists them. `magnetite-film`
   is in no package: it is taken from a clone of `osmo-ppa`.
 - `install` downloads the TI ROM; it is not in this repository. The free-ROM demos do not use it.
